@@ -1,0 +1,94 @@
+# 戦国コレクション6 — 2000枚モード（ヲ猿 note + ツール表）
+# PNG: data/hyena/extracted/sengoku6_2000mode/
+# ①②③: Hist AT当選G（prev / prev_prev / prev3）
+# ④: ウォッチャー蓄積の当日最下点から現在差枚までの回復 < 2000
+article_id: sengoku6_2000mode
+title: ２０００枚モード狙い期待値
+machine: sengoku_collection6
+cd_kisyu: "99120376"
+cd_kisyu_any:
+  - "99120376"
+  - "226060001"
+strategy: mode_2000_104
+status: curated
+
+match_name_any:
+  - 戦国コレクション
+  - 戦国コレクション6
+  - 戦国ｺﾚ
+
+required_fields:
+  - final_game
+optional_fields:
+  - prev_at_zone_g_proxy
+  - prev_prev_at_zone_g_proxy
+  - prev_prev_prev_at_zone_g_proxy
+  - diff_coins
+  - day_trough_diff_coins
+blocked_fields: []
+
+notify_rules:
+  # ①②④ = 104%。運用Bでは【A】104はDiscord本通知に出ない
+  - id: sengoku6_2000mode_3cond
+    status: ready
+    priority: high
+    requires:
+      - prev_at_zone_g_proxy
+      - prev_prev_at_zone_g_proxy
+      - diff_coins
+      - day_trough_diff_coins
+    when:
+      prev_at_zone_g_proxy_max: 200
+      prev_prev_at_zone_g_proxy_max: 200
+      trough_recovery_lt: 2000
+    payout_pct: 104
+    discord_label: 【A】戦国6 2000枚モード ①②④（~104%）
+    reason: "前回・前々回が200G以内＋当日凹みから2000枚未放出"
+    yame: 1周期当選まで
+    manual_check:
+      - ウォッチ開始前の最下点は見えてない場合あり
+
+  # ①②③④ = 106% → 【S】で自動通知
+  - id: sengoku6_2000mode_4cond
+    status: ready
+    priority: high
+    requires:
+      - prev_at_zone_g_proxy
+      - prev_prev_at_zone_g_proxy
+      - prev_prev_prev_at_zone_g_proxy
+      - diff_coins
+      - day_trough_diff_coins
+    when:
+      prev_at_zone_g_proxy_max: 200
+      prev_prev_at_zone_g_proxy_max: 200
+      prev_prev_prev_at_zone_g_proxy_max: 200
+      trough_recovery_lt: 2000
+    payout_pct: 106
+    discord_label: 【S】戦国6 2000枚モード ①②③④（~106%）
+    reason: "直近3ATが200G以内＋当日凹みから2000枚未放出。1周期抜けまで"
+    yame: 1周期当選まで
+    manual_check:
+      - ウォッチ開始前の最下点は見えてない場合あり
+
+partial_rules: []
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/sengoku6_2000mode
+
+discord_nerai: |
+  戦国6 2000枚モード（ヲ猿104%ライン）
+
+  1周期抜けまで
+  前回AT当選200G以内
+  前々回AT当選200G以内
+  3回前AT当選200G以内
+  ＋当日凹みから2000枚未放出
+  ①②④: ~104%
+  全4条件: ~106%
+
+  ヤメ
+  1周期当選まで
+
+  ※凹みはウォッチ中の最下点差枚。開始前の谷は見えない。

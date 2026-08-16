@@ -1,0 +1,13 @@
+cd_kisyu: '99120351'
+name: 新ﾊﾅﾋﾞ
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    toku_max: 52.0
+  6:
+    toku_max: 40.0

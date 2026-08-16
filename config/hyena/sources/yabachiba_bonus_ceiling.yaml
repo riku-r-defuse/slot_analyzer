@@ -1,0 +1,87 @@
+# ヤバチバ — ボーナス間天井（ヲ猿 note・参考値 + ツール表）
+# PNG: data/hyena/extracted/yabachiba_bonus_ceiling/
+# サンプル極少→参考値段階
+article_id: yabachiba_bonus_ceiling
+title: ボーナス間天井狙い期待値
+machine: yabachiba
+cd_kisyu: "99120375"
+cd_kisyu_any:
+  - "99120375"
+  - "226060002"
+strategy: bonus_ceiling_104
+status: curated
+role: guide_only
+
+match_name_any:
+  - ヤバチバ
+  - ﾔﾊﾞﾁﾊﾞ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+blocked_fields:
+  - prev_bonus_type
+  - upper_flag
+  - cherry_count
+
+ceiling:
+  bonus_gap_g: 999
+  note: 999G+α or チェリー40回（リセ30回+継続ストック）
+
+notify_rules:
+  - id: yabachiba_rb_after_200
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 200
+    payout_pct: 104
+    discord_label: 【A】ヤバチバ RB後 200G〜（参考104%）
+    reason: "ヲ猿参考値: RB後200G〜。370G拾い直し可"
+    manual_check:
+      - 前回RB後か確認
+      - チェリー10回目前兆で一時低下あり
+
+  - id: yabachiba_bb_after_540
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 540
+    payout_pct: 104
+    discord_label: 【A】ヤバチバ BB後 540G〜（手堅い104%）
+    reason: "ヲ猿参考値: BB後540G〜"
+    manual_check:
+      - 前回BB後か確認
+
+  - id: yabachiba_upper_900
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 900
+    payout_pct: 104
+    discord_label: 【A】ヤバチバ 上位後 900G〜（手堅い104%）
+    reason: "ヲ猿参考値: 上位後900G〜"
+    manual_check:
+      - 上位後か確認
+
+partial_rules: []
+blocked_rules:
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/yabachiba_bonus_ceiling
+
+discord_nerai: |
+  ヤバチバ ボーナス間（ヲ猿104%ライン・参考値）
+
+  甘い
+  RB後: 200G〜（370G拾い直し可）
+
+  手堅い
+  BB後: 540G〜
+  上位後: 900G〜
+
+  ヤメ
+  ボーナス後要確認
+
+  ※サンプル極少。チェリー前兆10回目注意。前回契機は要確認。

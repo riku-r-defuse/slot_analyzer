@@ -1,0 +1,101 @@
+# スマスロ モンスターハンターライズ — AT間天井狙い（Web複数ソース 2026-08-02）
+# 出典: スロベース / ちょんぼりすた / スロ手帳 / ツラヌキメソッド / ハイエナくん
+# 天井: AT間999G+α（恩恵 赤7ボーナス以上）/ クエスト7回目スルー天井
+# 機械割参考（スロ手帳・リセ後以外）: 500G=103.2% / 550G=105.1% / 600G=107.3% / 650G=109.6% / 700G=113%
+# 実践データ狙い目: リセ400G〜 / 朝二(前回200G未満)670G〜 / 朝二(前回200G以上)420G〜 / 通常600G〜 / 上位AT後0G〜
+article_id: monhan_rise_at_ceiling_web
+title: AT間天井狙い（Web調べ）
+machine: monhan_rise
+cd_kisyu: "99120258"
+cd_kisyu_any:
+  - "99120258"
+  - "224100000"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - モンスターハンターライズ
+  - ﾓﾝｽﾀｰﾊﾝﾀｰﾗｲｽﾞ
+  - モンハンライズ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - prev_at_zone_g_proxy
+blocked_fields:
+  - quest_through_count   # クエストスルー回数はメニュー画面目視のみ
+  - kamura_point          # カムラポイントは液晶目視のみ
+
+ceiling:
+  at_gap_g: 999
+  quest_through: 7
+  note: AT間999G+α（赤7以上）。クエスト6スルー後7回目クエストで天井。ヤメ=AT後1G
+
+notify_rules:
+  - id: monhan_gap_520
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 520
+    payout_pct: 104
+    discord_label: 【B】モンハンライズ 520G〜（104%目安）
+    reason: "999G+α天井（赤7以上）。500G=103.2%/550G=105.1%（スロ手帳実践値）"
+    yame: AT後1G回してヤメ（レア役でAT濃厚）。百竜ノ淵源チャレンジ後は次回ATまで続行
+
+  - id: monhan_gap_600
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 600
+    payout_pct: 107
+    discord_label: 【A】モンハンライズ 600G〜（107%）
+    reason: "600G=107.3%。通常時の推奨ボーダー（各サイト共通600-610G）"
+    yame: AT後1G回してヤメ。百竜ノ淵源チャレンジ後は続行
+
+  - id: monhan_gap_650
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 650
+    payout_pct: 110
+    discord_label: 【S】モンハンライズ 650G〜（110%級・即拾い）
+    reason: "650G=109.6%/700G=113%（スロ手帳実践値）"
+    yame: AT後1G回してヤメ。百竜ノ淵源チャレンジ後は続行
+
+  - id: monhan_reset_400
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 400
+    payout_pct: 104
+    discord_label: 【B】モンハンライズ リセ台 400G〜（104%目安）
+    reason: "リセ時はクエストテーブル75%以上で天国準備以上＋50%金冠。実践データ推奨400G〜"
+    yame: AT後1G回してヤメ。百竜ノ淵源チャレンジ後は続行
+
+partial_rules: []
+
+visual_rules:
+  - id: monhan_quest_5thru
+    status: visual
+    priority: high
+    payout_hint: "5スルー以上0G〜（7回目クエスト天井接近）"
+    discord_label: 【要目視】モンハンライズ クエスト5スルー以上 0G〜
+    manual_check:
+      - メニュー画面でクエストスルー回数を確認（5回以上なら即打てる）
+    yame: AT後1G回してヤメ
+  - id: monhan_upper_at_after
+    status: visual
+    priority: high
+    payout_hint: "上位AT後0G〜（天国期待大）"
+    discord_label: 【要目視】モンハンライズ 上位AT後（pt表示に「天」）0G〜
+    manual_check:
+      - 液晶pt表示の上に「天」の文字があるか
+    yame: 天国（1回目クエスト）まで続行→AT後1Gヤメ
+
+blocked_rules: []
+
+tool_only:
+  enabled: false
+  note: 期待値詳細はツラヌキメソッド等の集計表を参照

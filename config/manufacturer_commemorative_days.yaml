@@ -1,0 +1,46 @@
+# メーカー記念日・語呂日（出典付きのみ）。
+# 推測で日付を足さない。source_urls が空の行は置かない。
+# measurable にするには machine_manufacturer（または機種→メーカー対応）が別途必要。
+
+events:
+  - id: yamasa_day_2026
+    title: 山佐の日
+    manufacturer: 山佐
+    manufacturer_aliases: [ヤマサ, YAMASA, 山佐ネクスト]
+    date: 2026-08-03
+    recurring_month_day: "08-03"
+    note: 令和8年は超山佐プレミアム祭の起点日
+    source_urls:
+      - https://yamasa-next.co.jp/spyamasafes/
+      - https://yamasa-next.co.jp/imgpostcp/
+      - https://hisshobon.com/news/139898/
+    x_account: "@YAMASA_PR"
+    x_account_name: 山佐PR情報局
+
+  - id: yamasa_premium_day_2026
+    title: 超超超山佐プレミアムDAY
+    manufacturer: 山佐
+    manufacturer_aliases: [ヤマサ, YAMASA, 山佐ネクスト]
+    date: 2026-08-08
+    recurring_month_day: "08-08"
+    note: 令和8年8月8日（8が3つ）。公式キャンペーン・特設サイトで告知。ホール設定投入の因果は未検証
+    source_urls:
+      - https://yamasa-next.co.jp/spyamasafes/
+      - https://yamasa-next.co.jp/imgpostcp/
+      - https://yugi-nippon.com/pachinko-news/post-78629/
+    x_account: "@YAMASA_PR"
+    x_account_name: 山佐PR情報局
+    x_note: 公式X「山佐PR情報局」キャンペーンポスト・ハッシュタグ #令和8年8月8日は超超超山佐プレミアムDAY
+
+  - id: yamasa_premium_festival_2026
+    title: 超山佐プレミアム祭
+    manufacturer: 山佐
+    manufacturer_aliases: [ヤマサ, YAMASA, 山佐ネクスト]
+    start_date: 2026-08-03
+    end_date: 2026-08-08
+    note: 山佐の日〜超超超山佐プレミアムDAYの期間企画。単日ではなく期間要因として扱う
+    source_urls:
+      - https://yamasa-next.co.jp/spyamasafes/
+      - https://yamasa-next.co.jp/imgpostcp/
+    x_account: "@YAMASA_PR"
+    x_account_name: 山佐PR情報局

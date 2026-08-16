@@ -1,0 +1,13 @@
+# 島割り当ては m03 機種一覧から自動生成されます（island_cluster.py）
+# 手動で上書きしたい場合のみ以下を記入してください。
+shops:
+  super_dome_shinhorikawa:
+    islands: {}
+  entertainment_omega_teramachi:
+    islands: {}
+  king_kawaramachi:
+    islands: {}
+  f1_kyoto_kawaramachi:
+    islands: {}
+  amuse_kawaramachi_marutamachi:
+    islands: {}

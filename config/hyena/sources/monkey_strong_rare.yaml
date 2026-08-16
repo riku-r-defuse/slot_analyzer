@@ -1,0 +1,42 @@
+# スマスロ モンキーターンＶ — 強レア役フォロー（超抜チャレンジフォロー）
+article_id: monkey_strong_rare
+title: 強レア役フォロー（超抜チャレンジフォロー）期待値
+machine: monkey_turn_v
+cd_kisyu: "223100009"
+cd_kisyu_any:
+  - "223100009"
+strategy: strong_rare_follow
+status: curated
+role: guide_only
+
+match_name_any:
+  - モンキーターン
+  - モンキーターンⅤ
+  - モンキーターンV
+  - スマスロモンキーターン
+
+required_fields: []
+blocked_fields:
+  - rare_kind
+
+note: |
+  【S】強チェリー・強チャンス目後は120%over→超抜チャレンジor激走チャージまでフォロー。
+  弱チャンス目は捨て可。
+
+notify_rules: []
+partial_rules: []
+visual_rules: []
+blocked_rules:
+  - id: monkey_strong_rare_follow
+    status: blocked
+    reason: ヤメタイミングのレア役入賞はネット検知不可（現場フォロー）
+    payout_pct: 120
+    discord_label: 【S】モンキー 強チェリ/強チャン後は超抜まで（120%over）
+    manual_check:
+      - 強チェリー・強チャンス目→超抜チャレンジor激走チャージまで
+      - 超抜消化後ヤメ / 激走チャージ開始画面ヤメ
+      - 弱チャンス目は捨てでよい
+
+tool_only:
+  enabled: false
+  note: PDF簡易104%まとめのみ（強のみフォロー）

@@ -1,0 +1,351 @@
+# スマスロ バイオハザードRE:3 — 甘い狙い目（店内天井 + ヲ猿甘めをHistで可能な限り）
+# 参考: スロベース / ヲ猿甘め表 / パミ実践メモ（FoF≈8G RB、天井帯≈901G+）
+# Hist: REG≈CZ、AT/ART≈AT、上位後=FoF8G or 出玉2000+、天井当選=前回当選G>=901
+article_id: bio3_sweet_targets
+title: バイオRE3 甘い狙い目（店内＋ヲ猿甘め）
+machine: biohazard_re3
+cd_kisyu: "99120365"
+cd_kisyu_any:
+  - "99120365"
+  - "226040000"
+strategy: sweet_ceiling_house
+status: curated
+
+match_name_any:
+  - バイオハザードRE：3
+  - バイオハザードRE:3
+  - ﾊﾞｲｵﾊｻﾞｰﾄﾞRE：3
+  - ﾊﾞｲｵﾊｻﾞｰﾄﾞRE:3
+  - LﾊﾞｲｵﾊｻﾞｰﾄﾞRE：3
+  - LバイオハザードRE：3
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - last_nmk_status
+  - diff_coins
+  - prev_at_payout_proxy
+  - prev_at_zone_g_proxy
+  - upper_entry_count_proxy
+blocked_fields:
+  - ne_point
+  - lcd_cz_count
+
+ceiling:
+  at_normal_g: 1000
+  at_reset_g: 650
+  cz_through_ceiling: 6
+  note: |
+    本天井1000G+α / リセ時650G+α / CZ6スルー後7回目濃厚。
+    ヲ猿甘め: 出玉・差枚・スルー・上位後proxy・天井当選proxy。
+
+yame: |
+  AT抜け後1Gヤメ。上位AT後は引き戻しフォロー。
+  1スルー到達時の条件別ヤメは現場判断（出玉1501-2000:260G未満 / 天井:210G未満 /
+  差枚+1000帯:280G未満 / 出玉1001-1500:400G以内）。
+
+notify_rules:
+  # --- 店内天井（5.6枚寄り） ---
+  - id: bio3_at_ceiling_600
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 600
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 本天井 600G〜
+    reason: "5.6枚寄り本天井"
+    yame: AT後1Gヤメ
+
+  - id: bio3_at_ceiling_700
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 700
+    payout_pct: 115
+    discord_label: 【S】バイオRE3 深天井 700G〜
+    reason: "本天井手前の甘い帯"
+    yame: AT後1Gヤメ
+
+  - id: bio3_reset_250
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 250
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 リセ後 250G〜
+    reason: "短縮天井650G+αの甘いリセ帯"
+    yame: AT後1Gヤメ
+
+  # --- スルー（Hist REG≈CZ） ---
+  - id: bio3_cz_through_6
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 6
+    payout_pct: 110
+    discord_label: 【S】バイオRE3 CZ6スルー（どこからでも）
+    reason: "ヲ猿甘め: 6スルーどこからでも"
+    yame: AT後1Gヤメ
+
+  - id: bio3_cz_through_4
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 4
+      reg_through_lte: 5
+      final_game_gte: 200
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 CZ4スルー 200G〜次回CZ
+    reason: "ヲ猿甘め: 4スルー 200G〜次回CZ"
+    yame: AT後1Gヤメ
+
+  # --- かなり甘い: 0スルー×出玉1501-2000 ---
+  - id: bio3_payout_1501_at_0g
+    status: ready
+    priority: high
+    requires:
+      - prev_at_payout_proxy
+      - reg_through_count
+    when:
+      prev_at_payout_proxy_min: 1501
+      prev_at_payout_proxy_max: 2000
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 0
+    payout_pct: 115
+    discord_label: 【S】バイオRE3 出玉1501-2000×0スルー 0G〜AT
+    reason: "ヲ猿かなり甘い（Hist出玉proxy）"
+    yame: AT後1Gヤメ / 1スルー時260G未満ヤメ目安
+
+  - id: bio3_payout_1501_cz_60
+    status: ready
+    priority: high
+    requires:
+      - prev_at_payout_proxy
+      - reg_through_count
+    when:
+      prev_at_payout_proxy_min: 1501
+      prev_at_payout_proxy_max: 2000
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 60
+    payout_pct: 110
+    discord_label: 【S】バイオRE3 出玉1501-2000×0スルー 60G〜次回CZ
+    reason: "ヲ猿甘め CZ狙い（Hist出玉proxy）"
+    yame: AT後1Gヤメ
+
+  - id: bio3_payout_1001_120
+    status: ready
+    priority: high
+    requires:
+      - prev_at_payout_proxy
+      - reg_through_count
+    when:
+      prev_at_payout_proxy_min: 1001
+      prev_at_payout_proxy_max: 1500
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 120
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 出玉1001-1500×0スルー 120G〜
+    reason: "ヲ猿甘め（Hist出玉proxy）"
+    yame: AT後1Gヤメ / 1スルー時400G以内ヤメ目安
+
+  # --- 上位後×0スルー（FoF≈8G RB or 出玉2000+） ---
+  - id: bio3_upper_after_0thru
+    status: ready
+    priority: high
+    requires:
+      - upper_entry_count_proxy
+      - reg_through_count
+    when:
+      upper_entry_count_gte: 1
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 0
+    payout_pct: 115
+    discord_label: 【S】バイオRE3 上位後×0スルー 初回CZまで
+    reason: "FoF≈8G RB or 出玉2000+ → 上位AT後proxy。引き戻しフォロー"
+    yame: 初回CZまでフォロー / AT後1Gヤメ
+
+  # --- 天井当選×0スルー（前回当選G>=901） ---
+  - id: bio3_ceiling_win_0thru
+    status: ready
+    priority: high
+    requires:
+      - prev_at_zone_g_proxy
+      - reg_through_count
+    when:
+      prev_at_zone_g_proxy_min: 901
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 130
+    payout_pct: 110
+    discord_label: 【S】バイオRE3 天井当選×0スルー 130G〜
+    reason: "パミ: 前回901G+帯は次回0スルーが軽い。Hist当選G proxy"
+    yame: AT後1Gヤメ / 1スルー時210G未満ヤメ目安
+
+  # --- AT間 差枚×0スルー（直近AT = through0） ---
+  - id: bio3_at_diff_m5000_0thru
+    status: ready
+    priority: high
+    requires:
+      - diff_coins
+      - reg_through_count
+    when:
+      diff_coins_min: -5000
+      diff_coins_max: -4501
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 80
+    payout_pct: 110
+    discord_label: 【S】バイオRE3 AT間 差枚-5000〜-4501×0スルー 80G〜
+    reason: "ヲ猿甘めAT間（0スルー＝直近AT/ART）"
+    yame: AT後1Gヤメ
+
+  - id: bio3_at_diff_m4500_0thru
+    status: ready
+    priority: high
+    requires:
+      - diff_coins
+      - reg_through_count
+    when:
+      diff_coins_min: -4500
+      diff_coins_max: -4001
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 170
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 AT間 差枚-4500〜-4001×0スルー 170G〜
+    reason: "ヲ猿甘めAT間"
+    yame: AT後1Gヤメ
+
+  - id: bio3_at_diff_p1000_0thru
+    status: ready
+    priority: high
+    requires:
+      - diff_coins
+      - reg_through_count
+    when:
+      diff_coins_min: 1000
+      diff_coins_max: 1499
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 180
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 AT間 差枚+1000〜1499×0スルー 180G〜
+    reason: "ヲ猿甘めAT間"
+    yame: AT後1Gヤメ / 1スルー時280G未満ヤメ目安
+
+  # --- CZ間 差枚（0スルー=次回CZ狙い / 直近REG=CZ間） ---
+  - id: bio3_cz_diff_m5000_0thru
+    status: ready
+    priority: high
+    requires:
+      - diff_coins
+      - reg_through_count
+    when:
+      diff_coins_min: -5000
+      diff_coins_max: -4501
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 100
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 CZ間 差枚-5000〜-4501×0スルー 100G〜次回CZ
+    reason: "ヲ猿甘めCZ間（AT直後の次回CZ狙い）"
+    yame: AT後1Gヤメ
+
+  - id: bio3_cz_diff_m4500_0thru
+    status: ready
+    priority: high
+    requires:
+      - diff_coins
+      - reg_through_count
+    when:
+      diff_coins_min: -4500
+      diff_coins_max: -4001
+      reg_through_gte: 0
+      reg_through_lte: 0
+      final_game_gte: 180
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 CZ間 差枚-4500〜-4001×0スルー 180G〜次回CZ
+    reason: "ヲ猿甘めCZ間"
+    yame: AT後1Gヤメ
+
+  - id: bio3_cz_diff_m5000_after_reg
+    status: ready
+    priority: high
+    requires:
+      - diff_coins
+      - last_nmk_status
+    when:
+      diff_coins_min: -5000
+      diff_coins_max: -4501
+      last_nmk_status_any:
+        - REG
+        - RB
+        - CZ
+      final_game_gte: 100
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 CZ間 差枚-5000〜-4501（直近REG）100G〜
+    reason: "直近がREG/CZのCZ間差枚帯"
+    yame: AT後1Gヤメ
+
+  - id: bio3_cz_diff_m4500_after_reg
+    status: ready
+    priority: high
+    requires:
+      - diff_coins
+      - last_nmk_status
+    when:
+      diff_coins_min: -4500
+      diff_coins_max: -4001
+      last_nmk_status_any:
+        - REG
+        - RB
+        - CZ
+      final_game_gte: 180
+    payout_pct: 108
+    discord_label: 【A】バイオRE3 CZ間 差枚-4500〜-4001（直近REG）180G〜
+    reason: "直近がREG/CZのCZ間差枚帯"
+    yame: AT後1Gヤメ
+
+partial_rules: []
+
+visual_rules:
+  # 上位CZ失敗はHist判別不可（パミ）。上位後proxy中のみ注記
+  - id: bio3_upper_cz_fail_visual
+    status: visual
+    priority: medium
+    requires:
+      - upper_entry_count_proxy
+      - reg_through_count
+    when:
+      upper_entry_count_gte: 1
+      reg_through_gte: 0
+      reg_through_lte: 0
+    payout_pct: 104
+    discord_label: 【要目視】バイオRE3 上位CZ失敗はHist判別不可
+    reason: "パミ: 上位CZ失敗はデータ履歴から判別不可。液晶Gズレ要確認"
+    manual_check:
+      - データカウンタと液晶Gが8G程度ズレていないか
+      - 上位後フォロー中かどうか
+
+blocked_rules:
+  - id: bio3_at_ceiling_500_equiv
+    status: blocked
+    reason: 等価500Gは薄い帯。店内46/52寄りでは自動通知しない
+    payout_pct: 104
+    discord_label: 【B】バイオRE3 本天井 500G〜（等価・自動オフ）
+  - id: bio3_reset_150
+    status: blocked
+    reason: リセ150Gは最低ライン。甘い帯のみ自動
+    payout_pct: 104
+    discord_label: 【B】バイオRE3 リセ後 150G〜（自動オフ）

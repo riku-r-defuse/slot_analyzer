@@ -1,0 +1,17 @@
+cd_kisyu: '99120336'
+name: L革命機ｳﾞｧﾙｳﾞﾚｲｳﾞ2
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 250.0
+    reg: 500.0
+    toku_max: 124.0
+  6:
+    combined: 200.0
+    reg: 400.0
+    toku_max: 99

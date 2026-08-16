@@ -1,0 +1,15 @@
+cd_kisyu: '224080002'
+name: Lパチスロ かぐや様は告らせたい
+min_games: 2000
+theoretical:
+  1:
+    combined: 362.0
+    toku_max: 362.0
+  6:
+    combined: 335.0
+    toku_max: 335
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob

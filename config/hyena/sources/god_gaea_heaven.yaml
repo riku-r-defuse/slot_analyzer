@@ -1,0 +1,68 @@
+article_id: god_gaea_heaven
+title: ガイアモード天国狙い
+machine: million_god_kiseki
+cd_kisyu: "99120358"
+strategy: gaea_heaven
+status: curated
+
+required_fields: [final_game]
+blocked_fields:
+  - prev_menu_symbol
+  - gaea_stage_transition
+  - gaea_bell_count
+  - witnessed_yame
+
+high_mode_patterns:
+  - prev_menu_zero_align_not_ceiling
+  - gaea_bell_1_to_3_then_gaea_stage
+
+notify_rules: []
+
+blocked_rules:
+  - id: gaea_106_over
+    when:
+      after_gaea_stage_exit: true
+      gaea_bell_count: 1
+      prev_symbol_any: [V, zero, red7, GOD]
+    ev_over: 1.06
+    discord_label: "ゴッド ガイア抜け→ベル1回目移行+V/0/赤7/GOD後"
+  - id: gaea_110_over
+    when:
+      after_gaea_stage_exit: true
+      gaea_bell_count: 2
+    ev_over: 1.10
+    discord_label: "ゴッド ガイア抜け→ベル2回目移行"
+
+# 画像表 p5 期待値額（円）抜粋
+ev_table_yen:
+  - { prev_symbol: "-",   bell: 0, ev_yen: -1338 }
+  - { prev_symbol: V,     bell: 2, ev_yen: 1502 }
+  - { prev_symbol: red7,  bell: 2, ev_yen: 1502 }
+  - { prev_symbol: GOD,   bell: 2, ev_yen: 1518 }
+
+match_name_any:
+  - ミリオンゴッド
+  - 神々の軌跡
+  - ﾐﾘｵﾝｺﾞｯﾄﾞ
+
+notes: |
+  液晶目視・横ヤメフォロー向け。データカウンターでは判定不可。
+  有利区間切断していないことが前提。
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/【プレビュー】【スマスロ_ミリオンゴッド-神々の軌跡-】ガイアモード天国狙い_ヲ猿_note
+  note: 期待値表・機械割表はPDF画像のみ
+
+discord_nerai: |
+  ゴッド ガイア天国（ヲ猿）
+
+  ガイア抜け
+  ベル1回目+V/0/赤7/GOD後: 106%over
+  ベル2回目移行: 110%over
+
+  高モード化
+  前回0揃い（非天井）
+  ガイア中ベル1-3回→ガイアステージ
+
+  ※液晶目視・横ヤメ向け。自動判定不可。詳細はWebツール側。

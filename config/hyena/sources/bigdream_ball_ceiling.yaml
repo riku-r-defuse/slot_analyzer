@@ -1,0 +1,95 @@
+# スマスロ ビッグドリーム — 推定ボール天井狙い期待値（ヲ猿 2026-05-31・2170万G）
+# ボール天井: ボール落下毎にpt抽選→規定到達で上位CZ（DJC）or次回AT1個目金箱等の恩恵
+# DJC=成功30%で1111枚以上の上位AT。直撃履歴（BB/ART）が付く
+# 狙い目: 『直撃or550枚以上獲得』間で通常時1501〜3000Gハマり → 104〜106%
+# 続行条件: AT抜け3000G超え or DJC当選 or AT1個目金箱まで
+# Hist近似: 直近AT出玉550+なら現在G。未満なら前回Gを足して550+祖先を探す（最大3回前まで）
+article_id: bigdream_ball_ceiling
+title: 推定ボール天井狙い期待値
+machine: bigdream
+cd_kisyu: "99120367"
+cd_kisyu_any:
+  - "99120367"
+  - "226040003"
+strategy: ball_ceiling_proxy
+status: curated
+
+match_name_any:
+  - ビッグドリーム
+  - ﾋﾞｯｸﾞﾄﾞﾘｰﾑ
+
+required_fields:
+  - final_game
+optional_fields:
+  - prev_at_payout_proxy
+  - prev_at_zone_g_proxy
+  - prev_prev_at_payout_proxy
+  - prev_prev_at_zone_g_proxy
+  - prev_prev_prev_at_payout_proxy
+  - prev_prev_prev_at_zone_g_proxy
+blocked_fields:
+  - djc_direct_hit   # 出玉550未満の直撃BB/ARTはHist出玉だけでは拾えない
+
+ceiling:
+  ball_gap_sweet_min_g: 1501
+  ball_gap_sweet_max_g: 3000
+  ball_reset_payout: 550
+  note: 直撃or550枚+間の累計1501-3000Gが104-106%。3000G超は急落
+
+yame: |
+  ボール天井示唆ボイス（CZ・AT終了時PUSH）がデフォルトなら途中ヤメも視野 /
+  続行中はAT抜け3000G超えorDJC当選orAT1個目金箱まで
+
+notify_rules:
+  - id: bigdream_ball_1501_2000
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      ball_gap_g_min: 1501
+      ball_gap_g_max: 2000
+    payout_pct: 106
+    discord_label: 【S】ビッグドリーム ボール天井 1501-2000G（~106%・Hist近似）
+    reason: "直撃or550枚+間の累計1501-2000G拾いが特に強い（ヲ猿ボール天井）"
+    yame: AT抜け3000G超 / DJC / AT1個目金箱まで。示唆デフォルトなら途中ヤメ可
+    manual_check:
+      - Hist出玉550+からの累計G近似。直撃BBでも出玉が小さいと漏れる
+      - データ機でボール天井示唆ボイスも確認
+
+  - id: bigdream_ball_2001_3000
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      ball_gap_g_min: 2001
+      ball_gap_g_max: 3000
+    payout_pct: 104
+    discord_label: 【S】ビッグドリーム ボール天井 2001-3000G（~104%・Hist近似）
+    reason: "直撃or550枚+間の累計2001-3000Gも104%帯。3000G超は急落"
+    yame: AT抜け3000G超 / DJC / AT1個目金箱まで。示唆デフォルトなら途中ヤメ可
+    manual_check:
+      - 3000G超え済みなら急落するので乗らない
+      - Hist出玉550+からの累計G近似
+
+partial_rules: []
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/bigdream_ball
+  note: ハマり別期待値表（設定混合/設定1・等価/交換率別）はヲ猿ツール版
+
+discord_nerai: |
+  ビッグドリーム ボール天井（ヲ猿104%ライン）
+
+  直撃or550枚+獲得の間
+  累計1501〜2000G: ~106%
+  累計2001〜3000G: ~104%
+
+  続行
+  AT抜け3000G超 / DJC当選 / AT1個目金箱まで
+
+  ヤメ
+  ボール天井PUSH示唆で途中ヤメ可
+
+  ※Hist出玉550+からの累計G近似。直撃は漏れることあり。

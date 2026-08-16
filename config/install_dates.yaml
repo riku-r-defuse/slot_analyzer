@@ -1,0 +1,16 @@
+# 据え置き開始日（手動管理）
+shops:
+  super_dome_shinhorikawa:
+    machines: []
+  entertainment_omega_teramachi:
+    machines: []
+  king_kawaramachi:
+    machines: []
+  f1_kyoto_kawaramachi:
+    machines: []
+  amuse_kawaramachi_marutamachi:
+    machines: []
+# 例:
+#    - cd_dai: "0605"
+#      install_date: 2026-07-01
+#      note: 炎炎入替

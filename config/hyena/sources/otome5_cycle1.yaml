@@ -1,0 +1,67 @@
+# スマスロ 戦国乙女5 — 1周期狙い（ヲ猿・104%ライン）
+# データ機G想定。1周期目=引き戻し・液晶200G。強カワでデータ機≒液晶×1.74
+article_id: otome5_cycle1
+title: １周期狙い期待値
+machine: sengoku_otome5
+cd_kisyu: "226050000"
+cd_kisyu_any:
+  - "226050000"
+strategy: cycle1_104
+status: curated
+
+match_name_any:
+  - 戦国乙女5
+  - L戦国乙女5
+  - 業火を穿つ宿焔
+  - 宿焔の双刃
+
+required_fields:
+  - final_game
+optional_fields:
+  - diff_coins
+  - day_peak_diff_coins
+  - upper_entry_count_proxy
+blocked_fields:
+  - lcd_cycle_g
+  - miko_counter_pt
+  - otome_strap_mode
+
+ceiling:
+  cycle1_lcd_g: 200
+  cycle1_data_deep_g: 240
+  note: 1周期目のみ液晶200G。データ機最深想定240G。ヤメ=周期抜けorAT後1G
+
+notify_rules:
+  # 履歴不問の104%底 → 運用Bでは通知しない（座らない帯）
+  - id: otome5_cycle1_70
+    status: disabled
+    priority: high
+    when:
+      final_game_gte: 70
+      final_game_lt: 250
+    payout_pct: 104
+    discord_label: 【A】着いたら1周期帯か（70〜249G）
+    reason: "AT後の1周期帯。70G〜なら履歴不問で~104%（運用B: 通知オフ）"
+    yame: 周期抜けヤメ / AT後1Gヤメ
+
+  # 上位後: ウォッチャー蓄積の当日ピーク差枚2000+ または Hist RB9-20G
+  - id: otome5_cycle1_upper_20
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 20
+      final_game_lt: 250
+    when_any:
+      - day_peak_diff_gte: 2000
+      - upper_entry_count_gte: 1
+    payout_pct: 104
+    discord_label: 【S】着いたら上位後1周期か（20G〜）
+    reason: "上位AT後は1周期が浅い。ピーク2000+かRB9-20なら20G〜"
+    yame: 周期抜けヤメ / AT後1Gヤメ
+
+partial_rules: []
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  note: 条件別表はヲ猿1周期ツール。PDFは簡易104%まとめ

@@ -1,0 +1,108 @@
+article_id: god_loop_stock
+title: ループストック確認（37G以内フォロー）期待値
+machine: million_god_kiseki
+cd_kisyu: "99120358"
+strategy: loop_stock_yame
+status: curated
+
+role: yame_reference
+required_fields: [final_game]
+blocked_fields:
+  - prev_at_zone_g
+  - prev_at_chain_count
+  - prev_at_trigger_aka7
+  - loop_stock_announced
+
+loop_stock:
+  max_zencho_g: 36
+  follow_range_data_machine: { min: 7, max: 37 }
+  follow_range_actual: { min: 6, max: 36 }
+
+yame_rules:
+  always_follow_36g:
+    - ceiling_hit_after_gg
+    - pseudo_ceiling_510_or_1000_after_gg
+    - aka7_align_after_gg
+    - second_chain_plus_other_zone
+  skip_follow_first_hit:
+    zone: other
+    note: それ以外区間の初当たり後のみ5Gヤメ可
+
+follow_by_prev_zone:
+  - zone_min: 37
+    zone_max: 509
+    first_hit: 5g_yame
+    second_plus: 36g_follow
+  - zone_min: 510
+    zone_max: 549
+    first_hit: 36g_follow
+    second_plus: 36g_follow
+  - zone_min: 550
+    zone_max: 999
+    first_hit: 5g_yame
+    second_plus: 36g_follow
+  - zone_min: 1000
+    zone_max: 1039
+    first_hit: 36g_follow
+    second_plus: 36g_follow
+  - zone_min: 1040
+    zone_max: 1479
+    first_hit: 5g_yame
+    second_plus: 36g_follow
+  - zone_min: 1480
+    zone_max: 9999
+    first_hit: 36g_follow
+    second_plus: 36g_follow
+
+notify_rules: []
+
+manual_partial_rules:
+  - id: loop_zone_37_509_first_36
+    zone_min: 37
+    zone_max: 509
+    first_hit_lte: 36
+    priority: high
+    discord_label: "ゴッド ループ 37-509区間×初当たり36G以内 → 36Gフォロー"
+  - id: loop_zone_37_509_first_over_36
+    zone_min: 37
+    zone_max: 509
+    first_hit_gt: 36
+    priority: medium
+    discord_label: "ゴッド ループ 37-509区間×初当たり37G+ → 5Gヤメ"
+  - id: loop_zone_510_549_first_36
+    zone_min: 510
+    zone_max: 549
+    first_hit_lte: 36
+    priority: high
+    discord_label: "ゴッド ループ 510-549区間×初当たり36G以内 → 36Gフォロー"
+  - id: loop_zone_1480_plus_first_36
+    zone_min: 1480
+    zone_max: 9999
+    first_hit_lte: 36
+    priority: high
+    discord_label: "ゴッド ループ 1480+区間×初当たり36G以内 → 36Gフォロー"
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/【プレビュー】【スマスロ_ミリオンゴッド-神々の軌跡-】ループストック確認_３７Ｇ以内フォロー_期待値_ヲ猿_note
+  note: 期待値表は画像のみ。フォロー手順p8-9はYAML化済み
+
+discord_nerai: |
+  ゴッド ループストック（ヲ猿）
+
+  37-509G区間
+  初当たり36G以内: 36Gフォロー
+  初当たり37G+: 5Gヤメ
+
+  510-549G / 1000-1039G / 1480G+
+  初当たり: 36Gフォロー
+
+  550-999G / 1040-1479G
+  初当たり: 5Gヤメ
+  2連以降: 36Gフォロー
+
+  常に36Gフォロー
+  天井/GG後/疑似天井510or1000/GG後/赤7揃い後
+  2連以降（それ以外区間）
+
+  ※104%ライン狙いではなくフォロー手順。詳細はWebツール側。

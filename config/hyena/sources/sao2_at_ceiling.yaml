@@ -1,0 +1,181 @@
+# SAO2 — AT間天井狙い（ヲ猿 note 104% + ツール表）
+# ツール: https://wosaru.github.io/SAO2_AT_PtWZ2H2MGEp9ciZe_20260716/
+# 表PNG: data/hyena/extracted/sao2_at_tool/（設定1想定・非リセット・上位後以外）
+# スルー: reg_through_count（Hist BB/BIG=CZ 代理）
+article_id: sao2_at_ceiling
+title: AT間天井狙い期待値（ツール表）
+machine: sao2_online2
+cd_kisyu: "226050001"
+cd_kisyu_any:
+  - "226050001"
+  - "99120371"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - "ソードアート"
+  - "オンラインⅡ"
+  - "オンラインII"
+  - "ｿｰﾄﾞｱｰﾄ"
+  - "ｵﾝﾗｲﾝII"
+
+required_fields:
+  - final_game
+optional_fields:
+  - reg_through_count
+  - last_nmk_status
+blocked_fields:
+  - upper_at_flag
+  - prev_at_trigger
+
+notify_rules:
+  # AT0 — 350G=104.1%
+  - id: sao2_at0_350
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 350
+    payout_pct: 104
+    discord_label: 【S】SAO2 AT0スルー 350G〜（~104%）
+    reason: "AT0表: 350G等価104.1%（300G=101.8%）"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー0想定
+
+  - id: sao2_at0_400
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 400
+    payout_pct: 106
+    discord_label: 【S】SAO2 AT0スルー 400G〜（~106%）
+    reason: "AT0表: 400G等価106.2%"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー0確認
+
+  # AT1 — 700G=104.4%（note簡易710G）
+  - id: sao2_at1_700
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 700
+    payout_pct: 104
+    discord_label: 【S】SAO2 AT1スルー 700G〜（~104%）
+    reason: "AT1表: 700G等価104.4%（650G=103%）"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー1確認
+
+  - id: sao2_at1_750
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 750
+    payout_pct: 107
+    discord_label: 【S】SAO2 AT1スルー 750G〜（~107%）
+    reason: "AT1表: 750G等価106.5%"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー1確認
+
+  # AT2 — 800G=106%（710G=103.6%）
+  - id: sao2_at2_710
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 710
+    payout_pct: 104
+    discord_label: 【A】SAO2 AT2スルー 710G〜（~104%・note簡易）
+    reason: "AT2表: note710G簡易ライン。ツール700G=103.6%"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー2確認
+
+  - id: sao2_at2_800
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 800
+    payout_pct: 106
+    discord_label: 【S】SAO2 AT2スルー 800G〜（~106%）
+    reason: "AT2表: 800G等価106.0%"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー2確認
+
+  # AT3 — 650G=104.6%
+  - id: sao2_at3_650
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 3
+      reg_through_lte: 3
+      final_game_gte: 650
+    payout_pct: 105
+    discord_label: 【S】SAO2 AT3スルー 650G〜（~105%）
+    reason: "AT3表: 650G等価104.6%（700G=106%）"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー3確認
+
+partial_rules: []
+blocked_rules:
+  - id: sao2_at_upper_no_zekken_1plus
+    when: {}
+    final_game_gte: 660
+    discord_label: SAO2 AT間(上位後・絶剣なし) 1スルー以降 660G〜
+    manual_check: [上位後判定, 絶剣有無]
+
+  - id: sao2_at_upper_zekken_0
+    when: {}
+    final_game_gte: 0
+    discord_label: SAO2 AT間(上位後・絶剣あり) 0スルー 0G〜（参考値）
+    manual_check: [極少サンプル]
+
+discord_nerai: |
+  SAO2 AT間（ヲ猿104%ライン）
+
+  AT0スルー
+  350G〜104% / 400G〜106%
+
+  AT1スルー
+  700G〜104% / 750G〜107%
+
+  AT2スルー
+  710G〜104% / 800G〜106%
+
+  AT3スルー
+  650G〜105%
+
+  上位後（要目視）
+  絶剣なし1スルー以降: 660G〜
+  絶剣あり0スルー: 0G〜（参考）
+
+  ヤメ
+  AT/CZ当選後1G
+
+  ※Hist BB/BIG=CZ代理。AT天井1200G。詳細はWebツール側。
+
+tool_only:
+  enabled: true
+  url: https://wosaru.github.io/SAO2_AT_PtWZ2H2MGEp9ciZe_20260716/
+  extracted_dir: data/hyena/extracted/sao2_at_tool
+  note: 設定1想定・非リセット・上位後以外

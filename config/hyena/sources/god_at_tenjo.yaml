@@ -1,0 +1,231 @@
+article_id: god_at_tenjo
+title: AT間天井期待値
+machine: million_god_kiseki
+cd_kisyu: "99120358"
+strategy: at_ceiling_104
+status: curated
+
+required_fields: [final_game]
+optional_fields: [diff_coins, prev_at_payout_proxy, prev_at_zone_g_proxy]
+blocked_fields:
+  - prev_at_trigger
+  - prev_at_zone_g
+  - prev_at_payout
+  - prev_at_end_diff
+  - reset_short_ceiling
+
+ceiling:
+  at_interval_g: 1480
+  max_zencho_g: 24
+  reset_short:
+    - { g: 510, rate: 0.152 }
+    - { g: 1000, rate: 0.203 }
+
+match_name_any:
+  - ミリオンゴッド
+  - 神々の軌跡
+  - ﾐﾘｵﾝｺﾞｯﾄﾞ
+
+notify_rules:
+  - id: god_final_g_conservative
+    status: ready
+    priority: high
+    when: { final_game_gte: 560 }
+    payout_pct: 104
+    discord_label: 【A】着いたら天井帯か（最終G560〜）
+    reason: "最終G560〜は保守的な104%ライン"
+    yame: AT当選後1Gヤメ
+  - id: god_final_g_standard
+    status: ready
+    priority: high
+    when: { final_game_gte: 520, final_game_lt: 560 }
+    payout_pct: 104
+    discord_label: 【A】着いたら天井帯か（最終G520-559）
+    reason: "最終G520-559は手堅い天井帯（旧標準帯を通知向けに引き上げ）"
+    yame: AT当選後1Gヤメ
+  - id: god_final_g_deep
+    status: ready
+    priority: high
+    when: { final_game_gte: 650 }
+    payout_pct: 108
+    discord_label: 【A】着いたら深天井か（最終G650〜）
+    reason: "最終G650〜は厚い天井帯"
+    yame: AT当選後1Gヤメ
+
+  # --- ツール表ベース強帯（奇数ベース等価・Hist proxy） ---
+  - id: god_tool_payout_1401_1700_200
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 1400
+      prev_at_payout_proxy_max: 1699
+      final_game_gte: 200
+    payout_pct: 105
+    discord_label: 【S】ゴッド 前回出玉1400-1699(Hist) → 200G〜
+    reason: "ツール奇数ベース: 200G等価105.3%"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_tool_payout_1401_1700_500
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 1400
+      prev_at_payout_proxy_max: 1699
+      final_game_gte: 500
+    payout_pct: 112
+    discord_label: 【S】ゴッド 前回出玉1400-1699(Hist) → 500G〜
+    reason: "ツール奇数ベース: 500G等価112.2%"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_tool_zone_1481_100
+    status: ready
+    priority: high
+    requires: [prev_at_zone_g_proxy]
+    when:
+      prev_at_zone_g_proxy_min: 1481
+      final_game_gte: 100
+    payout_pct: 105
+    discord_label: 【S】ゴッド 前回当選G1481+(Hist) → 100G〜
+    reason: "ツール奇数ベース: 1481-1600帯100G等価105%"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_tool_zone_1481_500
+    status: ready
+    priority: high
+    requires: [prev_at_zone_g_proxy]
+    when:
+      prev_at_zone_g_proxy_min: 1481
+      final_game_gte: 500
+    payout_pct: 114
+    discord_label: 【S】ゴッド 前回当選G1481+(Hist) → 500G〜
+    reason: "ツール奇数ベース: 1481-1600帯500G等価114.1%"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_tool_payout_1101_1400_400
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 1100
+      prev_at_payout_proxy_max: 1399
+      final_game_gte: 400
+    payout_pct: 107
+    discord_label: 【S】ゴッド 前回出玉1100-1399(Hist) → 400G〜
+    reason: "ツール奇数ベース: 400G等価107.4%"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_tool_hamari_700_unknown
+    status: ready
+    priority: medium
+    when: { final_game_gte: 700 }
+    payout_pct: 111
+    discord_label: 【A】ゴッド 履歴不問700G〜（ツール111%）
+    reason: "ツール奇数ベース・前回条件不問700G等価110.7%"
+    yame: AT当選後1Gヤメ
+
+  - id: god_tool_hamari_800_unknown
+    status: ready
+    priority: high
+    when: { final_game_gte: 800 }
+    payout_pct: 115
+    discord_label: 【S】ゴッド 履歴不問800G〜（ツール115%）
+    reason: "ツール奇数ベース・前回条件不問800G等価115.1%"
+    yame: AT当選後1Gヤメ
+
+partial_rules:
+  - id: god_diff_band_proxy
+    discord_label: 【B】着いたら差枚帯の打ち始めGか（非赤7仮定）
+    reason: "差枚帯ごとのAT間打ち始め。赤7前提ではないので違ったら見送り"
+    yame: AT当選後1Gヤメ
+    status: partial
+    requires: [diff_coins]
+    assume: prev_trigger_not_aka7
+    bands:
+      - { diff_min: 1500,  diff_max: 1999,  final_game_gte: 180 }
+      - { diff_min: 1000,  diff_max: 1499,  final_game_gte: 520 }
+      - { diff_min: 500,   diff_max: 999,   final_game_gte: 400 }
+      - { diff_min: 0,     diff_max: 499,   final_game_gte: 500 }
+      - { diff_min: -500,  diff_max: -1,    final_game_gte: 490 }
+      - { diff_min: -1000, diff_max: -501,  final_game_gte: 540 }
+      - { diff_min: -1500, diff_max: -1001, final_game_gte: 570 }
+      - { diff_min: -2000, diff_max: -1501, final_game_gte: 510 }
+      - { diff_min: -2500, diff_max: -2001, final_game_gte: 550 }
+      - { diff_min: -3000, diff_max: -2501, final_game_gte: 490 }
+      - { diff_min: -3500, diff_max: -3001, final_game_gte: 470 }
+      - { diff_min: -4000, diff_max: -3501, final_game_gte: 530 }
+      - { diff_min: -4500, diff_max: -4001, final_game_gte: 530 }
+      - { diff_min: -5000, diff_max: -4501, final_game_gte: 550 }
+      - { diff_min: -9999, diff_max: -5001, final_game_gte: 560 }
+
+blocked_rule_groups:
+  - id: god_not_aka7_zone_bands
+    bands:
+      - { zone_min: 1401, zone_max: 1480, final_game_gte: 430 }
+      - { zone_min: 1481, zone_max: 1600, final_game_gte: 40 }
+  - id: god_not_aka7_payout_bands
+    bands:
+      - { payout_min: 1101, payout_max: 1400, final_game_gte: 250 }
+      - { payout_min: 1401, payout_max: 1700, final_game_gte: 30 }
+
+tool_only:
+  enabled: true
+  url: https://wosaru.github.io/godkiseki_afdbuBHJca4YDjTz_20260505/
+  extracted_dir: data/hyena/extracted/god_at_tool
+  note_pdf: data/hyena/extracted/【プレビュー】【スマスロ_ミリオンゴッド-神々の軌跡-】ＡＴ間天井期待値_ヲ猿_note
+  note: 234条件PNG。奇数ベース=note簡易104%下限寄り
+
+discord_nerai: |
+  ゴッド AT間天井（ヲ猿 104%ライン）
+
+  強い（Webツール・奇数ベース等価）
+  前回出玉1401-1700枚
+  200G〜: ~105%
+  500G〜: ~112%
+
+  前回当選1481-1600G
+  100G〜: ~105%
+  500G〜: ~114%
+
+  前回出玉1101-1400枚
+  400G〜: ~107%
+  600G〜: ~113%
+
+  前回当選1401-1480G
+  600G〜: ~108%
+  800G〜: ~117%
+
+  着いたら（履歴不問）
+  700G〜: ~111%
+  800G〜: ~115%
+
+  超強（赤7後・要目視）
+  出玉1401-1700: 1G〜~116%
+  出玉1101-1400: 1G〜~109%
+  当選201-300G: 1G〜~108%
+
+  偶数ベース（設定混濃い店）
+  履歴不問500G〜: ~108%
+  700G〜: ~115%
+
+  104%簡易（note下限・非赤7）
+  出玉1401-1700: 30G〜
+  当選1481-1600: 40G〜
+  出玉1101-1400: 250G〜
+  差枚1000-1499: 520G〜
+
+  ヤメ
+  AT当選後1G
+
+  ※Histは出玉/当選G proxy。赤7は別表。詳細234条件はWebツール側。

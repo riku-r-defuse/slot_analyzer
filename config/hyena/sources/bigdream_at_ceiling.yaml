@@ -1,0 +1,122 @@
+# スマスロ ビッグドリーム — ＡＴ間天井期待値（ヲ猿 2026-05-12・2170万G）
+# 天井: AT間1499G（リセ・上位AT後は999G+α）。恩恵AT確定
+# CZスルー回数 = ジャッジメント突入→失敗のRB単発履歴回数（=reg_through_countで自動判定可）
+# ヤメ: AT抜け後19Gヤメ（〜18GのAT当選率が高い＝上位チャレンジ帯）。上位後は上位チャレンジフォロー
+article_id: bigdream_at_ceiling
+title: ＡＴ間天井期待値
+machine: bigdream
+cd_kisyu: "99120367"
+cd_kisyu_any:
+  - "99120367"
+  - "226040003"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - ビッグドリーム
+  - ﾋﾞｯｸﾞﾄﾞﾘｰﾑ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - prev_at_zone_g_proxy
+  - prev_at_payout_proxy
+blocked_fields:
+  - prev_at_end_diff   # 前回AT終了時差枚はネットから取れない
+
+ceiling:
+  at_gap_g: 1499
+  reset_short_g: 999
+  note: AT間1499G（リセ・上位AT後999G+α）でAT確定。ヤメ=AT抜け19G
+
+notify_rules:
+  # ヲ猿簡易狙い目（104%ライン・上位後以外）
+  - id: bigdream_zone_prev901_1000_0thru
+    status: ready
+    priority: high
+    when:
+      reg_through_lte: 0
+      prev_at_zone_g_proxy_min: 901
+      prev_at_zone_g_proxy_max: 1000
+      final_game_gte: 100
+    payout_pct: 104
+    discord_label: 【B】ビッグドリーム 前回901-1000G×0スルー 100G〜
+    reason: "前回AT当選ゾーン901-1000×0スルーは100G〜104%（ヲ猿）"
+    yame: AT抜け後19Gヤメ（上位後は上位チャレンジフォロー）
+
+  - id: bigdream_zone_prev1101_1500_0thru
+    status: ready
+    priority: high
+    when:
+      reg_through_lte: 0
+      prev_at_zone_g_proxy_min: 1101
+      prev_at_zone_g_proxy_max: 1500
+      final_game_gte: 130
+    payout_pct: 104
+    discord_label: 【B】ビッグドリーム 前回1101-1500G×0スルー 130G〜
+    reason: "前回AT当選ゾーン1101-1500×0スルーは130G〜104%（ヲ猿）"
+    yame: AT抜け後19Gヤメ（上位後は上位チャレンジフォロー）
+
+  # 1499天井接近（表プレビュー外のため天井仕様からの安全側補間）
+  - id: bigdream_gap_1250
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 1250
+    payout_pct: 104
+    discord_label: 【A】ビッグドリーム 1250G〜（1499天井接近）
+    reason: "AT間1499GでAT確定。残り250G以内は履歴不問で104%目安（天井仕様からの補間）"
+    yame: AT抜け後19Gヤメ
+
+  - id: bigdream_gap_1380
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 1380
+    payout_pct: 110
+    discord_label: 【S】ビッグドリーム 1380G〜（天井直前・即拾い）
+    reason: "残り120G以内でAT確定。純増8.2枚（天井仕様からの補間）"
+    yame: AT抜け後19Gヤメ
+
+partial_rules: []
+
+blocked_rules:
+  # 前回AT終了時差枚系はネットデータに無い（現場のデータ機グラフで判断）
+  - id: bigdream_diff_0thru
+    status: blocked
+    note: 0スルー×前回AT終了時差枚-3000〜-2501は20G〜/-3500〜-3001は0G〜/-4000〜-3501は180G〜104%（要スランプグラフ目視）
+
+tool_only:
+  enabled: true
+  note: 条件別期待値表はヲ猿ツール版。プレビューは104%まとめのみ
+
+discord_nerai: |
+  ビッグドリーム 狙い目（ヲ猿104%ライン＋甘め）
+
+  AT間ゾーン（0スルー・上位後以外）
+  前回901-1000G: 100G〜
+  前回1101-1500G: 130G〜
+  CZスルー=ジャッジメント失敗RB。Hist REG代理
+
+  差枚ゾーン（0スルー・要グラフ）
+  -3000〜-2501枚: 20G〜
+  -3500〜-3001枚: 0G〜
+  -4000〜-3501枚: 180G〜
+
+  AT間天井（1499G・リセ/上位後999G+α）
+  1250G〜: ~104%
+  1380G〜: 天井直前
+
+  ボール天井（Hist出玉550+近似）
+  直撃or550枚+間 1501-2000G: ~106%
+  2001-3000G: ~104%
+  続行: 3000G超/DJC/AT1個目金箱まで
+  PUSHボイスで示唆確認
+
+  ヤメ
+  AT抜け後19G（上位後は上位チャレンジフォロー）
+  ボール: 示唆デフォルトなら途中ヤメ可
+
+  ※差枚ゾーンはデータ機目視。ボールはHist近似。詳細はWebツール側。

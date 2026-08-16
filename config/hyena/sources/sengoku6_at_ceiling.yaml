@@ -1,0 +1,72 @@
+# 戦国コレクション6 — AT間天井（ヲ猿 note + ツール表）
+# PNG: data/hyena/extracted/sengoku6_at_ceiling/
+article_id: sengoku6_at_ceiling
+title: ＡＴ間天井期待値
+machine: sengoku_collection6
+cd_kisyu: "99120376"
+cd_kisyu_any:
+  - "99120376"
+  - "226060001"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - 戦国コレクション
+  - 戦国コレクション6
+  - 戦国ｺﾚ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+blocked_fields:
+  - upper_challenge_flag
+
+notify_rules:
+  - id: sengoku6_reset_180
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 180
+    payout_pct: 104
+    discord_label: 【A】戦国6 リセAT間 180G〜
+    reason: "リセ時180G〜104%（着席除外133G条件・ヲ猿甘い）"
+    yame: AT後1Gヤメ
+
+  - id: sengoku6_at_after_610
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 610
+    payout_pct: 104
+    discord_label: 【B】戦国6 AT後 610G〜（手堅い104%）
+    reason: "AT後610G〜はほぼ全条件で104%超（ヲ猿手堅い）"
+    yame: AT後1Gヤメ
+
+partial_rules: []
+blocked_rules:
+  - id: sengoku6_upper_0g
+    status: blocked
+    reason: 上位後0G〜120%over。10G5連or12-15G連荘カウントは目視
+    manual_check:
+      - 上位チャレンジ失敗後は天国移行濃厚
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/sengoku6_at_ceiling
+
+discord_nerai: |
+  戦国6 AT間（ヲ猿104%ライン）
+
+  甘い
+  リセ: 180G〜
+  上位後: 0G〜120%（要目視）
+
+  手堅い
+  AT後: 610G〜
+
+  ヤメ
+  AT後1G
+
+  ※上位判定は自動不可。詳細はWebツール側。

@@ -1,0 +1,53 @@
+# スマスロ モンキーターンＶ — 青島舟券狙い
+# サブ液晶必須。候補帯通知はノイズのため自動オフ（現場早見のみ）
+article_id: monkey_aoshima_ticket
+title: 青島舟券狙い期待値
+machine: monkey_turn_v
+cd_kisyu: "223100009"
+cd_kisyu_any:
+  - "223100009"
+strategy: aoshima_ticket_104
+status: curated
+role: guide_only
+
+match_name_any:
+  - モンキーターン
+  - モンキーターンⅤ
+  - モンキーターンV
+  - スマスロモンキーターン
+
+required_fields:
+  - final_game
+blocked_fields:
+  - ticket_color
+  - ticket_char
+  - helmet_hint
+
+ceiling:
+  ticket_interval_g: 51
+  note: 青島×青=51G〜（151Gで1回なら捨て）。青島×黄=ATまで。自動オフ
+
+yame: AT後1Gヤメ
+
+notify_rules: []
+partial_rules: []
+visual_rules: []
+blocked_rules:
+  - id: monkey_aoshima_yellow
+    status: blocked
+    reason: 舟券は液晶必須・常連先付けのため自動オフ
+    payout_pct: 110
+    discord_label: 【S】モンキー 青島×黄（自動オフ・現場用）
+    manual_check:
+      - 青島×黄色→条件不問で次回ATまで
+  - id: monkey_aoshima_blue_51
+    status: blocked
+    reason: 舟券は液晶必須・常連先付けのため自動オフ
+    payout_pct: 105
+    discord_label: 【A】モンキー 青島×青51G〜（自動オフ・現場用）
+    manual_check:
+      - 51G〜。151Gで合計1回のみ→捨て / 2回以上→ATまで
+
+tool_only:
+  enabled: true
+  note: Discord自動はしない

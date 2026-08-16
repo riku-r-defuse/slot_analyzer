@@ -1,0 +1,47 @@
+# スマスロ モンキーターンＶ — 朝二１周期狙い
+# ptは液晶必須。候補帯の自動/要目視通知もしない（現場早見のみ）
+article_id: monkey_cycle1
+title: 朝二１周期狙い期待値
+machine: monkey_turn_v
+cd_kisyu: "223100009"
+cd_kisyu_any:
+  - "223100009"
+strategy: cycle1_130pt_104
+status: curated
+role: guide_only
+
+match_name_any:
+  - モンキーターン
+  - モンキーターンⅤ
+  - モンキーターンV
+  - スマスロモンキーターン
+
+required_fields:
+  - final_game
+blocked_fields:
+  - cycle_pt
+  - helmet_hint
+
+ceiling:
+  cycle1_pt: 130
+  note: ヘルなし/ロゴとも130pt〜1周期到達まで。自動通知オフ
+
+yame: 1周期到達まで / AT非当選ヤメ / AT後1Gヤメ
+
+notify_rules: []
+partial_rules: []
+visual_rules: []
+blocked_rules:
+  - id: monkey_cycle1_130pt
+    status: blocked
+    reason: 液晶pt必須・中盤候補通知はノイズのため自動オフ
+    payout_pct: 104
+    discord_label: 【C】モンキー 1周期 130pt（自動オフ・現場用）
+    manual_check:
+      - 液晶pt130以上（持ち越し込み）
+      - ヘルメットなし/ロゴのみ（キラは天井【S】優先）
+      - 1周期到達まで。非当選ヤメ
+
+tool_only:
+  enabled: true
+  note: ptは液晶必須。Discord自動はしない

@@ -1,0 +1,245 @@
+# 東リベ — 液晶・周期・リベンジ（現場目視）
+# watch: visual_rules で候補通知 → 店頭で周期pt等入力 → manual_partial_rules で精密判定
+article_id: revengers_lcd_manual
+title: 液晶周期・リベンジ現場確認
+machine: tokyo_revengers
+cd_kisyu: "225080000"
+strategy: lcd_manual_104
+status: curated
+
+match_name_any:
+  - 東京リベンジャーズ
+  - リベンジャーズ
+  - 東リベ
+
+required_fields:
+  - final_game
+optional_fields:
+  - diff_coins
+  - is_reset
+  - reg_through_count
+  - last_nmk_status
+blocked_fields:
+  - cycle_pt
+  - prev_at_payout_proxy
+
+notify_rules: []
+partial_rules: []
+
+# 自動通知: 浅G proxy → 現場で周期pt・サブ液晶・リベンジ状態を確認
+visual_rules:
+  - id: revengers_visual_at_post_shallow
+    status: visual
+    priority: high
+    when:
+      final_game_lte: 120
+      last_nmk_status: AT
+    payout_pct: 104
+    discord_label: 【要目視/A】着いたら右下の周期ptを読む（AT後）
+    reason: "AT直後は150pt（緑なら10pt）から1周期が本命"
+    yame: 周期到達まで。出たらAT後1Gヤメ
+    manual_check:
+      - "①右下周期ptを読む（AT後150pt〜 / 緑ステ10pt〜）"
+      - "②緑ステチェン=ステージ切替時の緑アイキャッチ有無"
+      - "③AT終了1G目:サブ液晶タッチ→一虎赤/稀咲紫なら当該周期どこからでも"
+
+  - id: revengers_visual_rb_post_shallow
+    status: visual
+    priority: high
+    when:
+      final_game_lte: 80
+      last_nmk_status: REG
+    payout_pct: 104
+    discord_label: 【要目視/A】着いたら右下の周期ptを読む（RB後）
+    reason: "RB直後は90pt〜が1周期の目安"
+    yame: 周期到達まで。出たらRB後1Gヤメ
+    manual_check:
+      - "①RB抜け1G目から周期pt（90pt〜104%）"
+      - "②通常B以上濃厚なら0pt〜可"
+      - "③サブ液晶:ドラケン赤=周期75%+ / 武道赤=周期濃厚"
+
+  - id: revengers_visual_reset_cycle
+    status: visual
+    priority: medium
+    when:
+      is_reset: true
+      final_game_lte: 200
+    payout_pct: 104
+    discord_label: 【要目視/B】着いたらリセット1周期か（160pt〜）
+    reason: "リセ後は160pt〜1周期まで"
+    yame: 周期到達 or 前兆抜け後1Gヤメ
+    manual_check:
+      - "①周期pt 160pt〜（1周期到達まで）"
+      - "②1周期以内か（抜けならAT間150G〜）"
+      - "③示唆フォロー:赤武道/赤千冬/紫稀咲/赤一虎等"
+
+  - id: revengers_visual_revenge_pullback
+    status: visual
+    priority: high
+    when:
+      final_game_lte: 51
+      last_nmk_status: AT
+    payout_pct: 150
+    discord_label: 【要目視/S】着いたらリベンジ判定（AT後51G以内）
+    reason: "駆け抜け等なら高期待。通常はマイナス→即ヤメ"
+    yame: 成功→1Gヤメ / ノイズ系→消えたらヤメ / 通常→即ヤメ
+    manual_check:
+      - "①右下周期表期にノイズあるか"
+      - "②一触即発非当選終了=駆け抜け→リベンジ確定まで"
+      - "③天上天下/リベンジCH失敗+差枚+→ノイズ消えるまで"
+      - "④上記以外→即ヤメ（期待値マイナス）"
+
+  - id: revengers_visual_revenge_diff_plus
+    status: visual
+    priority: high
+    when:
+      diff_coins_gte: 500
+      final_game_lte: 100
+    payout_pct: 150
+    discord_label: 【要目視/S】着いたら差枚+のリベンジ疑いを見る
+    reason: "長AT後の差枚+は上位リベンジの疑い"
+    yame: ノイズ消えまで。成功後1Gヤメ
+    manual_check:
+      - "①前席が長AT+エンディング/上位ATだったか"
+      - "②周期ノイズ+差枚+ならフォロー必須"
+      - "③成功時は上位AT復帰"
+
+  - id: revengers_visual_sub_lcd_strong
+    status: visual
+    priority: high
+    when:
+      final_game_lte: 150
+    payout_pct: 110
+    discord_label: 【要目視/A】着いたらサブ液晶をタッチ確認
+    reason: "強示唆なら周期どこからでも甘い"
+    yame: 示唆なしはスルー。示唆ありは周期到達まで
+    manual_check:
+      - "AT/RB/CZ終了1G目にサブ液晶タッチ"
+      - "一虎赤=当該周期AT濃厚 / 稀咲紫=特殊+周期濃厚"
+      - "マイキー赤=天国 / ドラケン赤=チャンス+周期75%+"
+
+# 手入力後に解放（hyena_manual_check / Discord /hyena）
+manual_partial_rules:
+  - id: revengers_manual_cycle_at_150
+    status: manual
+    priority: high
+    payout_pct: 104
+    manual_fields:
+      cycle_pt_gte: 150
+      cycle_exit: at
+    discord_label: 東リベ AT後150pt〜 1周期狙い（現場確認済）
+    yame: 周期到達 or AT/RB後1Gヤメ
+
+  - id: revengers_manual_cycle_at_green_10
+    status: manual
+    priority: high
+    payout_pct: 104
+    manual_fields:
+      cycle_pt_gte: 10
+      cycle_exit: at
+      green_stage_change: true
+    discord_label: 東リベ 緑ステチェン後10pt〜 1周期狙い（現場確認済）
+    yame: 周期到達 or AT/RB後1Gヤメ
+
+  - id: revengers_manual_cycle_rb_90
+    status: manual
+    priority: high
+    payout_pct: 104
+    manual_fields:
+      cycle_pt_gte: 90
+      cycle_exit: rb
+    discord_label: 東リベ RB後90pt〜 1周期狙い（現場確認済）
+    yame: 周期到達 or RB後1Gヤメ
+
+  - id: revengers_manual_cycle_rb_b_zone
+    status: manual
+    priority: high
+    payout_pct: 104
+    manual_fields:
+      cycle_exit: rb
+      sub_lcd_any:
+        - draken_red
+        - chidori_red
+        - mode_b_plus
+    discord_label: 東リベ RB後・B以上濃厚→0pt〜周期（現場確認済）
+    yame: 周期到達 or RB後1Gヤメ
+
+  - id: revengers_manual_reset_cycle_160pt
+    status: manual
+    priority: high
+    payout_pct: 104
+    when:
+      is_reset: true
+    manual_fields:
+      cycle_pt_gte: 160
+      cycle_exit: reset
+    discord_label: 東リベ リセット160pt〜 1周期（現場確認済）
+    yame: 周期到達 or 前兆抜け/RB/AT後1Gヤメ
+
+  - id: revengers_manual_reset_cycle_in_50g
+    status: manual
+    priority: high
+    payout_pct: 104
+    when:
+      is_reset: true
+      final_game_gte: 50
+      reg_through_lte: 0
+    manual_fields:
+      cycle_in_first: true
+    discord_label: 東リベ リセット RB0・1周期内50G〜（現場確認済）
+    yame: AT後1Gヤメ
+
+  - id: revengers_manual_reset_cycle_break_150g
+    status: manual
+    priority: high
+    payout_pct: 104
+    when:
+      is_reset: true
+      final_game_gte: 150
+    manual_fields:
+      cycle_in_first: false
+    discord_label: 東リベ リセット 周期抜け150G〜（現場確認済）
+    yame: AT後1Gヤメ
+
+  - id: revengers_manual_revenge_kakenuke
+    status: manual
+    priority: high
+    payout_pct: 104
+    manual_fields:
+      revenge_context: kakenuke
+    discord_label: 東リベ 駆け抜け確定→リベンジまで（現場確認済）
+    yame: リベンジ成功→1Gヤメ
+
+  - id: revengers_manual_revenge_tenjou
+    status: manual
+    priority: high
+    payout_pct: 150
+    manual_fields:
+      revenge_context: tenjou
+      cycle_noise: true
+    discord_label: 東リベ 天上天下後→ノイズ消えるまで（現場確認済）
+    yame: リベンジ成功→1Gヤメ
+
+  - id: revengers_manual_revenge_ch_plus
+    status: manual
+    priority: high
+    payout_pct: 150
+    when:
+      diff_coins_gte: 500
+    manual_fields:
+      revenge_context: revenge_ch
+    discord_label: 東リベ 差枚+リベンジCH後→フォロー必須（現場確認済）
+    yame: リベンジ成功→1Gヤメ
+
+  - id: revengers_manual_sub_itigo_kisaki
+    status: manual
+    priority: high
+    payout_pct: 110
+    manual_fields:
+      sub_lcd_any:
+        - itigo_red
+        - kisaki_purple
+    discord_label: 東リベ 一虎赤/稀咲紫→当該周期どこからでも（現場確認済）
+    yame: 周期到達 or AT/RB後1Gヤメ
+
+blocked_rules: []

@@ -1,0 +1,138 @@
+# からくりサーカス2 — AT間天井狙い（ヲ猿 note 104%簡易 + ツール表・等価）
+# データ:
+#   ptown cd_kisyu=99120372 / papimo は名前マッチ（例 226060000）
+#   AT間天井2500G+α
+#   REGスルー: papimo「当日の大当り履歴」or ptown m06 Hist（オメガは非公開）
+article_id: karakuri_at_ceiling
+title: AT間天井狙い期待値
+machine: karakuri_circus2
+cd_kisyu: "99120372"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - からくりサーカス2
+  - からくりサーカス２
+  - からくりｻｰｶｽ2
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - diff_coins
+  - reg_through_count
+  - last_nmk_status
+blocked_fields: []
+
+ceiling:
+  at_interval_g: 2500
+  cz_lcd_g: 1200
+  cz_data_machine_g: 890
+  cz_through_ceiling: 4
+
+yame: |
+  CZまたはAT後1Gヤメ
+
+# CZ→REG / AT→BIG が特賞・大当り履歴に出る前提
+notify_rules:
+  # ヲ猿ツール表 AT間天井（等価）
+  # 400G≈101% / 500G≈104% / 550G≈107% / 600G≈109% / 750G≈118%
+  - id: karakuri_at_500
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 500
+    payout_pct: 104
+    discord_label: 【A】からサー2 AT間天井 500G〜（~104%）
+    reason: "AT間天井表: 500G等価104.62%（450Gは~102%）"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - CZ間590G〜帯と被る。CZ天井狙いかAT天井狙いか確認
+
+  - id: karakuri_at_550
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 550
+    payout_pct: 107
+    discord_label: 【A】からサー2 AT間天井 550G〜（~107%）
+    reason: "AT間天井表: 550G等価106.88%"
+    yame: CZ/AT後1Gヤメ
+
+  - id: karakuri_at_600
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 600
+    payout_pct: 109
+    discord_label: 【S】からサー2 AT間天井 600G〜（~109%）
+    reason: "AT間天井表: 600G等価109.17%"
+    yame: CZ/AT後1Gヤメ
+
+  - id: karakuri_at_650
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 650
+    payout_pct: 111
+    discord_label: 【S】からサー2 AT間天井 650G〜（~111%）
+    reason: "AT間天井表: 650G等価111.49%"
+    yame: CZ/AT後1Gヤメ
+
+  - id: karakuri_at_750
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 750
+    payout_pct: 118
+    discord_label: 【S】からサー2 AT間天井 750G〜（~118%）
+    reason: "AT間天井表: 750G等価118.04%"
+    yame: CZ/AT後1Gヤメ
+
+  - id: karakuri_at_ceiling_1140
+    status: ready
+    priority: medium
+    when:
+      final_game_gte: 1140
+    payout_pct: 104
+    discord_label: 【A】からサー2 AT間天井 1140G〜（手堅い104%）
+    reason: "AT間天井の手堅い104%ライン（簡易表）"
+    yame: CZ/AT後1Gヤメ
+
+partial_rules: []
+
+blocked_rules:
+  - id: karakuri_at_1250_if_cz_lt100
+    status: blocked
+    reason: CZ間ハマり100G以内はネット未対応
+    when:
+      final_game_gte: 1250
+    discord_label: からサー2 AT間 1250G〜（CZハマり100G以内時）
+    manual_check:
+      - CZ間ハマりG
+
+discord_nerai: |
+  からサー2 狙い目（ヲ猿104%ライン）
+
+  AT間天井（2500G+α）
+  500G〜: ~104%
+  550G〜: ~107%
+  600G〜: ~109%
+  650G〜: ~111%
+  750G〜: ~118%
+  1140G〜: 手堅い104%
+
+  CZ間（別表）
+  CZ0スルー: 500/~703〜106% / 600/~844〜112% / 750/~1055〜127%
+  CZ1スルー: 400/~562〜105% / 500/~703〜110% / 600/~844〜117% / 750/~1055〜133%
+  CZ2スルー: 550/~773〜117% / 600/~844〜120% / 750/~1055〜136%
+  CZ3スルー: 500/~703〜115% / 600/~844〜121%
+  CZ4スルー: G不問〜130%
+  590G〜1140G: 手堅い104%（スルー不問）
+  4スルー: 最優先120%超
+
+  ヤメ
+  CZ/AT後1G
+
+  ※400G以下は104%割れ。CZ590帯と被るので要確認。
+

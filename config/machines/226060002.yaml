@@ -1,0 +1,15 @@
+cd_kisyu: '226060002'
+name: ヤバチバ
+min_games: 2000
+theoretical:
+  1:
+    combined: 290.0
+    toku_max: 290.0
+  6:
+    combined: 260.0
+    toku_max: 260
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob

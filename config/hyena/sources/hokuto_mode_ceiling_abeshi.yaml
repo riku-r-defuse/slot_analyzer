@@ -1,0 +1,188 @@
+# ヲ猿 note: モード×内部状態別天井期待値（液晶あべし基準）
+# 換算: 液晶あべし = データ機最終G × 2（記事算出条件）
+article_id: hokuto_mode_ceiling_abeshi
+title: モード×内部状態別天井期待値（液晶あべし基準）
+machine: hokuto_tenseisyo2
+cd_kisyu: "99120343"
+strategy: mode_ceiling_abeshi_104
+status: curated
+ocr: done
+ocr_pages: [2, 3, 4, 5, 6, 8, 9, 11, 12]
+pdf: data/hyena/pdfs/hokuto_mode_ceiling_abeshi.pdf
+note_url: https://note.com/preview/n3de3036171a2
+full_understanding: data/probes/hokuto_articles_full_understanding.md
+
+match_name_any:
+  - 転生の章2
+  - 北斗 転生の章
+
+required_fields: [final_game]
+optional_fields: [diff_coins, is_reset]
+blocked_fields:
+  - mode_hint          # ランプ/フェイク前兆によるモード示唆
+  - internal_state     # 低確/通常/高確/伝承
+  - lcd_abeshi         # 液晶あべし（ネットは最終Gのみ）
+  - fake_zencho_321_384
+
+abeshi_conversion:
+  lcd_abeshi_per_data_g: 2
+  note: "記事: 液晶あべし数＝データ機G数×2"
+
+ceiling:
+  at_ev_payout: 544.79
+  base_g_per_50: 31.5
+  avg_zencho_g: 30.95
+  pure_increase: 4
+  tenba_entry: "1/100.2"
+  tenba_avg_g: 10
+  tenba_avg_abeshi: 120.2
+  mode_a_ceiling_at: 1473
+  mode_a_ceiling_reset: 1217
+  mode_b_ceiling: 833
+  mode_c_ceiling: 513
+  heaven_ceiling: 65
+
+# --- 画像表起こし（閾値の正本は簡易104%） ---
+mode_distribution:
+  after_at: { A: 51.90, B: 23.70, C: 17.60, heaven: 6.80 }
+  after_reset: { A: 49.30, B: 22.00, C: 20.10, heaven: 8.60 }
+
+abeshi_hit_expectancy_unknown:  # 不問列（p4）
+  after_at:
+    - { abeshi: 193, pct: 24.83 }
+    - { abeshi: 513, pct: 23.41 }
+    - { abeshi: 833, pct: 37.14 }
+    - { abeshi: 1473, pct: 100.0 }
+  after_reset:
+    - { abeshi: 193, pct: 28.98 }
+    - { abeshi: 513, pct: 27.66 }
+    - { abeshi: 833, pct: 36.28 }
+    - { abeshi: 1217, pct: 100.0 }
+
+tenba_hit_combined:  # p5 合算
+  low: 0.2
+  normal: 0.2
+  high: 2.2
+  densho: 8.5
+
+mode_transition_combined:  # p5-6 合算 %
+  from_low: { to_low: 97.5, to_normal: 2.2, to_high: 0.4 }
+  from_normal: { to_low: 2.2, to_normal: 95.3, to_high: 2.5 }
+  from_high: { to_low: 0.0, to_normal: 2.2, to_high: 97.8 }
+
+mode_hints_lamp:  # p8
+  - { light: 白, hint: "1280以内UP弱" }
+  - { light: 白点滅, hint: "1280以内UP強" }
+  - { light: 水色, hint: "896以内UP弱" }
+  - { light: 水色点滅, hint: "576以内UP弱" }
+  - { light: 黄緑, hint: "B以上濃厚(否定で設定2以上)" }
+  - { light: 黄緑点滅, hint: "C以上濃厚(否定で設定2以上)" }
+  - { light: 金, hint: "B以上濃厚(否定で設定4以上)" }
+  - { light: 金点滅, hint: "C以上濃厚(否定で設定4以上)" }
+  - { light: 紫, hint: "B以上濃厚(否定で設定6)" }
+
+mode_hints_fake_zencho:  # p8 天命移行あべし
+  - { abeshi_lo: 1, abeshi_hi: 64, hint: "B以上濃厚" }
+  - { abeshi_lo: 129, abeshi_hi: 192, hint: "B以上濃厚" }
+  - { abeshi_lo: 257, abeshi_hi: 320, hint: "B以上濃厚" }
+  - { abeshi_lo: 321, abeshi_hi: 384, hint: "B以上チャンス" }
+  - { abeshi_lo: 385, abeshi_hi: 448, hint: "B以上濃厚" }
+  - { abeshi_lo: 449, abeshi_hi: 512, hint: "B以上濃厚" }
+  - { abeshi_lo: 705, abeshi_hi: 768, hint: "B以上チャンス" }
+
+diff_coins_agg_highlights:  # p9 設定混合・要点
+  - { diff_min: 2000, diff_max: 2299, payout_pct: 110.9, ev_yen: 3222 }
+  - { diff_min: 1500, diff_max: 1999, payout_pct: 103.9, ev_yen: 1150 }
+  - { diff_min: -2500, diff_max: -2001, payout_pct: 100.0, ev_yen: 6 }
+  - { diff_min: -9999, diff_max: -5001, payout_pct: 106.4, ev_yen: 1858 }
+  - { id: overall_avg, payout_pct: 98.6, ev_yen: -424 }
+
+# ready: モード不問でネット最終Gだけで打てる帯は既存 yugu(400-550) に集約
+# （簡易104%の「A濃厚天井 800あべし〜」≒最終G400〜 と整合）
+notify_rules: []
+
+partial_rules:
+  # 差枚-5000〜+1500 / 256ゾーン 180あべし〜 → 最終G 90〜128
+  - id: hokuto_zone256_abeshi180
+    status: partial
+    priority: medium
+    when:
+      final_game_gte: 90
+      final_game_lte: 128
+    discord_label: "北斗 256ゾーン候補 最終G90-128（液晶180あべし〜）"
+    manual_check:
+      - 差枚が-5000〜+1500付近か
+      - DC1Gで持ち越しあべしがあるか
+      - 前任が前兆判別済みでないか
+
+  # 差枚+1500〜2299 は打ち出しが浅い（60/10あべし）→ 差枚必須
+  - id: hokuto_zone256_high_diff
+    status: partial
+    priority: medium
+    requires: [diff_coins]
+    assume: zone256_before_lcd256
+    discord_label: "北斗 256ゾーン(高差枚)"
+    bands:
+      - { diff_min: 1500, diff_max: 2000, final_game_gte: 30 }   # 60あべし
+      - { diff_min: 2001, diff_max: 2299, final_game_gte: 5 }    # 10あべし
+    manual_check:
+      - 液晶が256手前であること
+      - 持ち越しあべし(DC1G)確認
+
+blocked_rules:
+  - id: hokuto_ceiling_mode_a_exact
+    status: blocked
+    reason: モードA濃厚の現場確認が必要。通知は既存 ready hokuto_final_g_yugu(400-550) で代替（800あべし≒最終G400）
+    when:
+      lcd_abeshi_gte: 800
+      final_game_gte: 400
+      mode: A
+
+  - id: hokuto_ceiling_mode_b
+    status: blocked
+    reason: モードB濃厚（130あべし〜≒最終G65）は示唆目視必須。無差別通知すると誤爆が多い
+    when:
+      lcd_abeshi_gte: 130
+      final_game_gte: 65
+      mode: B
+
+  - id: hokuto_zone386
+    status: blocked
+    reason: 簡易104%で×（差枚-5000〜+1500）
+    when:
+      note: 386ゾーン狙い
+
+  - id: hokuto_zone576
+    status: blocked
+    reason: 簡易104%で×（差枚-5000〜+1500）
+    when:
+      note: 576ゾーン狙い
+
+  - id: hokuto_mode_internal_tables
+    status: blocked
+    reason: モード別・内部状態別・フェイク有無の期待値表はツール/有料範囲。ネット取得不可
+    when:
+      note: 40パターン表
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/hokuto_mode_ceiling_abeshi
+  note: 理論値ver / 理論値×集計値ハイブリッドver の条件別表はWebツール
+
+discord_nerai: |
+  北斗 モード天井（ヲ猿104%・あべし=実G×2）
+
+  256ゾーン（差枚-5000〜+1500）
+  180あべし〜: 90G〜（要差枚/DC確認）
+
+  高差枚256
+  +1500〜2000: 30G〜 / +2001〜2299: 5G〜
+
+  モード別（要目視）
+  A濃厚: 800あべし〜（≒400G）
+  B濃厚: 130あべし〜（≒65G）
+
+  ヤメ
+  モード/内部状態で変動
+
+  ※モード自動判定不可。詳細はWebツール側。

@@ -1,0 +1,15 @@
+cd_kisyu: '226030003'
+name: L虚構推理
+min_games: 2000
+theoretical:
+  1:
+    combined: 320.0
+    toku_max: 320.0
+  6:
+    combined: 290.0
+    toku_max: 290
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob

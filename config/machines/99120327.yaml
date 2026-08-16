@@ -1,0 +1,15 @@
+cd_kisyu: '99120327'
+name: L東京ﾘﾍﾞﾝｼﾞｬｰｽﾞ
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 320.0
+    toku_max: 47.0
+  6:
+    combined: 270.0
+    toku_max: 40

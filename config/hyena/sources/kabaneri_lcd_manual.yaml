@@ -1,0 +1,181 @@
+# 海門決戦 — 液晶系/CZ（ヲ猿・104%超）
+# visual_rules: ネットでは確定不可 → 浅G等で「要目視」通知 → 現場確認後に打つ
+article_id: kabaneri_lcd_manual
+title: 液晶系狙い目＆期待値
+machine: kabaneri_kaimon
+cd_kisyu: "99120354"
+cd_kisyu_any:
+  - "99120354"
+  - "226020000"
+strategy: lcd_manual_104
+status: curated
+
+match_name_any:
+  - 甲鉄城のカバネリ
+  - 海門決戦
+  - カバネリ 海門
+
+required_fields:
+  - final_game
+optional_fields:
+  - prev_at_payout_proxy
+  - is_shortened_proxy
+  - prev_at_kakenuke_flag
+  - upper_entry_count_proxy
+blocked_fields:
+  - lcd_sub_background
+  - cz_latent_type
+  - cz_counter_lit
+  - cycle_count
+
+notify_rules: []
+partial_rules: []
+
+# 自動通知される要目視候補（確定は液晶確認後）
+visual_rules:
+  # オーブ確認は浅Gほぼ全台に当たりノイズ过大のため停止（現場で見れば足りる）
+  - id: kabaneri_visual_cz
+    status: blocked
+    priority: high
+    payout_pct: 123
+    payout_hint: 美馬153%/生駒126%/無名123%
+    when:
+      final_game_lte: 50
+    discord_label: 【S】着いたらオーブ確認（点灯なら消灯まで）
+    reason: "点灯していれば本命（~123%）。消えてるなら次へ"
+    yame: 点灯中は消灯まで。消灯したら通常ヤメ
+    manual_check:
+      - 左上赤=無名 / 右上緑=生駒 / 下青=美馬
+
+  - id: kabaneri_visual_default_kakenuke
+    status: visual
+    priority: high
+    payout_pct: 118
+    requires: [prev_at_kakenuke_flag]
+    when:
+      prev_at_kakenuke_flag: true
+      final_game_lte: 200
+    discord_label: 【S】着いたらサブ液晶＝デフォルトか（駆け抜け後）
+    reason: "短縮なのにデフォルト表示なら矛盾で甘い（~118%）"
+    yame: 1周期以内のみ。デフォルトでなければヤメ
+    manual_check:
+      - サブ液晶がデフォルト（いつもの背景）か
+
+  - id: kabaneri_visual_default_upper
+    status: visual
+    priority: high
+    payout_pct: 111
+    requires: [is_shortened_proxy, prev_at_kakenuke_flag]
+    when:
+      is_shortened: true
+      prev_at_kakenuke_flag: false
+      final_game_lte: 200
+    discord_label: 【S】着いたらサブ液晶＝デフォルトか（上位後）
+    reason: "短縮なのにデフォルト表示なら矛盾で甘い（~111%）"
+    yame: 1周期以内のみ。デフォルトでなければヤメ
+    manual_check:
+      - サブ液晶がデフォルトか
+
+  - id: kabaneri_visual_sakura
+    status: visual
+    priority: high
+    payout_pct: 107
+    requires: [is_shortened_proxy]
+    when:
+      is_shortened: false
+      final_game_lte: 200
+    discord_label: 【A】着いたら桜背景か（非短縮・1周期以内）
+    reason: "非短縮＋桜なら~107%。特に150-350Gがアツ"
+    yame: 桜が消えたらヤメ。2周期に入ったらヤメ寄り
+    manual_check:
+      - サブ液晶が桜か
+
+  - id: kabaneri_visual_castle
+    status: visual
+    priority: high
+    payout_pct: 115
+    when:
+      final_game_lte: 100
+    discord_label: 【S】着いたら城背景か（あれば即）
+    reason: "レアだが城なら~115%。無ければスルーでOK"
+    yame: 城が消えたら通常ヤメ
+    manual_check:
+      - 海門城の背景か
+
+manual_partial_rules:
+  - id: kabaneri_cz_latent
+    zone_min: 0
+    zone_max: 50
+    priority: high
+    payout_pct: 123
+    discord_label: カバネリ CZ潜伏 ST後1G確認 → 120%over(S)
+    yame: ランプ消灯まで
+    manual_check:
+      - 無名(左上赤)/生駒(右上緑)/美馬(下青)いずれか点灯
+      - ランプ消灯までフォロー
+
+  - id: kabaneri_lcd_default_kakenuke
+    zone_min: 0
+    zone_max: 9999
+    priority: high
+    payout_pct: 118
+    discord_label: カバネリ 短縮×サブ液晶デフォルト 駆け抜け後 118%(S)
+    yame: 1周期以内のみ
+    manual_check:
+      - カウント1&獲得マイナス=駆け抜け
+      - サブ液晶がデフォルト（矛盾）
+      - 打ち出し1周期以内
+
+  - id: kabaneri_lcd_default_upper
+    zone_min: 0
+    zone_max: 9999
+    priority: high
+    payout_pct: 111
+    discord_label: カバネリ 短縮×サブ液晶デフォルト 上位後 111%(S)
+    yame: 1周期以内のみ
+    manual_check:
+      - 6-9Gカウントあり=上位後
+      - サブ液晶デフォルト
+      - 1周期以内
+
+  - id: kabaneri_lcd_sakura
+    zone_min: 0
+    zone_max: 9999
+    priority: high
+    payout_pct: 107
+    discord_label: カバネリ 非短縮×サブ液晶桜 107%(A)
+    yame: 1周期以内のみ。2周期で桜消え→ヤメ
+    manual_check:
+      - 非短縮状態
+      - 桜背景
+      - 1周期以内のみ（2周期以降は背景変化の可能性）
+      - 150-350G当選率激アツ
+
+  - id: kabaneri_lcd_castle
+    zone_min: 0
+    zone_max: 9999
+    priority: high
+    payout_pct: 115
+    discord_label: カバネリ サブ液晶城 推定115%(S) ※出現極少
+    yame: 城消失で通常ヤメ
+    manual_check:
+      - 海門城背景
+      - 次回596天井+景之ST濃厚示唆
+
+blocked_rules:
+  - id: kabaneri_endscreen_yame
+    status: blocked
+    reason: 終了画面ヤメ下限102.84%で104%未満。CZ拾いで上振れ
+    discord_label: カバネリ 終了画面ヤメ（参考・優先低）
+    yame: 1Gだけ回してCZ/桜確認後ヤメ可
+    manual_check:
+      - 1Gで桜2.67% or CZ潜伏
+
+  - id: kabaneri_bell_navi_2cycle
+    status: blocked
+    reason: 2周期抜けベル2-3回目は104%程度。1回目だけ推奨
+    discord_label: カバネリ 2周期抜けベルナビ（ベル1回推奨）
+
+tool_only:
+  enabled: false
+  note: 液晶矛盾はネット取得不可。visual_rulesで浅G台を要目視通知

@@ -1,0 +1,55 @@
+# スマスロ モンキーターンＶ — リセット狙い
+# 薄い＋取り合い＋設定期待薄のため自動通知しない（現場早見のみ）
+article_id: monkey_reset
+title: リセット狙い期待値
+machine: monkey_turn_v
+cd_kisyu: "223100009"
+cd_kisyu_any:
+  - "223100009"
+strategy: reset_hybrid_104
+status: curated
+role: guide_only
+
+match_name_any:
+  - モンキーターン
+  - モンキーターンⅤ
+  - モンキーターンV
+  - スマスロモンキーターン
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+blocked_fields:
+  - helmet_hint
+  - rival_mode
+  - instant_yugu
+
+ceiling:
+  reset_from_g: 0
+  cycle_break_yame_lt_g: 120
+  crab_walk_g: 2
+  note: 自動通知オフ。打ち分け込み~105%。1周期抜け120G未満ヤメ
+
+yame: |
+  1周期抜け時点で120G未満→ヤメ /
+  それ以上or強示唆・持ち越し多→ATまで /
+  AT後1Gヤメ
+
+notify_rules: []
+partial_rules: []
+visual_rules: []
+blocked_rules:
+  - id: monkey_reset_0
+    status: blocked
+    reason: リセ狩りは薄い・取り合いのため自動通知しない
+    payout_pct: 105
+    discord_label: 【A】モンキー リセット 0G〜（自動オフ・現場用）
+    manual_check:
+      - 1周期抜け120G未満ヤメ / 以上はATまで
+      - 浜岡は捨て可。蒲生・洞口・榎木はフォロー
+      - 2Gカニ歩きは出禁リスク店では非推奨
+
+tool_only:
+  enabled: true
+  note: 条件別表はヲ猿リセット狙いツール。Discord自動はしない

@@ -1,0 +1,88 @@
+# 革命機ヴァルヴレイヴ２ — マギウスマーク狙い（ヲ猿 2026/2/11・104%ライン）
+# マーク・周期・ptはすべて液晶。ネット自動通知なし（現場早見用）
+article_id: valvrave2_magius
+title: マギウスマーク狙い期待値（2026/2/11ver）
+machine: valvrave2
+cd_kisyu: "225090005"
+cd_kisyu_any:
+  - "225090005"
+  - "99120336"
+strategy: magius_mark_104
+status: curated
+role: guide_only
+
+match_name_any:
+  - ヴァルヴレイヴ2
+  - ヴァルヴレイヴ２
+  - ｳﾞｧﾙｳﾞﾚｲｳﾞ2
+  - ｳﾞｧﾙｳﾞﾚｲｳﾞ２
+  - 革命機ヴァルヴレイヴ2
+  - 革命機ヴァルヴレイヴ２
+
+required_fields: []
+optional_fields:
+  - reg_through_count
+  - final_game
+blocked_fields:
+  - magius_mark
+  - cycle_number
+  - cycle_pt
+
+ceiling:
+  note: |
+    マークは1周期開始時or抜け時に右下周期表示へ。
+    恩恵=周期当選期待度アップ＋周期短縮。
+    計算ヤメ=次回CZまでツッパ→CZ失敗/REG単発/BIG単発は即ヤメ、AT当選は70Gヤメ。
+
+yame: |
+  次回CZまで /
+  CZ失敗・REG単発・BIG単発は即ヤメ /
+  AT当選時は70Gヤメ（通常66G消化）
+
+notify_rules: []
+partial_rules: []
+visual_rules: []
+
+blocked_rules:
+  - id: valvrave2_magius_on_current
+    status: blocked
+    reason: マギウスマークは液晶必須
+    payout_pct: 104
+    discord_label: 【S】ヴァルヴ2 打ち出し周期にマギウス → 次回CZまで
+    manual_check:
+      - 今周期の右下にマギウスマークあり
+      - 条件不問で次回CZまで
+      - CZ失敗/REG単発/BIG単発は即ヤメ、ATなら70Gヤメ
+
+  - id: valvrave2_magius_two
+    status: blocked
+    reason: マギウスマークは液晶必須
+    payout_pct: 104
+    discord_label: 【S】ヴァルヴ2 マギウス2個 → 次回CZまで
+    manual_check:
+      - マギウスマークが2個
+      - 条件不問で次回CZまで
+
+  - id: valvrave2_magius_cycle2_lt100
+    status: blocked
+    reason: マギウス＋周期ptは液晶必須
+    payout_pct: 104
+    discord_label: 【A】ヴァルヴ2 2周期100pt未満×どこかにマギウス → 100ptゾーン抜けまで
+    manual_check:
+      - 2周期目打ち出しで100pt未満
+      - いずれかの箇所にマギウスマーク
+      - 100ptゾーン抜けまで（条件不問）
+
+  - id: valvrave2_magius_c2_to_c3_reg0_cz0
+    status: blocked
+    reason: マギウス＋周期ptは液晶必須（RB/CZスルーはHist参考可）
+    payout_pct: 104
+    discord_label: 【B】ヴァルヴ2 2周期打出×3周期マギウス REG0×CZ0 → 175pt〜
+    manual_check:
+      - 2周期打ち出し、3周期にマギウス
+      - REG0スルー×CZ0スルー → 175pt〜
+      - REG1×CZ0 → 175pt〜 / REG0×CZ1 → 225pt〜
+
+tool_only:
+  enabled: true
+  note: pt別・スルー別表はヲ猿ツール。RB/CZ各1以上や2スルー以上はサンプル少で表なし

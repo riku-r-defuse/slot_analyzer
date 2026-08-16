@@ -1,0 +1,58 @@
+# 東京グール（L東京喰種 / cd_kisyu 99120279）ハイエナ台帳
+workflow:
+  pdf_dir: data/hyena/pdfs
+  extract_dir: data/hyena/extracted
+  sources_dir: config/hyena/sources
+  output: config/hyena_rules.yaml
+  machine_key: tokyo_ghoul
+  cd_kisyu: "99120279"
+  discord_channel: hyena
+  commands:
+    merge: python scripts/merge_hyena_rules.py
+    watch: python scripts/watch_hyena_ptown.py --machine tokyo_ghoul --channel hyena --once
+    watch_ps1: scripts/run_hyena_watch.ps1 -Once
+
+articles:
+  - id: tokyo_ghoul_at_ceiling
+    title: AT間天井狙い（公開実践値・おすすめ700G）
+    source: config/hyena/sources/tokyo_ghoul_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+    note: ヲ猿記事外。slobase/DMM/たられば等から700G採用
+
+  - id: tokyo_ghoul_cz_ceiling
+    title: CZ間天井狙い（公開実践値・おすすめ液晶400G）
+    source: config/hyena/sources/tokyo_ghoul_cz_ceiling.yaml
+    status: curated
+    notify_v1: partial
+    note: ヲ猿記事外。液晶本体。最終Gは代理
+
+  - id: tokyo_ghoul_kuu_pt
+    title: 喰ポイント狙い＆AT駆け抜け後ボーダー（ヲ猿）
+    source: config/hyena/sources/tokyo_ghoul_kuu_pt.yaml
+    pdf: data/hyena/pdfs/tokyo_ghoul_kuu_pt.pdf
+    status: curated
+    notify_v1: ready
+    note: 単発=Hist連荘1 / 2連+=連荘2〜 / 蓄積≈REGスルー12or14（直近AT後proxy）
+
+  - id: tokyo_ghoul_reset_zone
+    title: 示唆別リセット1〜2スルー（ヲ猿）— ねらい目外
+    source: config/hyena/sources/tokyo_ghoul_reset_zone.yaml
+    pdf: data/hyena/pdfs/tokyo_ghoul_reset_1_2through.pdf
+    status: curated
+    notify_v1: excluded
+    note: リセット・朝1〜2スルーは自動ねらい目に含めない
+
+notes:
+  machine_name_db: "L東京喰種"
+  cd_kisyu_papimo: "99120279"
+  match_name_any:
+    - 東京喰種
+    - 東京グール
+  border_research:
+    at_interval: "天井1200G実G / 等価おすすめ700（650〜750の中央寄り）"
+    cz_interval: "天井600G液晶 / 等価おすすめ400（300〜360+手堅め）"
+    reset_cz: "短縮200G / 0G〜（公開）＋ヲ猿は示唆フォローで機械割最大化"
+  shops_with_data:
+    - super_dome_shinhorikawa
+    - amuse_kawaramachi_marutamachi

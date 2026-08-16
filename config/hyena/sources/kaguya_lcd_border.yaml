@@ -1,0 +1,51 @@
+# かぐや様 — 液晶ボーダー調整表（CZ天井のG数補正）
+article_id: kaguya_lcd_border
+title: 液晶状態によるボーダー調整表
+machine: kaguya_love_war
+cd_kisyu: "224080002"
+strategy: lcd_border_adjust
+status: curated
+
+match_name_any:
+  - かぐや様
+  - かぐや様は告らせたい
+  - ｶｸﾞﾔｻﾏ
+
+required_fields: []
+optional_fields:
+  - final_game
+  - kaguya_reg_through
+  - kaguya_cz_through
+blocked_fields:
+  - chance_count
+  - lcd_time_band
+  - lcd_mode_hint
+
+visual_rules:
+  - id: kaguya_lcd_border_hint
+    status: visual
+    priority: high
+    when:
+      final_game_gte: 80
+    discord_label: 【要目視】着いたら液晶で打ち始めGを決める
+    reason: ネット終Gだけでは浅い/深いが分からない。チャンス目と衣装で打つかスルーか判断
+    yame: 要回数未達なら即スルー / 打つならCZ非当選167Gでヤメ
+    manual_check:
+      - 左下「チャンス目○回」を読む（30でCZ確定）。通知の要回数より少なければスルー
+      - 右上ミニ藤原の衣装：探偵服=B以上→浅め / 体操着=C以上→やや浅め / 通常=補正なし
+      - HistのREG/CZスルーを表と照合し、終Gを±して打ち始めラインを決める（130帯も確認）
+
+blocked_rules:
+  - id: kaguya_lcd_border_auto
+    status: blocked
+    reason: チャンス目回数・時間帯・モードはネット未取得
+    discord_label: 【要目視】かぐや 液晶ボーダー調整（自動不可）
+    manual_check:
+      - ヲ猿メン限ツールで打ち出し時の補正Gを確認
+
+notify_rules: []
+partial_rules: []
+
+tool_only:
+  enabled: true
+  note: ボーダー調整はメン限ツール専用。CZ天井記事と併用

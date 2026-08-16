@@ -1,0 +1,284 @@
+# からくりサーカス2 — CZ間天井狙い（ヲ猿 note 104%簡易 + ツール表）
+# ツール: https://wosaru.github.io/karakuri2_CZ_CacgPKuXwrV4wNGx_20260812/
+# 表PNG: data/hyena/extracted/karakuri_cz_tool/cz{0-4}_mixed.png（設定混合/非リセット/上位後以外/不問×3）
+# 4スルー: reg_through_count（アミューズ○ / オメガ× / ぱちタウンHist○）
+article_id: karakuri_cz_ceiling
+title: CZ間天井狙い期待値
+machine: karakuri_circus2
+cd_kisyu: "99120372"
+strategy: cz_ceiling_104
+status: curated
+
+match_name_any:
+  - からくりサーカス2
+  - からくりサーカス２
+  - からくりｻｰｶｽ2
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - last_nmk_status
+blocked_fields: []
+
+notify_rules:
+  - id: karakuri_cz_4_through
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 4
+    payout_pct: 130
+    discord_label: 【S】からサー2 CZ4スルー G不問〜（~130%・最優先）
+    reason: "CZ4スルー表: 1G〜等価129.83%超。G不問で120%超帯"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー4確認。CZ/AT間とも最優先
+
+  # CZ0スルー（ヲ猿ツール表・データ機⇄液晶平均）
+  # 400/562≈101% / 500/703≈106% / 600/844≈112% / 750/1055≈127%
+  - id: karakuri_cz0_500
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 500
+    payout_pct: 106
+    discord_label: 【A】からサー2 CZ0スルー 500G〜（液晶~703G・~106%）
+    reason: "CZ0スルー表: データ機500G≒液晶703Gで等価105.77%"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー0（CZ→REG未確認なら要目視）
+      - 450G/~633Gは~103%で弱い
+
+  - id: karakuri_cz0_600
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 600
+    payout_pct: 112
+    discord_label: 【S】からサー2 CZ0スルー 600G〜（液晶~844G・~112%）
+    reason: "CZ0スルー表: データ機600G≒液晶844Gで等価112.36%"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー0確認
+
+  - id: karakuri_cz0_750
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 750
+    payout_pct: 127
+    discord_label: 【S】からサー2 CZ0スルー 750G〜（液晶~1055G・~127%）
+    reason: "CZ0スルー表: データ機750G≒液晶1055Gで等価126.58%。CZ天井890G接近"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - CZ間890G天井まで残り約140G
+      - Hist REGスルー0確認
+
+  # CZ1スルー（ヲ猿ツール表・設定混合・等価）
+  # 300/422≈101% / 400/562≈105% / 500/703≈110% / 600/844≈117% / 750/1055≈133%
+  - id: karakuri_cz1_400
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 400
+    payout_pct: 105
+    discord_label: 【A】からサー2 CZ1スルー 400G〜（液晶~562G・~105%）
+    reason: "CZ1スルー表: データ機400G≒液晶562Gで等価105.06%（350G/~492は~102%）"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー1確認（CZ→REG代理）
+
+  - id: karakuri_cz1_500
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 500
+    payout_pct: 110
+    discord_label: 【S】からサー2 CZ1スルー 500G〜（液晶~703G・~110%）
+    reason: "CZ1スルー表: データ機500G≒液晶703Gで等価110.08%"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー1確認
+
+  - id: karakuri_cz1_600
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 600
+    payout_pct: 117
+    discord_label: 【S】からサー2 CZ1スルー 600G〜（液晶~844G・~117%）
+    reason: "CZ1スルー表: データ機600G≒液晶844Gで等価117.37%"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー1確認
+
+  - id: karakuri_cz1_750
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 750
+    payout_pct: 133
+    discord_label: 【S】からサー2 CZ1スルー 750G〜（液晶~1055G・~133%）
+    reason: "CZ1スルー表: データ機750G≒液晶1055Gで等価133.12%。CZ天井890G超"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - CZ天井890G超え帯。Hist REGスルー1確認
+
+  # CZ2スルー（ヲ猿ツール表・設定混合・等価）
+  # 200/281≈100% / 550/773≈117% / 600/844≈120% / 750/1055≈136%
+  - id: karakuri_cz2_550
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 550
+    payout_pct: 117
+    discord_label: 【S】からサー2 CZ2スルー 550G〜（液晶~773G・~117%）
+    reason: "CZ2スルー表: 550G等価116.68%（500G/~703は104%割れのことあり要確認）"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー2確認
+
+  - id: karakuri_cz2_600
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 600
+    payout_pct: 120
+    discord_label: 【S】からサー2 CZ2スルー 600G〜（液晶~844G・~120%）
+    reason: "CZ2スルー表: 600G等価119.85%"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー2確認
+
+  - id: karakuri_cz2_750
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 750
+    payout_pct: 136
+    discord_label: 【S】からサー2 CZ2スルー 750G〜（液晶~1055G・~136%）
+    reason: "CZ2スルー表: 750G等価136.09%"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー2確認
+
+  # CZ3スルー（ヲ猿ツール表・設定混合・等価）
+  # 浅Gからプラ / 600/844≈121%
+  - id: karakuri_cz3_500
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 3
+      reg_through_lte: 3
+      final_game_gte: 500
+    payout_pct: 115
+    discord_label: 【S】からサー2 CZ3スルー 500G〜（液晶~703G・~115%）
+    reason: "CZ3スルー表: 500G帯〜104%超（600G=120.65%）"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー3確認
+
+  - id: karakuri_cz3_600
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 3
+      reg_through_lte: 3
+      final_game_gte: 600
+    payout_pct: 121
+    discord_label: 【S】からサー2 CZ3スルー 600G〜（液晶~844G・~121%）
+    reason: "CZ3スルー表: 600G等価120.65%"
+    yame: CZ/AT後1Gヤメ
+    manual_check:
+      - Hist REGスルー3確認
+
+  # 手堅い（簡易表・スルー不問）: AT間1140未満
+  - id: karakuri_cz_ceiling_590
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 590
+      final_game_lt: 1140
+    payout_pct: 104
+    discord_label: 【A】からサー2 CZ間天井 590G〜（手堅い104%・スルー不問）
+    reason: "CZ間天井の手堅い104%ライン（簡易表）"
+    manual_check:
+      - CZ0スルーなら500G〜表の方が甘い（~106%）
+
+  - id: karakuri_cz_reset_100
+    status: partial
+    priority: medium
+    when:
+      is_reset: true
+      final_game_gte: 100
+    discord_label: からサー2 CZ間（リセット）100G〜
+    reason: "リセ後CZ間は100G〜"
+    manual_check:
+      - 据置/リセット確認
+
+partial_rules: []
+blocked_rules: []
+
+discord_nerai: |
+  からサー2 CZ間（ヲ猿104%ライン）
+
+  CZ0スルー
+  500/~703〜106% / 600/~844〜112% / 750/~1055〜127%
+
+  CZ1スルー
+  400/~562〜105% / 500/~703〜110% / 600/~844〜117% / 750/~1055〜133%
+
+  CZ2スルー
+  550/~773〜117% / 600/~844〜120% / 750/~1055〜136%
+
+  CZ3スルー
+  500/~703〜115% / 600/~844〜121%
+
+  CZ4スルー
+  G不問〜130%（最優先）
+
+  手堅い（スルー不問）
+  590G〜1140G: 104%
+
+  ヤメ
+  CZ/AT後1G
+
+  ※表=設定混合/非リセット/上位後以外。CZ天井890G。
+
+tool_only:
+  enabled: true
+  url: https://wosaru.github.io/karakuri2_CZ_CacgPKuXwrV4wNGx_20260812/
+  extracted_dir: data/hyena/extracted/karakuri_cz_tool
+  note: 設定混合・非リセット・上位後以外

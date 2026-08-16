@@ -1,0 +1,17 @@
+cd_kisyu: '99120349'
+name: L炎炎ﾉ消防隊2
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 272.0
+    reg: 684.0
+    toku_max: 92.0
+  6:
+    combined: 227.0
+    reg: 486.0
+    toku_max: 77

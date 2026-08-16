@@ -1,0 +1,33 @@
+# からくりサーカス2 — 天国狙い（積極狙いは弱い → 通知しない）
+article_id: karakuri_tengoku
+title: 天国狙い期待値
+machine: karakuri_circus2
+cd_kisyu: "99120372"
+strategy: tengoku
+status: curated
+
+match_name_any:
+  - からくりサーカス2
+  - からくりサーカス２
+  - からくりｻｰｶｽ2
+
+required_fields:
+  - final_game
+optional_fields: []
+blocked_fields:
+  - tengoku_mode_flag
+
+notify_rules: []
+partial_rules: []
+
+blocked_rules:
+  - id: karakuri_tengoku_50g
+    status: blocked
+    reason: 50G〜でも微プラ程度。積極狙いは弱い（記事結論）
+    when:
+      final_game_gte: 50
+      final_game_lte: 100
+    discord_label: からサー2 天国帯 50-100G（参考・通知なし）
+    manual_check:
+      - 前兆込み100Gヤメ
+      - 天国滞在か液晶確認

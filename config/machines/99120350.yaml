@@ -1,0 +1,15 @@
+cd_kisyu: '99120350'
+name: L攻殻機動隊
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 290.0
+    toku_max: 59.0
+  6:
+    combined: 240.0
+    toku_max: 49

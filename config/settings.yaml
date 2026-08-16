@@ -1,0 +1,13 @@
+# 共通設定
+scraping:
+  request_interval_sec: 1.5
+  timeout_sec: 30
+  user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+
+storage:
+  data_dir: data
+  sqlite_path: data/slot_analyzer.db
+  csv_dir: data/csv
+
+analysis:
+  default_year: 2026

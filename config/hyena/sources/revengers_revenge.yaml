@@ -1,0 +1,45 @@
+# スマスロ 東京リベンジャーズ — AT後リベンジ（ヲ猿 2025/10/10）
+# ネットではAT終了直後・LCD状態を確定できないため要目視中心
+article_id: revengers_revenge
+title: AT後リベンジ狙い期待値
+machine: tokyo_revengers
+cd_kisyu: "225080000"
+strategy: at_revenge_lcd
+status: curated
+
+match_name_any:
+  - 東京リベンジャーズ
+  - リベンジャーズ
+  - 東リベ
+
+required_fields: []
+optional_fields:
+  - final_game
+  - last_nmk_status
+  - diff_coins
+blocked_fields:
+  - prev_at_payout_proxy
+  - revenge_lcd_state
+
+ceiling:
+  revenge_pullback_max_g: 51
+  at_ev_after_revenge: 500.9
+  note: 通常AT後はマイナス期待→即ヤメ。駆け抜け/天上天下/差枚+はフォロー必須
+
+yame: AT後1Gヤメ（リベンジ成功時も同様）
+
+notify_rules: []
+
+partial_rules: []
+
+blocked_rules:
+  - id: revengers_revenge_normal_negative
+    status: blocked
+    reason: 通常AT後リベンジは期待値マイナス
+    when:
+      final_game_lte: 51
+      last_nmk_status: AT
+    discord_label: 東リベ AT後〜51G（通常は即ヤメ）
+    manual_check:
+      - 周期ノイズ消えるまで打ち切りが基本
+      - 駆け抜け確定・天上天下・差枚+リベンジCHのみ例外

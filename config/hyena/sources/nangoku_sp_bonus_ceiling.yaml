@@ -1,0 +1,81 @@
+# スマスロ 南国育ちSPECIAL — ボーナス間天井狙い（ヲ猿 2026-07-08・1600万G）
+# 天井: ボーナス間799G+α（リセ・(超)飛翔後は500G+αに短縮）。恩恵: ボーナス確定
+# データ機G表記。ヤメ: ボーナス後43G（データ機）ヤメ
+article_id: nangoku_sp_bonus_ceiling
+title: ボーナス間天井狙い期待値
+machine: nangoku_sp
+cd_kisyu: "99120378"
+cd_kisyu_any:
+  - "99120378"
+strategy: bonus_ceiling_104
+status: curated
+
+match_name_any:
+  - 南国育ちSPECIAL
+  - L南国育ちSPECIAL
+  - 南国育ち
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - last_nmk_status
+blocked_fields:
+  - prev_bonus_end_diff  # 「前回ボーナス終了時点差枚」はネットから取れない
+
+ceiling:
+  bonus_gap_g: 799
+  reset_short_g: 500
+  note: ボーナス間799G+α。リセ・(超)飛翔後は500G+α。ヤメ=ボーナス後43G
+
+notify_rules:
+  # 手堅い狙い目（ほぼ全条件で104%を割らない）: 1スルー以降 BB後740G〜 / RB後710G〜
+  # スルー不明でも740G〜なら安全側（リセ0スルーは500天井でここまで来ない）
+  - id: nangoku_gap_740
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 740
+    payout_pct: 104
+    discord_label: 【A】南国SP ボーナス間740G〜（手堅い104%）
+    reason: "799天井の手前。1スルー以降ほぼ全条件104%〜（ヲ猿）"
+    yame: ボーナス後43G（データ機）ヤメ
+
+  - id: nangoku_gap_710_after_rb
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 710
+      last_nmk_status: REG
+    payout_pct: 104
+    discord_label: 【A】南国SP RB後710G〜（手堅い104%）
+    reason: "RB後は710G〜で104%〜（ヲ猿）"
+    yame: ボーナス後43G（データ機）ヤメ
+
+  # 甘い狙い目: リセット時0スルー 320G〜501Gまで
+  - id: nangoku_reset_320
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      reg_through_lte: 0
+      final_game_gte: 320
+      final_game_lte: 501
+    payout_pct: 104
+    discord_label: 【B】南国SP リセ0スルー 320〜501G（短縮500天井）
+    reason: "リセ時は500G+α天井。320G〜が甘い（ヲ猿）。510G超えは1スルー表参照"
+    yame: ボーナス後43G（データ機）ヤメ
+
+partial_rules: []
+
+blocked_rules:
+  # 前回ボーナス終了時点差枚1000-1999 × 0スルー: BB後310〜510G / RB後300〜510G
+  # → 「前回ボーナス終了時点差枚」がネットデータに無いため現場目視のみ
+  - id: nangoku_prev_diff_1000_0thru
+    status: blocked
+    note: 前回ボーナス終了時点差枚1000-1999×0スルーはBB後310〜/RB後300〜510Gまで甘い（要現場確認）
+
+tool_only:
+  enabled: true
+  note: 条件別期待値表はヲ猿Webツール。PDFは簡易104%まとめのみ

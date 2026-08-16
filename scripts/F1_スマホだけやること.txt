@@ -1,0 +1,23 @@
+■ あなたがスマホでやること（5分・1回だけ）
+
+1) PCで実行済み: .\scripts\start_mitm_capture.ps1
+   → 画面に出る「ホストIP」と「ポート8080」をメモ
+
+2) スマホ Wi-Fi設定 → プロキシ手動
+   ホスト = PCのIP / ポート = 8080
+
+3) スマホブラウザで http://mitm.it
+   → Android用証明書をインストール
+
+4) DMMぱちタウンアプリ
+   → F-1 → 台データ（スロット）を開く
+
+5) PCブラウザ http://127.0.0.1:8081
+   検索欄: pscube
+   URLの cXXXXXX をコピー（例 c748904）
+
+6) チャットに cXXXXXX を貼る
+   または PCで:
+   python scripts/activate_f1_pscube.py cXXXXXX
+
+※ 終わったらスマホのプロキシ設定を「なし」に戻す

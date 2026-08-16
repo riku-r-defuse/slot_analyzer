@@ -1,0 +1,59 @@
+# 沖ドキ！DUO（アンコール含む） — シーサー示唆別のリセット1スルー天井期待値（ヲ猿 2025-06-25）
+# プレビューPDFのため期待値表・ボーダー数値は未取得（リンク先ツールのみ）→ 現場ガイド扱い
+# 前提: リセ後はテーブル選択が優遇され1スルーが甘い
+# 要素①: 前回当選が168G以内か以降か（168G以内当選=0スルーがモードC否定できない→振り分け変化）
+# 要素②: ボーナス終了時のシーサー点灯/点滅パターン（左=奇数系・右=偶数系・ふわふわ=T5-16・チカチカ=T10-16）
+# 算出条件: ボーナス後33Gヤメ / 純増2.8枚 / 天国期待774枚
+article_id: okidoki_duo_reset_1thru
+title: シーサー示唆別リセット1スルー天井期待値
+machine: okidoki_duo
+cd_kisyu: "99120342"
+cd_kisyu_any:
+  - "99120342"
+strategy: reset_1thru_table
+status: curated
+role: guide_only
+
+match_name_any:
+  - 沖ドキ!DUO
+  - 沖ドキ！DUO
+  - 沖ﾄﾞｷ!DUO
+  - 沖ドキ!DUO アンコール
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - prev_at_zone_g_proxy
+blocked_fields:
+  - seesaa_lamp_pattern   # シーサー点灯/点滅は現場目視のみ
+  - heaven_through_count  # 沖ドキのスルー=天国非移行回数はREG履歴と一致せず自動判定不可
+
+ceiling:
+  normal_g: 999
+  mode_c_g: 200
+  mode_c_reset_g: 168
+  heaven_g: 32
+  note: リセ時モードC天井168G（平常時200G）。ヤメ=ボーナス後33G
+
+yame: |
+  ボーナス後33Gヤメ /
+  シーサー・ハイビスカスのB以上示唆やドキハナチャンス発生中はフォロー
+
+notify_rules: []
+partial_rules: []
+
+blocked_rules:
+  # 数値表がプレビュー外のため自動化不可。リセ台の1スルーを見つけたら現場でシーサー確認
+  - id: duo_reset_1thru_seesaa
+    status: blocked
+    note: リセ台×1スルー（ボーナス1回→32G抜け）はテーブル優遇で甘い。前回168G以内当選×左点滅/右点滅/ふわふわ/チカチカは特に強い（数値はヲ猿ツール）
+    manual_check:
+      - リセット濃厚か（全リセ店/リセ挙動）
+      - 前回当選が168G以内か以降か
+      - ボーナス終了時のシーサー点灯・点滅パターン
+      - 1スルー時点でドキハナチャンス発生していれば期待値アップ
+
+tool_only:
+  enabled: true
+  note: シーサー示唆×前回G数別の期待値表14種＋0スルー期待値はヲ猿note本文（プレビュー外）

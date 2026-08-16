@@ -1,0 +1,13 @@
+cd_kisyu: '99120380'
+name: スマスロケロット5BT
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    toku_max: 55.0
+  6:
+    toku_max: 42.0

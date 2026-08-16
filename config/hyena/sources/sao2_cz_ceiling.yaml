@@ -1,0 +1,181 @@
+# SAO2 — CZ間天井狙い（ヲ猿 note 104% + ツール表）
+# ツール: https://wosaru.github.io/SAO2_CZ_JgM3Wcrt6pP7hZBn_20260716/
+# 表PNG: data/hyena/extracted/sao2_cz_tool/（設定1想定・非リセット・上位後以外）
+# スルー: reg_through_count（Hist BB/BIG=CZ 代理）
+article_id: sao2_cz_ceiling
+title: CZ間天井狙い期待値（ツール表）
+machine: sao2_online2
+cd_kisyu: "226050001"
+cd_kisyu_any:
+  - "226050001"
+  - "99120371"
+strategy: cz_ceiling_104
+status: curated
+
+match_name_any:
+  - "ソードアート"
+  - "オンラインⅡ"
+  - "オンラインII"
+  - "ｿｰﾄﾞｱｰﾄ"
+  - "ｵﾝﾗｲﾝII"
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - last_nmk_status
+blocked_fields:
+  - upper_at_flag
+  - prev_at_trigger
+
+notify_rules:
+  # リセ後CZ0（ツール: 0G等価103.4% / 50G107%）
+  - id: sao2_cz_reset_0_through
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      reg_through_lte: 0
+      final_game_gte: 0
+    payout_pct: 107
+    discord_label: 【S】SAO2 リセ後CZ0スルー 0G〜（~107%）
+    reason: "リセCZ0表: 0G等価103.4% / 50G107%超"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - 据置/リセット確認
+
+  # CZ0（上位後以外）— note簡易460液晶≒320実G / ツール400液晶=101%
+  - id: sao2_cz0_320
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 320
+    payout_pct: 104
+    discord_label: 【A】SAO2 CZ0スルー 320G〜（液晶~460G・~104%）
+    reason: "CZ0表: note簡易104%ライン。ツール278G=101%なので深め推奨"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー0（BB/BIG代理）
+
+  - id: sao2_cz0_500_lcd
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 348
+    payout_pct: 108
+    discord_label: 【S】SAO2 CZ0スルー 348G〜（液晶~500G・~108%）
+    reason: "CZ0表: 500液晶帯〜108%超（600液晶=119%）"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー0確認
+
+  # CZ1 — 450液晶/313実G=104.9% / 500液晶/348=108%
+  - id: sao2_cz1_313
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 313
+    payout_pct: 105
+    discord_label: 【A】SAO2 CZ1スルー 313G〜（液晶~450G・~105%）
+    reason: "CZ1表: 450液晶≒313実Gで等価104.9%"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー1確認
+
+  - id: sao2_cz1_348
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 348
+    payout_pct: 108
+    discord_label: 【S】SAO2 CZ1スルー 348G〜（液晶~500G・~108%）
+    reason: "CZ1表: 500液晶≒348実Gで等価108.1%"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー1確認
+
+  # CZ2 — 450液晶/313実G=105.1% / 520液晶/362=106%
+  - id: sao2_cz2_313
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 313
+    payout_pct: 105
+    discord_label: 【A】SAO2 CZ2スルー 313G〜（液晶~450G・~105%）
+    reason: "CZ2表: 450液晶≒313実Gで等価105.1%"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー2確認
+
+  - id: sao2_cz2_362
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 362
+    payout_pct: 106
+    discord_label: 【S】SAO2 CZ2スルー 362G〜（液晶~520G・~106%）
+    reason: "CZ2表: note簡易520液晶≒362実G"
+    yame: AT/CZ当選後1Gヤメ
+    manual_check:
+      - Hist CZスルー2確認
+
+partial_rules: []
+blocked_rules:
+  - id: sao2_cz_upper_no_zekken_0
+    when: {}
+    final_game_gte: 299
+    discord_label: SAO2 CZ間(上位後・絶剣なし) 0スルー 299G〜（液晶430）
+    manual_check: [上位後判定, 絶剣有無, 液晶G]
+
+  - id: sao2_cz_upper_zekken_0
+    when: {}
+    final_game_gte: 0
+    discord_label: SAO2 CZ間(上位後・絶剣あり) 0スルー 0G〜（参考値）
+    manual_check: [極少サンプル, 上位+絶剣目視]
+
+discord_nerai: |
+  SAO2 CZ間（ヲ猿104%ライン）
+
+  リセ後CZ0
+  0G〜: ~107%
+
+  CZ0スルー（上位後以外）
+  320/~460〜104% / 348/~500〜108%
+
+  CZ1スルー
+  313/~450〜105% / 348/~500〜108%
+
+  CZ2スルー
+  313/~450〜105% / 362/~520〜106%
+
+  上位後（要目視）
+  絶剣なし0スルー: 299/~430〜104%
+  絶剣あり0スルー: 0G〜（参考）
+
+  ヤメ
+  AT/CZ当選後1G
+
+  ※Hist BB/BIG=CZ代理。CZ天井499G+α/液晶800G+α。詳細はWebツール側。
+
+tool_only:
+  enabled: true
+  url: https://wosaru.github.io/SAO2_CZ_JgM3Wcrt6pP7hZBn_20260716/
+  extracted_dir: data/hyena/extracted/sao2_cz_tool
+  note: 設定1想定・非リセット・上位後以外

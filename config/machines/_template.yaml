@@ -1,0 +1,10 @@
+# 機種マスタのテンプレート
+# ファイル名は任意。cd_kisyu がキーになる。
+cd_kisyu: "99120312"
+name: "ネオアイムジャグラーEX"
+machine_type: bb_rb
+indicators: [bb_prob, reg_prob]
+min_games: 2000
+theoretical:
+  1: {bb: 364, reg: 455}
+  6: {bb: 229, reg: 268}

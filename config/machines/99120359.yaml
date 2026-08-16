@@ -1,0 +1,13 @@
+cd_kisyu: '99120359'
+name: L機動戦士ｶﾞﾝﾀﾞﾑﾕﾆｺｰﾝ覚醒
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    toku_max: 112.0
+  6:
+    toku_max: 86.0

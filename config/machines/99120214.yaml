@@ -1,0 +1,19 @@
+cd_kisyu: '99120214'
+name: ｼﾞｬｸﾞﾗｰｶﾞｰﾙｽﾞSS
+machine_type: bb_rb
+indicators:
+- combined_prob
+- bb_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    bb: 269.0
+    combined: 160.0
+    reg: 401.0
+    toku_max: 61.0
+  6:
+    bb: 229.0
+    combined: 127.0
+    reg: 268.0
+    toku_max: 47.0

@@ -1,0 +1,556 @@
+article_id: god_strong_history
+title: 強履歴複合狙い（優遇狙い）期待値
+machine: million_god_kiseki
+cd_kisyu: "99120358"
+strategy: history_combo
+status: curated
+
+required_fields: [final_game]
+optional_fields:
+  - prev_at_payout_proxy
+  - prev_at_zone_g_proxy
+  - prev_prev_at_payout_proxy
+  - prev_prev_at_zone_g_proxy
+blocked_fields:
+  - prev_at_zone_g
+  - prev_at_payout
+  - prev_at_trigger
+  - prev_prev_category  # 液晶カテゴリ確定は手入力。Histは prev_prev_at_*_proxy
+
+history_categories:
+  yugu_a: { ceiling: true,  payout_min: 1400, payout_max: 1699 }
+  yugu_b: { ceiling: false, payout_min: 1400, payout_max: 1699 }
+  yugu_c:
+    ceiling: false
+    payout_any:
+      - { payout_min: 1100, payout_max: 1399 }
+      - { payout_min: 1700, payout_max: 19000 }
+  yugu_d: { ceiling: true,  payout_min: 200, payout_max: 1099 }
+  reigu_a: { ceiling: false, payout_min: 200, payout_max: 1099 }
+  reigu_b:
+    ceiling: true
+    payout_any:
+      - { payout_min: 1100, payout_max: 1399 }
+      - { payout_min: 1700, payout_max: 19000 }
+  ceiling_definition: { zone_gte: 1480 }
+
+# 自動通知: Hist前回×前々回proxyでマトリクス評価（本命コンボのみ）。
+# 前々回が取れない台は下の冷遇A想定フォールバック。赤7は目視確認。
+# 運用B: 【S】+104%以上で自動通知。
+notify_rules:
+  # --- 前々回Hist無しのフォールバック（冷遇A想定） ---
+  - id: god_combo_yugu_a_reigu_a_proxy
+    status: ready
+    priority: high
+    requires: [prev_at_zone_g_proxy, prev_at_payout_proxy]
+    when:
+      prev_at_zone_g_proxy_min: 1480
+      prev_at_payout_proxy_min: 1400
+      prev_at_payout_proxy_max: 1699
+      prev_prev_at_payout_proxy_is_null: true
+      final_game_gte: 1
+    payout_pct: 112
+    discord_label: 【S】ゴッド 優遇A×冷遇A想定 → 1G〜
+    reason: "天井×出玉1400-1699。前々回未取得のため冷遇A想定"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+      - 前々回が冷遇Aか（取れたら自動で上書き判定）
+
+  - id: god_combo_yugu_b_reigu_a_proxy
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy, prev_at_zone_g_proxy]
+    when:
+      prev_at_payout_proxy_min: 1400
+      prev_at_payout_proxy_max: 1699
+      prev_at_zone_g_proxy_max: 1479
+      prev_prev_at_payout_proxy_is_null: true
+      final_game_gte: 50
+    payout_pct: 105
+    discord_label: 【S】ゴッド 優遇B×冷遇A想定 → 50G〜
+    reason: "非天井×出玉1400-1699。前々回未取得のため冷遇A想定"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_combo_payout_1400_1699_zone_unknown
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 1400
+      prev_at_payout_proxy_max: 1699
+      prev_at_zone_g_proxy_is_null: true
+      prev_prev_at_payout_proxy_is_null: true
+      final_game_gte: 50
+    payout_pct: 105
+    discord_label: 【S】ゴッド 出玉1400-1699×冷遇A想定 → 50G〜
+    reason: "当選G・前々回とも不明時の保守"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_combo_yugu_d_reigu_a_proxy
+    status: ready
+    priority: high
+    requires: [prev_at_zone_g_proxy, prev_at_payout_proxy]
+    when:
+      prev_at_zone_g_proxy_min: 1480
+      prev_at_payout_proxy_min: 200
+      prev_at_payout_proxy_max: 1099
+      prev_prev_at_payout_proxy_is_null: true
+      final_game_gte: 50
+    payout_pct: 106
+    discord_label: 【S】ゴッド 優遇D×冷遇A想定 → 50G〜
+    reason: "天井×出玉200-1099。前々回未取得のため冷遇A想定"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_combo_yugu_c_reigu_a_proxy
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy, prev_at_zone_g_proxy]
+    when_any:
+      - prev_at_payout_proxy_min: 1100
+        prev_at_payout_proxy_max: 1399
+        prev_at_zone_g_proxy_max: 1479
+        prev_prev_at_payout_proxy_is_null: true
+        final_game_gte: 250
+      - prev_at_payout_proxy_min: 1700
+        prev_at_zone_g_proxy_max: 1479
+        prev_prev_at_payout_proxy_is_null: true
+        final_game_gte: 250
+    payout_pct: 105
+    discord_label: 【S】ゴッド 優遇C×冷遇A想定 → 250G〜
+    reason: "非天井×中高出玉。前々回未取得のため冷遇A想定"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_combo_mid_high_payout_zone_unknown
+    status: ready
+    priority: medium
+    requires: [prev_at_payout_proxy]
+    when_any:
+      - prev_at_payout_proxy_min: 1100
+        prev_at_payout_proxy_max: 1399
+        prev_at_zone_g_proxy_is_null: true
+        prev_prev_at_payout_proxy_is_null: true
+        final_game_gte: 250
+      - prev_at_payout_proxy_min: 1700
+        prev_at_zone_g_proxy_is_null: true
+        prev_prev_at_payout_proxy_is_null: true
+        final_game_gte: 250
+    payout_pct: 105
+    discord_label: 【S】ゴッド 中高出玉×冷遇A想定 → 250G〜
+    reason: "当選G・前々回とも不明時"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+  - id: god_combo_reigu_b_reigu_a_proxy
+    status: ready
+    priority: high
+    requires: [prev_at_zone_g_proxy, prev_at_payout_proxy]
+    when_any:
+      - prev_at_zone_g_proxy_min: 1480
+        prev_at_payout_proxy_min: 1100
+        prev_at_payout_proxy_max: 1399
+        prev_prev_at_payout_proxy_is_null: true
+        final_game_gte: 250
+      - prev_at_zone_g_proxy_min: 1480
+        prev_at_payout_proxy_min: 1700
+        prev_prev_at_payout_proxy_is_null: true
+        final_game_gte: 250
+    payout_pct: 105
+    discord_label: 【S】ゴッド 冷遇B×冷遇A想定 → 250G〜
+    reason: "天井×中高出玉。前々回未取得のため冷遇A想定"
+    yame: AT当選後1Gヤメ
+    manual_check:
+      - 前回赤7契機でないこと（目視）
+
+partial_rules: []
+
+blocked_rules:
+  - id: god_combo_yugu_a_reigu_a
+    when:
+      prev_at_zone_gte: 1480
+      prev_at_payout_min: 1400
+      prev_at_payout_max: 1699
+    final_game_gte: 1
+    discord_label: "【S】ゴッド 優遇A×冷遇A → 1G〜"
+  - id: god_combo_yugu_b_reigu_a
+    when:
+      prev_at_payout_min: 1400
+      prev_at_payout_max: 1699
+    final_game_gte: 50
+    discord_label: "【S】ゴッド 優遇B×冷遇A → 50G〜"
+  - id: god_combo_yugu_c_reigu_a
+    when_any:
+      - { prev_at_payout_min: 1100, prev_at_payout_max: 1399 }
+      - { prev_at_payout_min: 1700 }
+    final_game_gte: 250
+    discord_label: "【S】ゴッド 優遇C×冷遇A → 250G〜"
+  - id: god_combo_yugu_d_reigu_a
+    when:
+      prev_at_zone_gte: 1480
+      prev_at_payout_min: 200
+      prev_at_payout_max: 1099
+    final_game_gte: 50
+    discord_label: "【S】ゴッド 優遇D×冷遇A → 50G〜"
+  - id: god_combo_reigu_b_reigu_a
+    when_any:
+      - { prev_at_zone_gte: 1480, prev_at_payout_min: 1100, prev_at_payout_max: 1399 }
+      - { prev_at_zone_gte: 1480, prev_at_payout_min: 1700 }
+    final_game_gte: 250
+    discord_label: "【S】ゴッド 冷遇B×冷遇A → 250G〜"
+  - id: god_prev_aka7
+    when: { prev_at_trigger: aka7 }
+    final_game_gte: 0
+    discord_label: "ゴッド 前回赤7契機 → 0G〜（表対象外・別扱い）"
+
+# 手入力マトリクス命中時の機械割（等価・閾値G時点の目安）
+history_combo_payout:
+  yugu_a:
+    reigu_a: 112
+  yugu_b:
+    reigu_a: 105
+  yugu_c:
+    reigu_a: 105
+  yugu_d:
+    reigu_a: 106
+  reigu_b:
+    reigu_a: 105
+
+discord_nerai: |
+  ゴッド 強履歴狙い目（ヲ猿 104%ライン）
+
+  前回優遇A×前々回冷遇A
+  1G〜: ~112%
+
+  前回優遇B×前々回冷遇A
+  50G〜: ~105%
+
+  前回優遇C×前々回冷遇A
+  250G〜: ~105%
+
+  前回優遇D×前々回冷遇A
+  50G〜: ~106%
+
+  前回冷遇B×前々回冷遇A
+  250G〜: ~105%
+
+  ヤメ
+  AT当選後1G
+
+  ※赤7契機は除外。前々回冷遇B・優遇×優遇はサンプル少/中盤崩れで対象外。詳細はWebツール側。
+
+# 6×6=36パターン（Webツール表のG閾値。単軸104%ライン+既存6検証から派生）
+history_combo_matrix:
+  # キー: 前回カテゴリ → 前々回カテゴリ → 打ち始めG（等価~104%目安）
+  # ツール表取り込み済みはコメント参照。未取込は代理値。
+  yugu_a:
+    yugu_a: 40   # 優遇×優遇はレア・中盤崩れあり → 代理のまま
+    yugu_b: 30
+    yugu_c: 200
+    yugu_d: 40
+    reigu_a: 1   # ツール表: 1Gで既に~112%（sample 76）
+    reigu_b: 40  # このマスはツール表なし
+  yugu_b:
+    yugu_a: 30
+    yugu_b: 30
+    yugu_c: 200
+    yugu_d: 30
+    reigu_a: 50  # ツール表: 1G~103.8% / 50G~104.6%（sample 800台）
+    reigu_b: 30
+  yugu_c:
+    yugu_a: 200
+    yugu_b: 200
+    yugu_c: 200
+    yugu_d: 200
+    reigu_a: 250  # ツール表: 250Gで~104.9%（浅Gは~102%、100Gに谷）
+    reigu_b: 200
+  yugu_d:
+    yugu_a: 40
+    yugu_b: 30
+    yugu_c: 200
+    yugu_d: 40
+    reigu_a: 50  # ツール表: 1G~103.9% / 50G~106.1%（sample 1400台）
+    reigu_b: 40
+  reigu_a:
+    yugu_a: 200
+    yugu_b: 200
+    yugu_c: 200
+    yugu_d: 250
+    reigu_a: 430
+    reigu_b: 200
+  reigu_b:
+    yugu_a: 40
+    yugu_b: 30
+    yugu_c: 200
+    yugu_d: 40
+    reigu_a: 250  # ツール表: 250Gで~104.9%（浅Gは~101〜103%）
+    reigu_b: 40
+
+history_combo_matrix_note: |
+  記事Webツール36表のG閾値。
+  優遇×優遇は出現稀・サンプル極小・浅Gだけ跳ねて中盤で機械割崩壊しうる → 本命にしない。
+  本命は「前回優遇 × 前々回冷遇」。赤7契機は全表から除外前提。
+  前回優遇A×前々回冷遇B はツールに表なし。
+
+# --- ツール期待値表（等価）取り込み ---
+# exclude_prev_aka7: true は全表共通
+history_combo_ev_tables:
+  - id: yugu_a__reigu_a
+    prev: yugu_a
+    prev_prev: reigu_a
+    label: 前回優遇A × 前々回冷遇A
+    exclude_prev_aka7: true
+    rate: equal
+    note: "本命コンボ。1000G以降はサンプル1桁。谷: 200〜250 / 400〜450 / 600G付近"
+    milestones:
+      - { start_g: 1,    ev_yen: 5494,  payout_pct: 112.36, dig_min: 56, hourly_yen: 5935,  first_hit: "1/545.9", expected_coins: 1161, sample: 76 }
+      - { start_g: 50,   ev_yen: 6792,  payout_pct: 114.92, dig_min: 57, hourly_yen: 7163,  first_hit: "1/551.4", expected_coins: 1235, sample: 73 }
+      - { start_g: 100,  ev_yen: 7896,  payout_pct: 117.95, dig_min: 55, hourly_yen: 8617,  first_hit: "1/524",   expected_coins: 1245, sample: 66 }
+      - { start_g: 150,  ev_yen: 8859,  payout_pct: 120.86, dig_min: 53, hourly_yen: 10015, first_hit: "1/497.8", expected_coins: 1251, sample: 60 }
+      - { start_g: 200,  ev_yen: 7823,  payout_pct: 118.91, dig_min: 52, hourly_yen: 9077,  first_hit: "1/490.3", expected_coins: 1187, sample: 54 }
+      - { start_g: 250,  ev_yen: 7270,  payout_pct: 117.47, dig_min: 52, hourly_yen: 8385,  first_hit: "1/497.2", expected_coins: 1171, sample: 50 }
+      - { start_g: 300,  ev_yen: 8515,  payout_pct: 120.32, dig_min: 52, hourly_yen: 9756,  first_hit: "1/492.6", expected_coins: 1225, sample: 43 }
+      - { start_g: 350,  ev_yen: 9652,  payout_pct: 123.14, dig_min: 52, hourly_yen: 11107, first_hit: "1/482.7", expected_coins: 1266, sample: 37 }
+      - { start_g: 400,  ev_yen: 6832,  payout_pct: 117.65, dig_min: 48, hourly_yen: 8474,  first_hit: "1/461.8", expected_coins: 1091, sample: 35 }
+      - { start_g: 450,  ev_yen: 7715,  payout_pct: 119.95, dig_min: 48, hourly_yen: 9578,  first_hit: "1/455.6", expected_coins: 1125, sample: 33 }
+      - { start_g: 500,  ev_yen: 9575,  payout_pct: 125.54, dig_min: 47, hourly_yen: 12259, first_hit: "1/428",   expected_coins: 1174, sample: 28 }
+      - { start_g: 550,  ev_yen: 10468, payout_pct: 128.30, dig_min: 46, hourly_yen: 13583, first_hit: "1/415.6", expected_coins: 1198, sample: 25 }
+      - { start_g: 600,  ev_yen: 9262,  payout_pct: 124.97, dig_min: 46, hourly_yen: 11986, first_hit: "1/424.8", expected_coins: 1153, sample: 22 }
+      - { start_g: 650,  ev_yen: 11647, payout_pct: 130.53, dig_min: 48, hourly_yen: 14655, first_hit: "1/422.9", expected_coins: 1269, sample: 21 }
+      - { start_g: 700,  ev_yen: 12655, payout_pct: 135.27, dig_min: 45, hourly_yen: 16931, first_hit: "1/386.5", expected_coins: 1260, sample: 18 }
+      - { start_g: 750,  ev_yen: 15542, payout_pct: 143.02, dig_min: 45, hourly_yen: 20649, first_hit: "1/370.8", expected_coins: 1379, sample: 16 }
+      - { start_g: 800,  ev_yen: 17909, payout_pct: 151.55, dig_min: 43, hourly_yen: 24745, first_hit: "1/337",   expected_coins: 1442, sample: 14 }
+      - { start_g: 850,  ev_yen: 20873, payout_pct: 155.58, dig_min: 47, hourly_yen: 26680, first_hit: "1/354.3", expected_coins: 1619, sample: 12 }
+      - { start_g: 900,  ev_yen: 22595, payout_pct: 166.12, dig_min: 43, hourly_yen: 31739, first_hit: "1/298.6", expected_coins: 1615, sample: 11 }
+      - { start_g: 950,  ev_yen: 26181, payout_pct: 178.04, dig_min: 42, hourly_yen: 37462, first_hit: "1/266.8", expected_coins: 1742, sample: 10 }
+      - { start_g: 1000, ev_yen: 42083, payout_pct: 181.43, dig_min: 65, hourly_yen: 39088, first_hit: "1/399.4", expected_coins: 2753, sample: 7 }
+      - { start_g: 1050, ev_yen: 49848, payout_pct: 185.59, dig_min: 73, hourly_yen: 41084, first_hit: "1/434.2", expected_coins: 3197, sample: 4 }
+      - { start_g: 1100, ev_yen: 51598, payout_pct: 193.81, dig_min: 69, hourly_yen: 45027, first_hit: "1/380.3", expected_coins: 3197, sample: 4 }
+      - { start_g: 1150, ev_yen: 53348, payout_pct: 203.05, dig_min: 65, hourly_yen: 49462, first_hit: "1/326.4", expected_coins: 3197, sample: 4 }
+      - { start_g: 1200, ev_yen: 55098, payout_pct: 213.52, dig_min: 61, hourly_yen: 54488, first_hit: "1/272.5", expected_coins: 3197, sample: 4 }
+      - { start_g: 1250, ev_yen: 34802, payout_pct: 187.95, dig_min: 49, hourly_yen: 42214, first_hit: "1/288.9", expected_coins: 2209, sample: 3 }
+      - { start_g: 1300, ev_yen: 36510, payout_pct: 200.26, dig_min: 46, hourly_yen: 48123, first_hit: "1/236.3", expected_coins: 2209, sample: 3 }
+      - { start_g: 1350, ev_yen: 45079, payout_pct: 212.04, dig_min: 50, hourly_yen: 53780, first_hit: "1/229.8", expected_coins: 2627, sample: 3 }
+    milestones_note: |
+      等価50G刻み全行をスクショから転記。5.6枚表は未転記。
+      谷: 200〜250 / 400〜450 / 600G。1000G以降 sample≤7。
+      1Gで既に~112% → 打ち始め閾値は1G。
+  - id: yugu_b__reigu_a
+    prev: yugu_b
+    prev_prev: reigu_a
+    label: 前回優遇B × 前々回冷遇A
+    exclude_prev_aka7: true
+    rate: equal
+    note: |
+      ラベル未記載スクショ。数値・サンプル規模から優遇B×冷遇Aと判断して取込。
+      A×冷遇Aより弱いが sample が大きい（1Gで846）。5.6枚現金は浅Gでマイナス。
+    milestones:
+      - { start_g: 1,    ev_yen: 1641,  payout_pct: 103.79, dig_min: 54, hourly_yen: 1819,  first_hit: "1/556.4", expected_coins: 985, sample: 846 }
+      - { start_g: 50,   ev_yen: 1987,  payout_pct: 104.64, dig_min: 54, hourly_yen: 2225,  first_hit: "1/548.2", expected_coins: 989, sample: 813 }
+      - { start_g: 100,  ev_yen: 2144,  payout_pct: 105.06, dig_min: 53, hourly_yen: 2426,  first_hit: "1/541.4", expected_coins: 986, sample: 719 }
+      - { start_g: 150,  ev_yen: 2043,  payout_pct: 104.79, dig_min: 53, hourly_yen: 2301,  first_hit: "1/544.8", expected_coins: 986, sample: 645 }
+      - { start_g: 200,  ev_yen: 2367,  payout_pct: 105.73, dig_min: 52, hourly_yen: 2751,  first_hit: "1/525.4", expected_coins: 971, sample: 590 }
+      - { start_g: 250,  ev_yen: 2507,  payout_pct: 106.11, dig_min: 51, hourly_yen: 2934,  first_hit: "1/520.8", expected_coins: 971, sample: 533 }
+      - { start_g: 300,  ev_yen: 1968,  payout_pct: 104.86, dig_min: 51, hourly_yen: 2335,  first_hit: "1/517",   expected_coins: 938, sample: 473 }
+      - { start_g: 350,  ev_yen: 1914,  payout_pct: 104.81, dig_min: 50, hourly_yen: 2309,  first_hit: "1/508.5", expected_coins: 921, sample: 432 }
+      - { start_g: 400,  ev_yen: 2855,  payout_pct: 107.26, dig_min: 49, hourly_yen: 3487,  first_hit: "1/496",   expected_coins: 948, sample: 389 }
+      - { start_g: 450,  ev_yen: 3445,  payout_pct: 108.88, dig_min: 48, hourly_yen: 4264,  first_hit: "1/485.2", expected_coins: 960, sample: 355 }
+      - { start_g: 500,  ev_yen: 3823,  payout_pct: 110.23, dig_min: 47, hourly_yen: 4908,  first_hit: "1/464.5", expected_coins: 945, sample: 322 }
+      - { start_g: 550,  ev_yen: 3488,  payout_pct: 109.66, dig_min: 45, hourly_yen: 4638,  first_hit: "1/449.9", expected_coins: 905, sample: 290 }
+      - { start_g: 600,  ev_yen: 3952,  payout_pct: 111.30, dig_min: 44, hourly_yen: 5425,  first_hit: "1/432",   expected_coins: 899, sample: 261 }
+      - { start_g: 650,  ev_yen: 5025,  payout_pct: 115.22, dig_min: 41, hourly_yen: 7306,  first_hit: "1/399.3", expected_coins: 900, sample: 243 }
+      - { start_g: 700,  ev_yen: 6136,  payout_pct: 118.34, dig_min: 42, hourly_yen: 8805,  first_hit: "1/397.7", expected_coins: 952, sample: 217 }
+      - { start_g: 750,  ev_yen: 6209,  payout_pct: 119.50, dig_min: 40, hourly_yen: 9359,  first_hit: "1/376.2", expected_coins: 921, sample: 193 }
+      - { start_g: 800,  ev_yen: 7062,  payout_pct: 122.39, dig_min: 39, hourly_yen: 10746, first_hit: "1/366.6", expected_coins: 948, sample: 170 }
+      - { start_g: 850,  ev_yen: 6800,  payout_pct: 121.68, dig_min: 39, hourly_yen: 10404, first_hit: "1/366.1", expected_coins: 934, sample: 140 }
+      - { start_g: 900,  ev_yen: 6623,  payout_pct: 121.26, dig_min: 39, hourly_yen: 10205, first_hit: "1/364.3", expected_coins: 923, sample: 122 }
+      - { start_g: 950,  ev_yen: 7713,  payout_pct: 125.36, dig_min: 38, hourly_yen: 12174, first_hit: "1/347.5", expected_coins: 950, sample: 108 }
+      - { start_g: 1000, ev_yen: 6443,  payout_pct: 123.18, dig_min: 35, hourly_yen: 11126, first_hit: "1/321.6", expected_coins: 844, sample: 95 }
+      - { start_g: 1050, ev_yen: 7731,  payout_pct: 128.15, dig_min: 34, hourly_yen: 13511, first_hit: "1/308.8", expected_coins: 888, sample: 80 }
+      - { start_g: 1100, ev_yen: 9557,  payout_pct: 136.71, dig_min: 33, hourly_yen: 17623, first_hit: "1/278",   expected_coins: 929, sample: 69 }
+      - { start_g: 1150, ev_yen: 10235, payout_pct: 140.41, dig_min: 32, hourly_yen: 19397, first_hit: "1/264.3", expected_coins: 941, sample: 62 }
+      - { start_g: 1200, ev_yen: 11917, payout_pct: 148.27, dig_min: 31, hourly_yen: 23170, first_hit: "1/244.8", expected_coins: 993, sample: 52 }
+      - { start_g: 1250, ev_yen: 13452, payout_pct: 155.83, dig_min: 30, hourly_yen: 26799, first_hit: "1/226.9", expected_coins: 1041, sample: 42 }
+      - { start_g: 1300, ev_yen: 14111, payout_pct: 163.07, dig_min: 28, hourly_yen: 30275, first_hit: "1/200",   expected_coins: 1030, sample: 35 }
+      - { start_g: 1350, ev_yen: 14600, payout_pct: 169.96, dig_min: 26, hourly_yen: 33581, first_hit: "1/177.1", expected_coins: 1017, sample: 28 }
+    milestones_note: |
+      等価50G刻み全行転記。5.6枚は未転記（現金は~350Gまで赤字帯あり）。
+      谷: 150G / 300〜350G / 550G / 850〜900G / 1000G。
+      ~104%ラインは50G（1Gは103.79%でギリギリ下）。
+  - id: yugu_c__reigu_a
+    prev: yugu_c
+    prev_prev: reigu_a
+    label: 前回優遇C × 前々回冷遇A
+    exclude_prev_aka7: true
+    rate: equal
+    note: |
+      B×冷遇Aよりさらに弱いが sample は最大級（1Gで4179）。
+      浅Gは等価でも~102%。5.6枚現金は250G付近までマイナス帯。
+    milestones:
+      - { start_g: 1,    ev_yen: 775,   payout_pct: 101.81, dig_min: 54, hourly_yen: 869,   first_hit: "1/556",   expected_coins: 941,  sample: 4179 }
+      - { start_g: 50,   ev_yen: 1248,  payout_pct: 103.00, dig_min: 52, hourly_yen: 1439,  first_hit: "1/536.8", expected_coins: 934,  sample: 4029 }
+      - { start_g: 100,  ev_yen: 659,   payout_pct: 101.60, dig_min: 51, hourly_yen: 769,   first_hit: "1/534",   expected_coins: 900,  sample: 3615 }
+      - { start_g: 150,  ev_yen: 908,   payout_pct: 102.24, dig_min: 51, hourly_yen: 1073,  first_hit: "1/525.9", expected_coins: 899,  sample: 3252 }
+      - { start_g: 200,  ev_yen: 1406,  payout_pct: 103.54, dig_min: 50, hourly_yen: 1697,  first_hit: "1/511.8", expected_coins: 901,  sample: 2976 }
+      - { start_g: 250,  ev_yen: 1922,  payout_pct: 104.90, dig_min: 49, hourly_yen: 2353,  first_hit: "1/501",   expected_coins: 909,  sample: 2687 }
+      - { start_g: 300,  ev_yen: 2158,  payout_pct: 105.61, dig_min: 48, hourly_yen: 2692,  first_hit: "1/489.7", expected_coins: 903,  sample: 2437 }
+      - { start_g: 350,  ev_yen: 2493,  payout_pct: 106.53, dig_min: 48, hourly_yen: 3133,  first_hit: "1/483.8", expected_coins: 910,  sample: 2184 }
+      - { start_g: 400,  ev_yen: 2590,  payout_pct: 106.88, dig_min: 47, hourly_yen: 3303,  first_hit: "1/476",   expected_coins: 902,  sample: 1951 }
+      - { start_g: 450,  ev_yen: 2899,  payout_pct: 107.78, dig_min: 47, hourly_yen: 3735,  first_hit: "1/468.9", expected_coins: 906,  sample: 1730 }
+      - { start_g: 500,  ev_yen: 2880,  payout_pct: 107.87, dig_min: 46, hourly_yen: 3776,  first_hit: "1/460.4", expected_coins: 891,  sample: 1557 }
+      - { start_g: 550,  ev_yen: 2923,  payout_pct: 108.03, dig_min: 46, hourly_yen: 3853,  first_hit: "1/457.7", expected_coins: 889,  sample: 1364 }
+      - { start_g: 600,  ev_yen: 2855,  payout_pct: 107.95, dig_min: 45, hourly_yen: 3815,  first_hit: "1/451.7", expected_coins: 876,  sample: 1213 }
+      - { start_g: 650,  ev_yen: 3526,  payout_pct: 109.96, dig_min: 44, hourly_yen: 4779,  first_hit: "1/440.6", expected_coins: 892,  sample: 1071 }
+      - { start_g: 700,  ev_yen: 4289,  payout_pct: 112.08, dig_min: 44, hourly_yen: 5798,  first_hit: "1/436.9", expected_coins: 924,  sample: 944 }
+      - { start_g: 750,  ev_yen: 4709,  payout_pct: 113.46, dig_min: 44, hourly_yen: 6461,  first_hit: "1/427.1", expected_coins: 929,  sample: 831 }
+      - { start_g: 800,  ev_yen: 5471,  payout_pct: 116.06, dig_min: 43, hourly_yen: 7708,  first_hit: "1/410.2", expected_coins: 940,  sample: 747 }
+      - { start_g: 850,  ev_yen: 6255,  payout_pct: 118.65, dig_min: 42, hourly_yen: 8953,  first_hit: "1/398",   expected_coins: 959,  sample: 660 }
+      - { start_g: 900,  ev_yen: 6554,  payout_pct: 119.92, dig_min: 41, hourly_yen: 9564,  first_hit: "1/387.7", expected_coins: 957,  sample: 583 }
+      - { start_g: 950,  ev_yen: 7467,  payout_pct: 123.35, dig_min: 40, hourly_yen: 11207, first_hit: "1/369.7", expected_coins: 973,  sample: 519 }
+      - { start_g: 1000, ev_yen: 7783,  payout_pct: 124.84, dig_min: 39, hourly_yen: 11925, first_hit: "1/359",   expected_coins: 972,  sample: 462 }
+      - { start_g: 1050, ev_yen: 9132,  payout_pct: 130.27, dig_min: 38, hourly_yen: 14528, first_hit: "1/335",   expected_coins: 1000, sample: 404 }
+      - { start_g: 1100, ev_yen: 9733,  payout_pct: 133.15, dig_min: 37, hourly_yen: 15914, first_hit: "1/320.4", expected_coins: 1007, sample: 349 }
+      - { start_g: 1150, ev_yen: 11410, payout_pct: 139.92, dig_min: 36, hourly_yen: 19163, first_hit: "1/299.1", expected_coins: 1056, sample: 303 }
+      - { start_g: 1200, ev_yen: 12353, payout_pct: 145.69, dig_min: 34, hourly_yen: 21929, first_hit: "1/272.7", expected_coins: 1060, sample: 266 }
+      - { start_g: 1250, ev_yen: 13159, payout_pct: 151.61, dig_min: 32, hourly_yen: 24774, first_hit: "1/247.2", expected_coins: 1059, sample: 236 }
+      - { start_g: 1300, ev_yen: 14061, payout_pct: 159.42, dig_min: 30, hourly_yen: 28523, first_hit: "1/217.2", expected_coins: 1056, sample: 206 }
+      - { start_g: 1350, ev_yen: 14953, payout_pct: 169.47, dig_min: 27, hourly_yen: 33346, first_hit: "1/183.4", expected_coins: 1045, sample: 182 }
+    milestones_note: |
+      等価50G刻み全行転記。5.6枚は未転記。
+      谷: 100G（101.6%）/ 500〜600G付近。
+      ~104%ラインは250G。出現頻度は高いが浅Gは弱い。
+  - id: yugu_d__reigu_a
+    prev: yugu_d
+    prev_prev: reigu_a
+    label: 前回優遇D × 前々回冷遇A
+    exclude_prev_aka7: true
+    rate: equal
+    note: |
+      天井×低出玉の優遇D。B×冷遇Aと同程度〜やや強め。sampleは1Gで1464。
+      5.6枚現金は1Gのみマイナス、50G〜プラス。
+    milestones:
+      - { start_g: 1,    ev_yen: 1752,  payout_pct: 103.93, dig_min: 56, hourly_yen: 1886,  first_hit: "1/572.6", expected_coins: 1017, sample: 1464 }
+      - { start_g: 50,   ev_yen: 2631,  payout_pct: 106.05, dig_min: 54, hourly_yen: 2902,  first_hit: "1/552.7", expected_coins: 1029, sample: 1420 }
+      - { start_g: 100,  ev_yen: 2919,  payout_pct: 106.78, dig_min: 54, hourly_yen: 3253,  first_hit: "1/545",   expected_coins: 1031, sample: 1281 }
+      - { start_g: 150,  ev_yen: 3062,  payout_pct: 107.16, dig_min: 53, hourly_yen: 3438,  first_hit: "1/539.7", expected_coins: 1029, sample: 1162 }
+      - { start_g: 200,  ev_yen: 3765,  payout_pct: 108.96, dig_min: 53, hourly_yen: 4300,  first_hit: "1/525.7", expected_coins: 1042, sample: 1057 }
+      - { start_g: 250,  ev_yen: 4621,  payout_pct: 111.12, dig_min: 52, hourly_yen: 5338,  first_hit: "1/513.8", expected_coins: 1065, sample: 964 }
+      - { start_g: 300,  ev_yen: 4766,  payout_pct: 111.44, dig_min: 52, hourly_yen: 5493,  first_hit: "1/514.1", expected_coins: 1073, sample: 860 }
+      - { start_g: 350,  ev_yen: 5187,  payout_pct: 112.64, dig_min: 51, hourly_yen: 6066,  first_hit: "1/503.5", expected_coins: 1077, sample: 775 }
+      - { start_g: 400,  ev_yen: 5414,  payout_pct: 113.30, dig_min: 51, hourly_yen: 6382,  first_hit: "1/497.7", expected_coins: 1079, sample: 698 }
+      - { start_g: 450,  ev_yen: 5904,  payout_pct: 114.67, dig_min: 50, hourly_yen: 7044,  first_hit: "1/488.1", expected_coins: 1088, sample: 633 }
+      - { start_g: 500,  ev_yen: 5547,  payout_pct: 114.05, dig_min: 49, hourly_yen: 6742,  first_hit: "1/480.7", expected_coins: 1058, sample: 564 }
+      - { start_g: 550,  ev_yen: 4957,  payout_pct: 112.74, dig_min: 49, hourly_yen: 6116,  first_hit: "1/476.8", expected_coins: 1022, sample: 495 }
+      - { start_g: 600,  ev_yen: 5870,  payout_pct: 115.49, dig_min: 47, hourly_yen: 7437,  first_hit: "1/457.6", expected_coins: 1036, sample: 447 }
+      - { start_g: 650,  ev_yen: 5809,  payout_pct: 115.65, dig_min: 46, hourly_yen: 7511,  first_hit: "1/447.9", expected_coins: 1018, sample: 398 }
+      - { start_g: 700,  ev_yen: 6683,  payout_pct: 118.52, dig_min: 45, hourly_yen: 8887,  first_hit: "1/428.7", expected_coins: 1030, sample: 365 }
+      - { start_g: 750,  ev_yen: 6570,  payout_pct: 118.65, dig_min: 44, hourly_yen: 8951,  first_hit: "1/418.2", expected_coins: 1007, sample: 325 }
+      - { start_g: 800,  ev_yen: 7027,  payout_pct: 120.44, dig_min: 43, hourly_yen: 9811,  first_hit: "1/404",   expected_coins: 1007, sample: 290 }
+      - { start_g: 850,  ev_yen: 7132,  payout_pct: 121.55, dig_min: 41, hourly_yen: 10342, first_hit: "1/386.6", expected_coins: 984,  sample: 255 }
+      - { start_g: 900,  ev_yen: 7807,  payout_pct: 123.91, dig_min: 41, hourly_yen: 11476, first_hit: "1/376.3", expected_coins: 1001, sample: 233 }
+      - { start_g: 950,  ev_yen: 8521,  payout_pct: 126.14, dig_min: 41, hourly_yen: 12545, first_hit: "1/370.9", expected_coins: 1028, sample: 197 }
+      - { start_g: 1000, ev_yen: 7242,  payout_pct: 123.69, dig_min: 38, hourly_yen: 11373, first_hit: "1/352.6", expected_coins: 935,  sample: 174 }
+      - { start_g: 1050, ev_yen: 7702,  payout_pct: 125.47, dig_min: 38, hourly_yen: 12224, first_hit: "1/345.4", expected_coins: 946,  sample: 148 }
+      - { start_g: 1100, ev_yen: 9159,  payout_pct: 131.09, dig_min: 37, hourly_yen: 14922, first_hit: "1/325.5", expected_coins: 986,  sample: 128 }
+      - { start_g: 1150, ev_yen: 10745, payout_pct: 137.28, dig_min: 36, hourly_yen: 17893, first_hit: "1/306.7", expected_coins: 1035, sample: 117 }
+      - { start_g: 1200, ev_yen: 12391, payout_pct: 145.53, dig_min: 34, hourly_yen: 21853, first_hit: "1/274.8", expected_coins: 1066, sample: 99 }
+      - { start_g: 1250, ev_yen: 14211, payout_pct: 153.83, dig_min: 33, hourly_yen: 25836, first_hit: "1/252.1", expected_coins: 1120, sample: 90 }
+      - { start_g: 1300, ev_yen: 16318, payout_pct: 164.48, dig_min: 32, hourly_yen: 30953, first_hit: "1/223.9", expected_coins: 1179, sample: 76 }
+      - { start_g: 1350, ev_yen: 18453, payout_pct: 180.35, dig_min: 29, hourly_yen: 38569, first_hit: "1/179.2", expected_coins: 1214, sample: 73 }
+    milestones_note: |
+      等価50G刻み全行転記。5.6枚は未転記。
+      谷: 500〜550G / 650G / 750G / 1000G。
+      ~104%ラインは50G（1Gは103.93%でギリギリ下）。A×冷遇Aほどではないが浅Gから実用。
+  - id: reigu_b__reigu_a
+    prev: reigu_b
+    prev_prev: reigu_a
+    label: 前回冷遇B × 前々回冷遇A
+    exclude_prev_aka7: true
+    rate: equal
+    note: |
+      冷遇×冷遇だが深Gは強い（600G~120%、1000G~153%）。sampleは1Gで398。
+      浅Gは弱い。5.6枚現金は~250Gまでマイナス、300G〜プラス。
+    milestones:
+      - { start_g: 1,    ev_yen: 555,   payout_pct: 101.27, dig_min: 54, hourly_yen: 611,   first_hit: "1/567.4", expected_coins: 949,  sample: 398 }
+      - { start_g: 50,   ev_yen: 819,   payout_pct: 101.88, dig_min: 54, hourly_yen: 904,   first_hit: "1/564.7", expected_coins: 958,  sample: 382 }
+      - { start_g: 100,  ev_yen: 818,   payout_pct: 101.86, dig_min: 55, hourly_yen: 891,   first_hit: "1/571.8", expected_coins: 969,  sample: 328 }
+      - { start_g: 150,  ev_yen: 1429,  payout_pct: 103.30, dig_min: 54, hourly_yen: 1585,  first_hit: "1/557.6", expected_coins: 977,  sample: 302 }
+      - { start_g: 200,  ev_yen: 1507,  payout_pct: 103.46, dig_min: 54, hourly_yen: 1663,  first_hit: "1/560.1", expected_coins: 985,  sample: 274 }
+      - { start_g: 250,  ev_yen: 2047,  payout_pct: 104.85, dig_min: 53, hourly_yen: 2327,  first_hit: "1/539.6", expected_coins: 978,  sample: 245 }
+      - { start_g: 300,  ev_yen: 2836,  payout_pct: 106.77, dig_min: 52, hourly_yen: 3251,  first_hit: "1/529.8", expected_coins: 1002, sample: 225 }
+      - { start_g: 350,  ev_yen: 2216,  payout_pct: 105.32, dig_min: 52, hourly_yen: 2552,  first_hit: "1/531.4", expected_coins: 973,  sample: 205 }
+      - { start_g: 400,  ev_yen: 3744,  payout_pct: 109.23, dig_min: 51, hourly_yen: 4429,  first_hit: "1/506.8", expected_coins: 1010, sample: 188 }
+      - { start_g: 450,  ev_yen: 4580,  payout_pct: 111.30, dig_min: 51, hourly_yen: 5424,  first_hit: "1/500.7", expected_coins: 1042, sample: 169 }
+      - { start_g: 500,  ev_yen: 5600,  payout_pct: 113.82, dig_min: 51, hourly_yen: 6632,  first_hit: "1/494",   expected_coins: 1082, sample: 150 }
+      - { start_g: 550,  ev_yen: 6501,  payout_pct: 115.83, dig_min: 51, hourly_yen: 7599,  first_hit: "1/495",   expected_coins: 1129, sample: 141 }
+      - { start_g: 600,  ev_yen: 7820,  payout_pct: 119.93, dig_min: 49, hourly_yen: 9566,  first_hit: "1/462.4", expected_coins: 1142, sample: 124 }
+      - { start_g: 650,  ev_yen: 9012,  payout_pct: 122.88, dig_min: 49, hourly_yen: 10984, first_hit: "1/456.4", expected_coins: 1192, sample: 114 }
+      - { start_g: 700,  ev_yen: 10954, payout_pct: 127.86, dig_min: 49, hourly_yen: 13375, first_hit: "1/442.7", expected_coins: 1266, sample: 103 }
+      - { start_g: 750,  ev_yen: 12673, payout_pct: 132.67, dig_min: 48, hourly_yen: 15681, first_hit: "1/424.6", expected_coins: 1323, sample: 89 }
+      - { start_g: 800,  ev_yen: 13018, payout_pct: 134.38, dig_min: 47, hourly_yen: 16503, first_hit: "1/410.1", expected_coins: 1317, sample: 78 }
+      - { start_g: 850,  ev_yen: 14091, payout_pct: 137.50, dig_min: 47, hourly_yen: 18000, first_hit: "1/399.3", expected_coins: 1353, sample: 69 }
+      - { start_g: 900,  ev_yen: 16247, payout_pct: 143.63, dig_min: 47, hourly_yen: 20942, first_hit: "1/380.7", expected_coins: 1430, sample: 63 }
+      - { start_g: 950,  ev_yen: 18775, payout_pct: 149.98, dig_min: 47, hourly_yen: 23990, first_hit: "1/368.3", expected_coins: 1537, sample: 59 }
+      - { start_g: 1000, ev_yen: 20454, payout_pct: 153.21, dig_min: 48, hourly_yen: 25540, first_hit: "1/368.7", expected_coins: 1621, sample: 52 }
+      - { start_g: 1050, ev_yen: 23046, payout_pct: 162.06, dig_min: 46, hourly_yen: 29788, first_hit: "1/334.5", expected_coins: 1695, sample: 43 }
+      - { start_g: 1100, ev_yen: 18347, payout_pct: 156.29, dig_min: 41, hourly_yen: 27017, first_hit: "1/306",   expected_coins: 1414, sample: 40 }
+      - { start_g: 1150, ev_yen: 19200, payout_pct: 163.46, dig_min: 38, hourly_yen: 30463, first_hit: "1/269.7", expected_coins: 1398, sample: 37 }
+      - { start_g: 1200, ev_yen: 20810, payout_pct: 173.43, dig_min: 35, hourly_yen: 35246, first_hit: "1/234",   expected_coins: 1420, sample: 32 }
+      - { start_g: 1250, ev_yen: 24925, payout_pct: 186.80, dig_min: 36, hourly_yen: 41662, first_hit: "1/211.8", expected_coins: 1590, sample: 27 }
+      - { start_g: 1300, ev_yen: 28800, payout_pct: 197.34, dig_min: 37, hourly_yen: 46723, first_hit: "1/197.7", expected_coins: 1761, sample: 23 }
+      - { start_g: 1350, ev_yen: 34402, payout_pct: 213.81, dig_min: 38, hourly_yen: 54628, first_hit: "1/169.1", expected_coins: 1995, sample: 21 }
+    milestones_note: |
+      等価50G刻み全行転記。5.6枚は未転記。
+      谷: 100G / 350G / 1100G（EVは落ちるが機械割は156%台）。
+      ~104%ラインは250G。深Gの期待枚数が伸びる点が特徴。
+  - id: yugu_a__any_except_reigu_b
+    prev: yugu_a
+    prev_prev: any_except_reigu_b
+    label: 前回優遇A（前々回不問・冷遇B除外）
+    exclude_prev_aka7: true
+    rate: equal
+    note: |
+      前々回が取れないときの代用表。前々回=冷遇Bのマスはツールに表なしのため除外前提。
+      優遇×優遇混入で浅Gが跳ねやすい点に注意。
+    milestones:
+      - { start_g: 1,    ev_yen: 6612,  payout_pct: 114.91, dig_min: 55, hourly_yen: 7157,  first_hit: "1/537.3", expected_coins: 1203, sample: 96 }
+      - { start_g: 50,   ev_yen: 8149,  payout_pct: 118.18, dig_min: 56, hourly_yen: 8728,  first_hit: "1/533.3", expected_coins: 1273, sample: 93 }
+      - { start_g: 100,  ev_yen: 9496,  payout_pct: 122.19, dig_min: 54, hourly_yen: 10649, first_hit: "1/498",   expected_coins: 1283, sample: 85 }
+      - { start_g: 150,  ev_yen: 10299, payout_pct: 123.73, dig_min: 54, hourly_yen: 11390, first_hit: "1/500.7", expected_coins: 1328, sample: 75 }
+      - { start_g: 200,  ev_yen: 9960,  payout_pct: 123.75, dig_min: 52, hourly_yen: 11402, first_hit: "1/483.6", expected_coins: 1283, sample: 67 }
+      - { start_g: 250,  ev_yen: 10316, payout_pct: 124.17, dig_min: 53, hourly_yen: 11602, first_hit: "1/491",   expected_coins: 1313, sample: 63 }
+      - { start_g: 300,  ev_yen: 11036, payout_pct: 125.96, dig_min: 53, hourly_yen: 12460, first_hit: "1/484.1", expected_coins: 1338, sample: 53 }
+      - { start_g: 350,  ev_yen: 12165, payout_pct: 128.76, dig_min: 53, hourly_yen: 13806, first_hit: "1/473.8", expected_coins: 1377, sample: 46 }
+      - { start_g: 400,  ev_yen: 10494, payout_pct: 126.75, dig_min: 49, hourly_yen: 12842, first_hit: "1/444.6", expected_coins: 1246, sample: 44 }
+      - { start_g: 450,  ev_yen: 11976, payout_pct: 131.14, dig_min: 48, hourly_yen: 14947, first_hit: "1/424.8", expected_coins: 1288, sample: 42 }
+      - { start_g: 500,  ev_yen: 14256, payout_pct: 137.87, dig_min: 47, hourly_yen: 18176, first_hit: "1/399.2", expected_coins: 1361, sample: 36 }
+      - { start_g: 550,  ev_yen: 16117, payout_pct: 143.09, dig_min: 47, hourly_yen: 20683, first_hit: "1/383.7", expected_coins: 1429, sample: 33 }
+      - { start_g: 600,  ev_yen: 16222, payout_pct: 143.19, dig_min: 47, hourly_yen: 20731, first_hit: "1/385",   expected_coins: 1436, sample: 28 }
+      - { start_g: 650,  ev_yen: 19844, payout_pct: 150.83, dig_min: 49, hourly_yen: 24399, first_hit: "1/380.5", expected_coins: 1610, sample: 26 }
+      - { start_g: 700,  ev_yen: 21779, payout_pct: 157.61, dig_min: 47, hourly_yen: 27653, first_hit: "1/351.6", expected_coins: 1660, sample: 23 }
+      - { start_g: 750,  ev_yen: 25371, payout_pct: 167.68, dig_min: 47, hourly_yen: 32486, first_hit: "1/323.7", expected_coins: 1794, sample: 20 }
+      - { start_g: 800,  ev_yen: 16632, payout_pct: 148.93, dig_min: 42, hourly_yen: 23489, first_hit: "1/335.5", expected_coins: 1376, sample: 16 }
+      - { start_g: 850,  ev_yen: 19122, payout_pct: 152.95, dig_min: 45, hourly_yen: 25415, first_hit: "1/347",   expected_coins: 1519, sample: 13 }
+      - { start_g: 900,  ev_yen: 20868, payout_pct: 163.76, dig_min: 41, hourly_yen: 30606, first_hit: "1/291.1", expected_coins: 1516, sample: 12 }
+      - { start_g: 950,  ev_yen: 24152, payout_pct: 176.13, dig_min: 40, hourly_yen: 36544, first_hit: "1/256.3", expected_coins: 1624, sample: 11 }
+      - { start_g: 1000, ev_yen: 36058, payout_pct: 180.32, dig_min: 56, hourly_yen: 38556, first_hit: "1/350.3", expected_coins: 2372, sample: 8 }
+      - { start_g: 1050, ev_yen: 51119, payout_pct: 187.18, dig_min: 73, hourly_yen: 41846, first_hit: "1/431",   expected_coins: 3256, sample: 5 }
+      - { start_g: 1100, ev_yen: 51598, payout_pct: 193.81, dig_min: 69, hourly_yen: 45027, first_hit: "1/380.3", expected_coins: 3197, sample: 4 }
+      - { start_g: 1150, ev_yen: 53348, payout_pct: 203.05, dig_min: 65, hourly_yen: 49462, first_hit: "1/326.4", expected_coins: 3197, sample: 4 }
+      - { start_g: 1200, ev_yen: 55098, payout_pct: 213.52, dig_min: 61, hourly_yen: 54488, first_hit: "1/272.5", expected_coins: 3197, sample: 4 }
+      - { start_g: 1250, ev_yen: 34802, payout_pct: 187.95, dig_min: 49, hourly_yen: 42214, first_hit: "1/288.9", expected_coins: 2209, sample: 3 }
+      - { start_g: 1300, ev_yen: 36510, payout_pct: 200.26, dig_min: 46, hourly_yen: 48123, first_hit: "1/236.3", expected_coins: 2209, sample: 3 }
+      - { start_g: 1350, ev_yen: 45079, payout_pct: 212.04, dig_min: 50, hourly_yen: 53780, first_hit: "1/229.8", expected_coins: 2627, sample: 3 }
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/【プレビュー】【スマスロ_ミリオンゴッド-神々の軌跡-】強履歴複合狙い_優遇狙い_期待値_ヲ猿_note
+  note: 前回×前々回 6×6=36パターン期待値表。PDFに数値なし。本命は優遇×冷遇。

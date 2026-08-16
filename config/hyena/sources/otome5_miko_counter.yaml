@@ -1,0 +1,38 @@
+# スマスロ 戦国乙女5 — 巫女カウンター狙い（ヲ猿・実質不可）
+# 104%は残り10pt〜のみ。ネットでpt取得不可 → 通知しない
+article_id: otome5_miko_counter
+title: 巫女カウンター狙い期待値
+machine: sengoku_otome5
+cd_kisyu: "226050000"
+cd_kisyu_any:
+  - "226050000"
+strategy: miko_counter_104
+status: curated
+role: excluded
+
+match_name_any:
+  - 戦国乙女5
+  - L戦国乙女5
+  - 業火を穿つ宿焔
+  - 宿焔の双刃
+
+required_fields: []
+optional_fields: []
+blocked_fields:
+  - miko_counter_pt
+
+notify_rules: []
+partial_rules: []
+
+blocked_rules:
+  - id: otome5_miko_10pt
+    status: blocked
+    reason: 残り10pt〜のみ104%。ストラップ無しでさらに辛い。ネットでpt不可→実質不可
+    discord_label: 乙女5 巫女カウンター残り10pt〜（通知しない）
+    manual_check:
+      - 液晶の巫女カウンター残りpt
+      - 乙女ストラップ有無
+
+tool_only:
+  enabled: false
+  note: 等価104.9%@残り10pt。作者結論は実質不可

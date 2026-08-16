@@ -1,0 +1,15 @@
+cd_kisyu: '99120181'
+name: LﾓﾝｷｰﾀｰﾝV
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 300.0
+    toku_max: 124.0
+  6:
+    combined: 223.0
+    toku_max: 92

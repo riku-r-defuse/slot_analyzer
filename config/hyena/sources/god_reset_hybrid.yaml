@@ -1,0 +1,80 @@
+article_id: god_reset_hybrid
+title: リセット狙い（ハイブリッドver）期待値
+machine: million_god_kiseki
+cd_kisyu: "99120358"
+strategy: reset_hybrid
+status: curated
+
+required_fields: [final_game]
+optional_fields: [fg_new, install_date]
+blocked_fields: []
+
+reset:
+  base_g_per_50: 34.42
+  note: リセット時ベースは設定1でも34.4G超（実践値8068G）
+
+# 画像表 p4-p5（等価・交換率別）から抜粋
+ev_table_milestones:
+  - { start_g: 1,   ev_yen: 311,   payout_pct: 100.84 }
+  - { start_g: 80,  payout_pct: 104.0,  note: 104%ライン（記事テキスト） }
+  - { start_g: 160, payout_pct: 106.0,  note: 106%ライン（記事テキスト） }
+  - { start_g: 400, ev_yen: 4919,  payout_pct: 116.34, hourly_yen: 7843 }
+  - { start_g: 800, ev_yen: 7390,  payout_pct: 125.58, hourly_yen: 12278 }
+  - { start_g: 1200, ev_yen: 10884, payout_pct: 140.95, hourly_yen: 19655 }
+
+match_name_any:
+  - ミリオンゴッド
+  - 神々の軌跡
+  - ﾐﾘｵﾝｺﾞｯﾄﾞ
+
+notify_rules:
+  - id: god_reset_104_line
+    status: ready
+    priority: high
+    description: "リセット後80G〜（104%ライン）。fg_new等で据置判定できたとき"
+    when:
+      is_reset: true
+      final_game_gte: 80
+    payout_pct: 104
+    discord_label: 【A】ゴッド リセット後 80G〜
+    reason: "リセ後80G〜で104%ライン"
+  - id: god_reset_106_line
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 160
+    payout_pct: 106
+    discord_label: 【A】ゴッド リセット後 160G〜（106%）
+    reason: "リセ後160G〜は106%帯"
+  - id: god_reset_116_line
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 400
+    payout_pct: 116
+    discord_label: 【S】ゴッド リセット後 400G〜（116%帯）
+    reason: "リセ後400G〜は厚いリセット帯"
+
+notes: |
+  0Gでも微+（100.84%）。100-300G帯が実戦的。
+  据置判定: fg_new / install_dates.yaml / 新台日と照合
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/【プレビュー】【スマスロ_ミリオンゴッド-神々の軌跡-】リセット狙い_ハイブリッドver_期待値_ヲ猿_note
+  note: 等価・交換率別期待値表はPDF画像のみ
+
+discord_nerai: |
+  ゴッド リセット狙い（ヲ猿 104%ライン）
+
+  リセ後
+  80G〜: ~104%
+  160G〜: ~106%
+  400G〜: ~116%
+
+  ヤメ
+  記事参照（据置はfg_new等で判定）
+
+  ※0Gでも微+。100-300G帯が実戦的。詳細はWebツール側。

@@ -1,0 +1,15 @@
+cd_kisyu: '99120339'
+name: L化物語
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 265.0
+    toku_max: 53.0
+  6:
+    combined: 220.0
+    toku_max: 44

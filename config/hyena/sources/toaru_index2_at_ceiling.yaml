@@ -1,0 +1,222 @@
+# スマスロ とある魔術の禁書目録２ — ＡＴ間天井期待値（ヲ猿 2026-08-04・1050万G）
+# PDF: data/hyena/pdfs/toaru_index2_at_ceiling_wasaru.pdf
+# 天井: AT間実ゲーム1200G+αでAT（リセ時777G）。液晶左上にAT間実G常時表示
+# ヤメ: AT後、通常転落で1Gヤメ
+# 甘い: 前回出玉1401-1700×0スルー 1〜100G（CZ記事と同条件・天国窓）
+article_id: toaru_index2_at_ceiling
+title: ＡＴ間天井期待値
+machine: toaru_index2
+cd_kisyu: "99120381"
+cd_kisyu_any:
+  - "99120381"
+  - "226060012"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - とある魔術の禁書目録2
+  - とある魔術の禁書目録２
+  - Lとある魔術の禁書目録2
+  - Lとある魔術の禁書目録２
+  - 禁書目録2
+  - 禁書目録２
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - prev_at_payout_proxy
+blocked_fields:
+  - lcd_game
+
+ceiling:
+  at_gap_g: 1200
+  at_gap_reset_g: 777
+  cz_lcd_g: 800
+  cz_lcd_reset_g: 200
+  note: AT間1200G+α（リセ777）。CZ間は液晶800（リセ200）。ヤメ=AT後1G
+
+yame: |
+  AT後に通常時転落で1Gヤメ
+
+notify_rules:
+  # CZスルー0回（ヲ猿ツール表・データ機⇄液晶平均）
+  # 200/337≈102% / 250/422≈108% / 300/506≈113%
+  - id: toaru_at_0thru_250
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 250
+    payout_pct: 108
+    discord_label: 【A】とある2 0スルー250G〜（液晶~422G・~108%）
+    reason: "CZスルー0回表: データ機250G≒液晶平均422Gで等価108.38%"
+    yame: AT後1Gヤメ
+    manual_check:
+      - 液晶右下（液晶G）が~422付近か確認
+      - AT間実Gは液晶左上
+
+  - id: toaru_at_0thru_300
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_lte: 0
+      final_game_gte: 300
+    payout_pct: 113
+    discord_label: 【S】とある2 0スルー300G〜（液晶~506G・~113%）
+    reason: "CZスルー0回表: データ機300G≒液晶平均506Gで等価113.44%"
+    yame: AT後1Gヤメ
+    manual_check:
+      - 液晶右下（液晶G）が~506付近か確認
+      - AT間実Gは液晶左上
+
+  # CZスルー1回（ヲ猿ツール表・データ機⇄液晶平均）
+  # 200/337≈104% / 250/422≈108% / 300/506≈112%
+  - id: toaru_at_1thru_250
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 250
+    payout_pct: 108
+    discord_label: 【A】とある2 1スルー250G〜（液晶~422G・~108%）
+    reason: "CZスルー1回表: データ機250G≒液晶平均422Gで等価108.15%"
+    yame: AT後1Gヤメ
+    manual_check:
+      - 液晶右下（液晶G）が~422付近か確認
+      - AT間実Gは液晶左上
+
+  - id: toaru_at_1thru_300
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 300
+    payout_pct: 112
+    discord_label: 【S】とある2 1スルー300G〜（液晶~506G・~112%）
+    reason: "CZスルー1回表: データ機300G≒液晶平均506Gで等価112.06%"
+    yame: AT後1Gヤメ
+    manual_check:
+      - 液晶右下（液晶G）が~506付近か確認
+      - AT間実Gは液晶左上
+
+  # CZスルー2回（ヲ猿ツール表・データ機⇄液晶平均）
+  # 200/337≈107% / 250/422≈113% / 300/506≈121%
+  - id: toaru_at_2thru_200
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 200
+    payout_pct: 107
+    discord_label: 【A】とある2 2スルー200G〜（液晶~337G・~107%）
+    reason: "CZスルー2回表: データ機200G≒液晶平均337Gで等価107.29%"
+    yame: AT後1Gヤメ
+    manual_check:
+      - 液晶右下（液晶G）が~337付近か確認
+      - AT間実Gは液晶左上
+
+  - id: toaru_at_2thru_250
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 250
+    payout_pct: 113
+    discord_label: 【S】とある2 2スルー250G〜（液晶~422G・~113%）
+    reason: "CZスルー2回表: データ機250G≒液晶平均422Gで等価112.58%"
+    yame: AT後1Gヤメ
+    manual_check:
+      - 液晶右下（液晶G）が~422付近か確認
+      - AT間実Gは液晶左上
+
+  - id: toaru_at_2thru_300
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 300
+    payout_pct: 121
+    discord_label: 【S】とある2 2スルー300G〜（液晶~506G・~121%）
+    reason: "CZスルー2回表: データ機300G≒液晶平均506Gで等価121.06%"
+    yame: AT後1Gヤメ
+    manual_check:
+      - 液晶右下（液晶G）が~506付近か確認
+      - AT間実Gは液晶左上
+
+  # 手堅い: 2スルー以上840G（データ機）〜ATまで（簡易104%・3スルー以降もカバー）
+  - id: toaru_at_2thru_840
+    status: ready
+    priority: medium
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      final_game_gte: 840
+    payout_pct: 104
+    discord_label: 【B】とある2 AT間 2スルー以上840G〜（手堅い104%）
+    reason: "ほぼ全条件で104%を割らない（ヲ猿簡易）。CZ後即ヤメ打ち出しなら870G〜"
+    yame: AT後1Gヤメ
+    manual_check:
+      - CZスルーはHist REG/CZ連続の代理。カウンタ・液晶と照合
+      - AT間実Gは液晶左上表示を優先
+
+  # リセ短縮777G接近（簡易表に無し→仕様からの安全側）
+  - id: toaru_at_reset_650
+    status: ready
+    priority: medium
+    when:
+      is_reset: true
+      final_game_gte: 650
+    payout_pct: 104
+    discord_label: 【B】とある2 リセAT間 650G〜（777短縮）
+    reason: "リセ時AT間777G+α。簡易表外のため安全側補間"
+    yame: AT後1Gヤメ
+
+partial_rules: []
+
+blocked_rules:
+  - id: toaru_at_cz_yame_870
+    status: blocked
+    note: CZ後即ヤメ状態からの打ち出しは870G〜104%。ネットでは着席契機が取れない
+    manual_check:
+      - 前任がCZ後即ヤメか
+      - 2スルー以上か
+
+tool_only:
+  enabled: true
+  note: 条件別期待値表はヲ猿ツール版。プレビューは104%まとめのみ
+
+discord_nerai: |
+  とある2 狙い目（ヲ猿）
+
+  天国
+  前回1401-1700枚×0スルー: 1〜100G（150%）
+
+  スルー×G（データ機/液晶）
+  0スルー: 250/~422〜108% / 300/~506〜113%
+  1スルー: 250/~422〜108% / 300/~506〜112%
+  2スルー: 200/~337〜107% / 250/~422〜113% / 300/~506〜121%
+
+  天井
+  CZ間: データ機290G〜（液晶800）
+  AT間手堅い: 2スルー以上840G〜
+  リセAT: 650G〜（777短縮）
+
+  ヤメ
+  CZ失敗/AT後1G
+
+  ※液晶は右下。スルーはHist代理。
+

@@ -1,0 +1,17 @@
+cd_kisyu: '99120343'
+name: L北斗 転生の章2
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 220.0
+    reg: 440.0
+    toku_max: 156.0
+  6:
+    combined: 160.0
+    reg: 320.0
+    toku_max: 113

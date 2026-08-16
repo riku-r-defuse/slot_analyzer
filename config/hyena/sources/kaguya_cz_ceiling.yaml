@@ -1,0 +1,273 @@
+# かぐや様 — CZ間天井（チャンス目30回確定 / ヲ猿104%）
+article_id: kaguya_cz_ceiling
+title: ＣＺ間天井狙い期待値
+machine: kaguya_love_war
+cd_kisyu: "224080002"
+strategy: cz_chance_ceiling_104
+status: curated
+
+match_name_any:
+  - かぐや様
+  - かぐや様は告らせたい
+  - ｶｸﾞﾔｻﾏ
+
+required_fields: []
+optional_fields:
+  - is_reset
+  - kaguya_reg_through
+  - kaguya_cz_through
+  - kaguya_total_through
+blocked_fields:
+  - chance_count
+  - lcd_time_band
+
+ceiling:
+  cz_chance_max: 30
+  note: チャンス目30回でCZ確定。回数は液晶左下
+
+yame: CZ失敗/REG/BIG後1Gヤメ
+
+visual_rules:
+  # --- BIG後（非リセット） ---
+  - id: kaguya_cz_nr_r0_cz0
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_lte: 0
+      kaguya_cz_through_lte: 0
+    payout_pct: 104
+    discord_label: 【C】かぐや BIG後 REG0/CZ0 → チャンス目20回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目20回以上
+
+  - id: kaguya_cz_nr_r0_cz1
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_lte: 0
+      kaguya_cz_through_gte: 1
+      kaguya_cz_through_lte: 1
+    payout_pct: 104
+    discord_label: 【B】かぐや BIG後 REG0/CZ1 → チャンス目15回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目15回以上
+
+  - id: kaguya_cz_nr_r0_cz2
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_lte: 0
+      kaguya_cz_through_gte: 2
+      kaguya_cz_through_lte: 2
+    payout_pct: 104
+    discord_label: 【B】かぐや BIG後 REG0/CZ2 → チャンス目15回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目15回以上
+
+  - id: kaguya_cz_nr_r0_cz3p
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_lte: 0
+      kaguya_cz_through_gte: 3
+    payout_pct: 104
+    discord_label: 【A】かぐや BIG後 REG0/CZ3+ → チャンス目10回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目10回以上
+
+  - id: kaguya_cz_nr_r1_cz0
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_gte: 1
+      kaguya_reg_through_lte: 1
+      kaguya_cz_through_lte: 0
+    payout_pct: 104
+    discord_label: 【B】かぐや BIG後 REG1/CZ0 → チャンス目15回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目15回以上
+
+  - id: kaguya_cz_nr_r1_cz1
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_gte: 1
+      kaguya_reg_through_lte: 1
+      kaguya_cz_through_gte: 1
+      kaguya_cz_through_lte: 1
+    payout_pct: 104
+    discord_label: 【B】かぐや BIG後 REG1/CZ1 → チャンス目15回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目15回以上
+
+  - id: kaguya_cz_nr_r1_cz2p
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_gte: 1
+      kaguya_reg_through_lte: 1
+      kaguya_cz_through_gte: 2
+    payout_pct: 104
+    discord_label: 【A】かぐや BIG後 REG1/CZ2+ → チャンス目10回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目10回以上
+
+  - id: kaguya_cz_nr_r2_cz0
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_gte: 2
+      kaguya_reg_through_lte: 2
+      kaguya_cz_through_lte: 0
+    payout_pct: 104
+    discord_label: 【B】かぐや BIG後 REG2/CZ0 → チャンス目15回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目15回以上
+
+  - id: kaguya_cz_nr_r2_cz1
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_gte: 2
+      kaguya_reg_through_lte: 2
+      kaguya_cz_through_gte: 1
+      kaguya_cz_through_lte: 1
+    payout_pct: 104
+    discord_label: 【B】かぐや BIG後 REG2/CZ1 → チャンス目15回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目15回以上
+
+  - id: kaguya_cz_nr_r2_cz2p
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: false
+      kaguya_reg_through_gte: 2
+      kaguya_cz_through_gte: 2
+    payout_pct: 104
+    discord_label: 【A】かぐや BIG後 REG2/CZ2+ → チャンス目10回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目10回以上
+
+  # --- リセット後 ---
+  - id: kaguya_cz_rs_r0_cz0
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: true
+      kaguya_reg_through_lte: 0
+      kaguya_cz_through_lte: 0
+    payout_pct: 104
+    discord_label: 【C】かぐや リセ後 REG0/CZ0 → チャンス目20回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目20回以上
+
+  - id: kaguya_cz_rs_r0_cz1
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: true
+      kaguya_reg_through_lte: 0
+      kaguya_cz_through_gte: 1
+      kaguya_cz_through_lte: 1
+    payout_pct: 104
+    discord_label: 【B】かぐや リセ後 REG0/CZ1 → チャンス目15回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目15回以上
+
+  - id: kaguya_cz_rs_r0_cz2p
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: true
+      kaguya_reg_through_lte: 0
+      kaguya_cz_through_gte: 2
+    payout_pct: 104
+    discord_label: 【A】かぐや リセ後 REG0/CZ2+ → チャンス目10回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目10回以上
+
+  - id: kaguya_cz_rs_r1_cz0
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: true
+      kaguya_reg_through_gte: 1
+      kaguya_reg_through_lte: 1
+      kaguya_cz_through_lte: 0
+    payout_pct: 104
+    discord_label: 【B】かぐや リセ後 REG1/CZ0 → チャンス目15回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目15回以上
+
+  - id: kaguya_cz_rs_r1_cz1p
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: true
+      kaguya_reg_through_gte: 1
+      kaguya_cz_through_gte: 1
+    payout_pct: 104
+    discord_label: 【A】かぐや リセ後 REG1/CZ1+ → チャンス目10回〜
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目10回以上
+
+  - id: kaguya_cz_rs_r2_any
+    status: visual
+    priority: high
+    requires: [kaguya_reg_through, kaguya_cz_through]
+    when:
+      is_reset: true
+      kaguya_reg_through_gte: 2
+    payout_pct: 104
+    discord_label: 【A】かぐや リセ後 REG2+ → チャンス目10回〜（CZ不問）
+    yame: CZ失敗/REG/BIG後1Gヤメ
+    manual_check:
+      - 液晶チャンス目10回以上
+
+notify_rules: []
+partial_rules: []
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  note: 時間帯別はメン限ツール。Hist=REG/CZスルーproxy

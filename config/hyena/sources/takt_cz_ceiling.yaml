@@ -1,0 +1,58 @@
+# タクト — CZ間天井（ヲ猿 note + ツール表）
+# PDF/PNG: data/hyena/extracted/tact_cz/
+# 記事結論: CZ間はどんな履歴でも辛い＝104%甘いラインなし
+article_id: takt_cz_ceiling
+title: ＣＺ間天井期待値
+machine: takt_op_destiny
+cd_kisyu: "99120366"
+cd_kisyu_any:
+  - "99120366"
+  - "226040002"
+strategy: cz_ceiling_104
+status: curated
+role: guide_only
+
+match_name_any:
+  - タクトオーパス
+  - ﾀｸﾄｵｰﾊﾟｽ
+  - タクトオーパス デスティニー
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+blocked_fields:
+  - bonus_single_through
+
+ceiling:
+  cz_gap_g: 500
+  cz_gap_reset_g: 300
+  note: CZ間500G+α（リセ300G+α）。AT間狙いが本線
+
+notify_rules: []
+partial_rules: []
+blocked_rules:
+  - id: takt_cz_no_sweet_line
+    status: blocked
+    reason: "ヲ猿明記: CZ間狙いは104%甘いラインなし。AT間を見る"
+    manual_check:
+      - AT間ハマりG確認（ボーナス単発ではリセットされない）
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/tact_cz
+  note: 条件別期待値表はヲ猿ツール版
+
+discord_nerai: |
+  タクト CZ間（ヲ猿104%ライン）
+
+  狙い目
+  なし（全条件で辛い）
+
+  AT間を見る
+  → AT間記事参照
+
+  ヤメ
+  CZ消化後即 / AT後即（上位AT後35G）
+
+  ※CZ天井500G+α。AT間999Gが本線。

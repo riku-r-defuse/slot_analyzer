@@ -1,0 +1,20 @@
+article_id: 【プレビュー】【スマスロ_ミリオンゴッド-神々の軌跡-】リセット狙い_ハイブリッドver_期待値_ヲ猿_note
+title: スマスロ ミリオンゴッド-神々の軌跡-
+machine: million_god_kiseki
+cd_kisyu: '99120358'
+strategy: ''
+status: extracted
+required_fields:
+- final_game
+optional_fields:
+- diff_coins
+blocked_fields:
+- prev_at_zone_g
+- prev_at_payout
+- prev_at_trigger
+notify_rules: []
+blocked_rules: []
+tool_only:
+  enabled: false
+  url: ''
+  note: ''

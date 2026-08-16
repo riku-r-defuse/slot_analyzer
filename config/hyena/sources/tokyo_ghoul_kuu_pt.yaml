@@ -1,0 +1,127 @@
+# 東京グール — 喰ポイント狙い（ヲ猿 note・104%ねらい目）
+# 駆け抜け帯: Hist連荘 ren==1 / 2連帯: ren≥2 / 蓄積: 直近AT後REGスルー
+# ※解放/リセ起点の手数えではない。近い解放履歴・大吸収は現場確認
+article_id: tokyo_ghoul_kuu_pt
+title: 喰ポイント狙い期待値＆AT駆け抜け後ボーダー調整
+machine: tokyo_ghoul
+cd_kisyu: "99120279"
+strategy: kuu_pt_104
+status: curated
+
+match_name_any:
+  - 東京喰種
+  - 東京グール
+  - L東京喰種
+
+required_fields:
+  - final_game
+optional_fields:
+  - prev_at_ren_proxy
+  - prev_at_payout_proxy
+  - reg_through_count
+  - last_nmk_status
+  - diff_coins
+blocked_fields:
+  - kuu_pt_absorb_count
+  - kuu_pt_big_absorb
+  - release_history
+
+# ヲ猿: 解放まで平均吸収13.84回 / 25MAX想定・等価〜5.6再プ無制限の104%
+ceiling:
+  absorb_avg: 13.84
+  liberate_at_ev: 1243.71
+  non_liberate_at_ev: 555.95
+  # ねらい目（蓄積契機回数）
+  border_104:
+    liberate_until:
+      after_2ren_25max: 14
+      after_kakenuke_25max: 12
+      after_2ren_30max: 15
+      after_kakenuke_30max: 13
+    at1_yame:
+      after_2ren_25max: 16
+      after_kakenuke_25max: 15
+      after_2ren_30max: 16
+      after_kakenuke_30max: 14
+
+notify_rules:
+  # --- 104%ねらい目（解放まで・25MAX）---
+  # 単発(ren=1)後 → ボーダー12（記事: 駆け抜け後）
+  - id: tokyo_ghoul_kuu_12_kakenuke
+    status: ready
+    priority: high
+    requires:
+      - prev_at_ren_proxy
+      - reg_through_count
+    when:
+      prev_at_ren_proxy_min: 1
+      prev_at_ren_proxy_max: 1
+      reg_through_gte: 12
+    discord_label: グール 喰pt 単発後・REGスルー12〜（104%解放まで）
+    reason: "駆け抜け後は喰pt蓄積が浅くても解放まで狙える"
+    payout_pct: 104
+    payout_hint: ヲ猿25MAX・等価104%
+    manual_check:
+      - 近くに解放履歴（初回AT100枚未満＋18-21G前後）が無いか
+      - 大吸収1回目視なら蓄積+4換算
+
+  # 2連以上(ren≥2)後 → ボーダー14
+  - id: tokyo_ghoul_kuu_14_2ren
+    status: ready
+    priority: high
+    requires:
+      - prev_at_ren_proxy
+      - reg_through_count
+    when:
+      prev_at_ren_proxy_min: 2
+      reg_through_gte: 14
+    discord_label: グール 喰pt 2連以上後・REGスルー14〜（104%解放まで）
+    reason: "2連以上後は喰pt14〜で解放まで104%"
+    payout_pct: 104
+    payout_hint: ヲ猿25MAX・等価104%
+    manual_check:
+      - 近くに解放履歴が無いか
+      - 大吸収なら+4換算
+
+partial_rules: []
+
+blocked_rules:
+  - id: tokyo_ghoul_kuu_at1_yame_borders
+    status: blocked
+    reason: AT1ヤメは解放までの代替打ち方。通知は解放まで側に集約
+    when:
+      note: 駆け抜け後15回〜 / 2連以上後16回〜（25MAX）
+    discord_label: グール 喰pt AT1回ヤメ104%
+    manual_check:
+      - 蓄積15〜16回
+      - 解放まで打てないとき用
+
+  - id: tokyo_ghoul_kuu_absorb_count_exact
+    status: blocked
+    reason: 解放/リセ起点の蓄積契機の正確な手数えは未対応（通知は直近AT後REGスルーproxy）
+    when:
+      note: 12/14回（解放まで）・15/16回（AT1ヤメ）
+    discord_label: グール 喰pt（蓄積回数ぴったり）
+    manual_check:
+      - CZ失敗回数
+      - AT駆け抜け回数
+      - 大吸収・中漏れ
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/tokyo_ghoul_kuu_pt
+
+discord_nerai: |
+  グール 喰pt（ヲ猿104%ライン・25MAX）
+
+  解放まで
+  駆け抜け(単発)後: REGスルー12〜
+  2連以上後: REGスルー14〜
+
+  AT1回ヤメ（代替）
+  駆け抜け後15〜 / 2連以上後16〜
+
+  ヤメ
+  解放/CZ/AT後即
+
+  ※Hist=直近AT後REGスルー代理。大吸収+4換算。

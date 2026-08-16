@@ -1,0 +1,119 @@
+# スマスロ 南国育ちSPECIAL — 200ゾーン狙い（ヲ猿 2026-07-30・1600万G）
+# hist: reg_through_count＝表のスルー（REG/RB/CZ連続）。ユーザー確認 2026-08-09
+# 200G天井モード（チャンス/飛翔準備B/超飛翔準備）狙い。データ機G表記
+# 打ち出し43G〜 / ヤメ: 非当選210G（データ機）・当選後43Gヤメ
+article_id: nangoku_sp_zone200
+title: ２００ゾーン狙い期待値
+machine: nangoku_sp
+cd_kisyu: "99120378"
+cd_kisyu_any:
+  - "99120378"
+strategy: zone200
+status: curated
+
+match_name_any:
+  - 南国育ちSPECIAL
+  - L南国育ちSPECIAL
+  - 南国育ち
+
+required_fields:
+  - final_game
+  - reg_through_count
+optional_fields:
+  - prev_at_zone_g_proxy
+  - prev_at_payout_proxy
+  - last_nmk_status
+
+ceiling:
+  zone_g: 200
+  note: 200G天井モードのゾーン狙い。ヤメ=非当選210G/当選後43G（データ機）
+
+notify_rules:
+  # 履歴不問・スルー回数別（BB/RB低い方の%で登録）
+  - id: nangoku_zone200_thru5
+    status: ready
+    priority: high
+    when:
+      reg_through_gte: 5
+      reg_through_lte: 5
+      final_game_gte: 43
+      final_game_lte: 210
+    payout_pct: 104
+    discord_label: 【B】南国SP 200ゾーン 5スルー 43〜210G（RB後~109%）
+    reason: "5スルーで200天井モード期待。RB後109%（ヲ猿）"
+    yame: 非当選210G / 当選後43Gヤメ
+
+  - id: nangoku_zone200_thru6
+    status: ready
+    priority: high
+    when:
+      reg_through_gte: 6
+      reg_through_lte: 6
+      final_game_gte: 43
+      final_game_lte: 210
+    payout_pct: 115
+    discord_label: 【S】南国SP 200ゾーン 6スルー 43〜210G（115-116%）
+    reason: "6スルー: BB後115% / RB後116%（ヲ猿）"
+    yame: 非当選210G / 当選後43Gヤメ
+
+  - id: nangoku_zone200_thru7
+    status: ready
+    priority: high
+    when:
+      reg_through_gte: 7
+      reg_through_lte: 7
+      final_game_gte: 43
+      final_game_lte: 210
+    payout_pct: 118
+    discord_label: 【S】南国SP 200ゾーン 7スルー 43〜210G（118-125%）
+    reason: "7スルー: BB後125% / RB後118%（ヲ猿）"
+    yame: 非当選210G / 当選後43Gヤメ
+
+  - id: nangoku_zone200_thru8
+    status: ready
+    priority: high
+    when:
+      reg_through_gte: 8
+      final_game_gte: 43
+      final_game_lte: 210
+    payout_pct: 120
+    discord_label: 【S】南国SP 200ゾーン 8スルー〜 43〜210G（120%over）
+    reason: "8スルー以上: BB/RBとも120%over（ヲ猿）"
+    yame: 非当選210G / 当選後43Gヤメ
+
+  # 前回ボーナス当選ゾーン201〜400G × 1スルー（Hist proxy）
+  - id: nangoku_zone200_prev_zone_1thru
+    status: ready
+    priority: high
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      prev_at_zone_g_proxy_min: 201
+      prev_at_zone_g_proxy_max: 400
+      final_game_gte: 80
+      final_game_lte: 130
+    payout_pct: 104
+    discord_label: 【B】南国SP 200ゾーン 前回201-400×1スルー 80〜130G
+    reason: "前回当選ゾーン201-400×1スルー: BB後60-210/RB後80-130（ヲ猿・共通部のみ）"
+    yame: 非当選210G / 当選後43Gヤメ
+
+  # 前回飛翔出玉2000枚以上 × 0スルー（Hist proxy）
+  - id: nangoku_zone200_prev_payout_0thru
+    status: ready
+    priority: high
+    when:
+      reg_through_lte: 0
+      prev_at_payout_proxy_min: 2000
+      final_game_gte: 50
+      final_game_lte: 130
+    payout_pct: 104
+    discord_label: 【B】南国SP 200ゾーン 前回飛翔2000枚+×0スルー 50〜130G
+    reason: "前回飛翔2000枚+×0スルー: BB後43-140/RB後50-130（ヲ猿・共通部のみ）"
+    yame: 非当選210G / 当選後43Gヤメ
+
+partial_rules: []
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  note: 条件別（差枚・ゾーン・出玉別）の詳細表はヲ猿Webツール

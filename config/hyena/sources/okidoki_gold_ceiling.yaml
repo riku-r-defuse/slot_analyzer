@@ -1,0 +1,93 @@
+# 沖ドキ！GOLD — 天井狙い＋リセット狙い（ヲ猿記事なし・Web複数ソースから作成 2026-08-01）
+# 出典: DMMぱちタウン / ラクパチ / ぽこすろっと / なな徹 / 1geki
+# 設置: 京一本館10台（ネット非公開→現場早見＋/hyena手入力用）/ F1河原町2台（0234・0235、自動通知可）
+# 天井: 通常A/B 999G+α（恩恵ボーナス確定・期待約300枚）。引き戻し/チャンス200G、天国系32G
+# リセ: 39.8%でチャンスモード（天井200G・初当り約1/71.9）。非移行でも25%で天井399Gに短縮
+# 注意: 700G=105%ライン程度で32G打ち出し等を考えると浅追いは危険（ぽこすろっと）→ base620Gは104%目安
+article_id: okidoki_gold_ceiling
+title: 天井狙い・リセット狙い（Web調べ）
+machine: okidoki_gold
+cd_kisyu: "99120111"
+cd_kisyu_any:
+  - "99120111"
+strategy: bonus_ceiling_104
+status: curated
+
+match_name_any:
+  - 沖ドキ!GOLD
+  - 沖ドキ！GOLD
+  - 沖ドキGOLD
+  - 沖ﾄﾞｷ!GOLD
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - diff_coins
+blocked_fields:
+  - mode_hint          # モード示唆（光り方・ボイス）はネットから取れない
+  - yuriku_total_g     # 有利区間通しG数（2000Gハマり優遇）は履歴からの推定精度が低い
+
+ceiling:
+  normal_g: 999
+  chance_g: 200
+  heaven_g: 32
+  reset_chance_pct: 40
+  reset_short_g: 399
+  note: 通常999G+αボーナス確定。引き戻し/チャンス200・天国系32天井。ヤメ=ボーナス後32G確認
+
+notify_rules:
+  # 天井狙い（等価550〜非等価650が相場 → こぼし防止で620を基準に）
+  - id: okidoki_gold_ceiling_620
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 620
+    payout_pct: 104
+    discord_label: 【B】沖ドキGOLD 620G〜（104%目安・999天井）
+    reason: "999G+α天井でボーナス確定。等価550G〜/非等価650G〜が相場（DMM/ラクパチ）"
+    yame: ボーナス後32G回して非当選ヤメ（天国系天井32G）。モードB示唆あれば続行
+
+  - id: okidoki_gold_ceiling_700
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 700
+    payout_pct: 106
+    discord_label: 【A】沖ドキGOLD 700G〜（105%over）
+    reason: "残り300G以内。想定投資~500枚・約21分で天井（DMM）"
+    yame: ボーナス後32G回して非当選ヤメ。モードB示唆あれば続行
+
+  - id: okidoki_gold_ceiling_800
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 800
+    payout_pct: 110
+    discord_label: 【S】沖ドキGOLD 800G〜（110%級・即拾い）
+    reason: "残り200G以内。想定投資~350枚・約14分で天井（DMM）"
+    yame: ボーナス後32G回して非当選ヤメ。モードB示唆あれば続行
+
+  # リセット狙い（全リセ濃厚な日のみ有効。据え置きだと999天井のリスク）
+  - id: okidoki_gold_reset_0
+    status: ready
+    priority: medium
+    when:
+      is_reset: true
+      final_game_lte: 168
+    payout_pct: 104
+    discord_label: 【B】沖ドキGOLD リセ台 0〜168G（チャンス40%・200天井）
+    reason: "リセ時39.8%でチャンスモード（天井200G・1/71.9）＋25%で399短縮（なな徹/1geki）"
+    yame: 200G到達で通常A濃厚（約8割）→ 深追い非推奨。当選後は32G確認ヤメ
+
+partial_rules: []
+
+blocked_rules:
+  # 有利区間2000Gハマり優遇狙いは通しG数が推定できないため現場目視のみ
+  - id: okidoki_gold_yuriku_2000
+    status: blocked
+    note: 有利区間開始から2000G付近は優遇（ぽこすろっと）。データからは通しG数が取れないため現場判断
+
+tool_only:
+  enabled: false
+  note: ヲ猿記事なし。期待値の細かい条件表は未取得（Web相場ベース）

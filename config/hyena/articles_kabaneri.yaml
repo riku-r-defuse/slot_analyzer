@@ -1,0 +1,89 @@
+# 海門決戦（ヲ猿 note 6本）ハイエナ台帳 — 104%超優先順位
+workflow:
+  machine_key: kabaneri_kaimon
+  cd_kisyu: "99120354"
+  cd_kisyu_any:
+    - "99120354"
+    - "226020000"
+  discord_channel: hyena
+  commands:
+    merge: python scripts/merge_hyena_rules.py
+    watch: python scripts/watch_hyena_ptown.py --machine kabaneri_kaimon --channel hyena --once
+
+# 優先順位（Discord / 現場共通）
+priority_tiers:
+  S:
+    - CZ潜伏（無名/生駒/美馬）120%+
+    - 短縮×デフォルト 駆け抜け後 118%
+    - 景之ループ 最終上位後1500-1999枚 115%+
+    - サブ液晶城 推定115%
+    - 景之ループ 1000-1499枚 110%+
+    - 短縮×デフォルト 上位後 111%
+  A:
+    - 駆け抜け後×差枚1000-1499 ST天井0G〜 109%
+    - 非短縮×桜 107%
+    - 黒煙14/19-20/11-17/18-23回（当日履歴・オメガ以外）
+    - ST天井差枚プラ浅G / 300・150ゾーン / 3スルー250G〜
+  excluded:
+    - リセット打ち分け 102.88%（104%未満）
+
+articles:
+  - id: kabaneri_kageyuki_loop
+    title: 景之ループ狙い（104%超・最優先帯）
+    source: config/hyena/sources/kabaneri_kageyuki_loop.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: kabaneri_lcd_manual
+    title: 液晶系/CZ潜伏（目視S級）
+    source: config/hyena/sources/kabaneri_lcd_manual.yaml
+    status: curated
+    notify_v1: manual
+
+  - id: kabaneri_st_tenjo
+    title: ST間天井（104%ライン）
+    source: config/hyena/sources/kabaneri_st_tenjo.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: kabaneri_zone_150_300
+    title: 150&300ゾーン（104%ライン）
+    source: config/hyena/sources/kabaneri_zone_150_300.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: kabaneri_kokuen_pt
+    title: 黒煙ポイント（104%・当日履歴で吸収回数）
+    source: config/hyena/sources/kabaneri_kokuen_pt.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: kabaneri_reset
+    title: リセット狙い — ねらい目外
+    source: config/hyena/sources/kabaneri_reset.yaml
+    status: excluded
+    notify_v1: excluded
+
+notes:
+  machine_name_db: "スマスロ 甲鉄城のカバネリ 海門決戦"
+  match_name_any:
+    - 甲鉄城のカバネリ
+    - 海門決戦
+  auto_ready:
+    - kabaneri_st_3through_250
+  auto_partial:
+    - kabaneri_kageyuki_1500_1999
+    - kabaneri_kageyuki_1000_1499
+    - kabaneri_st_diff_0through_104
+    - kabaneri_st_kakenuke_pla_104
+    - kabaneri_zone300_0through_104
+    - kabaneri_zone150_0through_104
+    - kabaneri_kokuen_absorb_14
+    - kabaneri_kokuen_absorb_19_20
+    - kabaneri_kokuen_absorb_11_17
+    - kabaneri_kokuen_absorb_18_23
+    - kabaneri_kokuen_absorb_6_8
+  manual_only:
+    - CZ潜伏 / 液晶矛盾（桜・デフォルト・城）
+  hist_notes:
+    - 黒煙・駆け抜け・景之は当日履歴公開店のみ（アミューズ○ / ぱちタウン○ / オメガ×）

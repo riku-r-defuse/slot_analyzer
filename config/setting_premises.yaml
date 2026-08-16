@@ -1,0 +1,54 @@
+# 設置狙いの前提レジストリ。
+# status は assert_premises がデータで更新する（ここは初期主張）。
+# check: 検証ロジックのキー。未実装でも falsify があれば批判・研究候補に使える。
+
+premises:
+  - id: island_means_allocation
+    claim: 島厚は店の意図的な島配分を表す
+    severity: high
+    check: island_holdout_stability
+    depends_features: [島厚]
+    falsify:
+      - 店別ホールドアウトで島厚リフトが消える
+      - 機種入れ替え後に島効果が消える
+    status: untested
+    note: 経験則の島ローテ前提。検証前に島を強める採用は危険
+
+  - id: machine_thickness_reproducible
+    claim: 機種厚は再現性のある配分バイアスを表す（単なる入れ替えノイズではない）
+    severity: high
+    check: machine_thickness_holdout
+    depends_features: [機種厚]
+    falsify:
+      - 新台・入れ替え直後だけ厚い
+      - 設定差が薄い機種でも機種厚が効いて見える
+    status: untested
+
+  - id: theory_identifiable
+    claim: 理論値（AT初当・BB/RB等）から設定ラベルを判別できる機種がある
+    severity: critical
+    check: theory_identifiability_coverage
+    depends_features: [設定判別力]
+    falsify:
+      - 主要機種の判別力がほぼ0
+      - 代理 toku_max しかなく実測と乖離
+    status: untested
+    note: 判別力ゲートや機種厚信頼度の前提
+
+  - id: dai_history_stable
+    claim: 台歴厚は台固有の配分傾向を表す
+    severity: medium
+    check: dai_holdout_stability
+    depends_features: [台歴厚]
+    falsify:
+      - 入れ替え・島移動で台歴効果が消える
+    status: untested
+
+  - id: prev_assist_causal
+    claim: 前日高設定は翌日も高設定になりやすい（据え置き）
+    severity: medium
+    check: prev_assist_holdout
+    depends_features: [前日補助, 前日高設定ボーナス]
+    falsify:
+      - 両店ホールドアウトで据え置き寄与が負
+    status: untested

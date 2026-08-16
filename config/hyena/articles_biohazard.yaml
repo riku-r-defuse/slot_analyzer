@@ -1,0 +1,37 @@
+# スマスロ バイオハザードRE:3 — 設置・運用メモ
+notes:
+  shops_with_data:
+    - super_dome_shinhorikawa
+    - amuse_kawaramachi_marutamachi
+    - entertainment_omega_teramachi
+  cd_kisyu:
+    - "99120365"
+    - "226040000"
+  source: |
+    公開解析（スロベース）+ ヲ猿甘め表 + パミ実践メモ（FoF≈8G RB / 天井帯901G+）
+  yame: AT後1Gヤメ（上位AT後は引き戻しフォロー）
+  hist_proxy: |
+    REG≈CZスルー / AT/ART≈直近AT
+    上位後: FoF成功(REG 6-12G) or 前回出玉2000+ → upper_entry_count_proxy
+    天井当選: 前回AT当選G>=901 → prev_at_zone_g_proxy
+    出玉帯: prev_at_payout_proxy（Hist代理）
+  auto_policy: |
+    自動:
+      本天井600/700・リセ250
+      CZ6 / CZ4@200G
+      出玉1501-2000×0スルー（0G〜AT / 60G〜CZ）
+      出玉1001-1500×0スルー 120G〜
+      上位後proxy×0スルー（初回CZまで）
+      天井当選proxy×0スルー 130G〜
+      AT間差枚（-5000/-4500/+1000）×0スルー
+      CZ間差枚（0スルー帯 + 直近REG帯）
+    自動オフ: 等価500・リセ150
+    要目視: 上位CZ失敗はHist判別不可（上位後proxy中のみ注記）
+    NEポイントは液晶のみ
+
+articles:
+  - id: bio3_sweet_targets
+    title: 甘い狙い目（店内＋ヲ猿甘め）
+    source: config/hyena/sources/bio3_sweet_targets.yaml
+    status: curated
+    notify_v1: ready

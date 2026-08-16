@@ -1,0 +1,55 @@
+# 東京グール — CZ間天井狙い
+# ボーダー出典（ヲ猿記事に無し → 公開実践値からおすすめ採用）:
+#   slobase 液晶360 / DMM・ぽこすろっと・なな徹 300 / 5.6枚は440前後
+# → 手堅いおすすめ: 等価 400G〜（液晶右下）。ネット最終GはAT間寄りなので partial
+article_id: tokyo_ghoul_cz_ceiling
+title: CZ間天井狙い期待値
+machine: tokyo_ghoul
+cd_kisyu: "99120279"
+strategy: cz_ceiling_104
+status: curated
+
+match_name_any:
+  - 東京喰種
+  - 東京グール
+  - L東京喰種
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+blocked_fields:
+  - lcd_cz_g
+  - through_count
+
+ceiling:
+  cz_lcd_g: 600
+  cz_reset_g: 200
+  border_equiv_lcd_g: 400
+  border_sources: "slobase360/DMM300 → pick 400（手堅い）"
+
+notify_rules:
+  # 最終GはAT間寄り。CZ本体は液晶なので誤爆抑制のため深め帯のみ partial
+  - id: tokyo_ghoul_cz_ceiling_500
+    status: partial
+    priority: medium
+    when:
+      final_game_gte: 500
+      final_game_lt: 700
+    discord_label: グール CZ間候補 最終G500-699（液晶右下400G〜確認）
+    reason: "CZ間は液晶400G相当。最終G500帯は候補"
+    manual_check:
+      - 液晶右下Gが400以上か（おすすめ等価ボーダー）
+      - スイカ加算で液晶が進んでいるか
+
+partial_rules: []
+
+blocked_rules:
+  - id: tokyo_ghoul_cz_lcd_exact
+    status: blocked
+    reason: CZ間は液晶右下Gが本体。ネット最終Gだけでは誤爆しうる
+    when:
+      note: 液晶おすすめ400G〜（slobase360/DMM300の手堅め）
+    discord_label: グール CZ間（液晶正確値 400G〜）
+    manual_check:
+      - 液晶右下ゲーム数

@@ -1,0 +1,8 @@
+# 旧イベ・記念日などの手動タグ（ぱちタウン来店情報は自動同期）
+# tags は複数指定可。分析時に shop_event_tag テーブルへ同期される。
+events: []
+# 例:
+#  - shop_key: super_dome_shinhorikawa
+#    date: 2026-07-07
+#    tags: [old_event, anniversary]
+#    note: 旧イベ1周年

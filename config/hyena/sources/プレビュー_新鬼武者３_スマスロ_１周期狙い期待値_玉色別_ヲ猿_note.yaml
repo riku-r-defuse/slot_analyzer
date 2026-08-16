@@ -1,0 +1,31 @@
+# 記事1本 = 1ファイル。ingest後にAI/手動で埋める。
+article_id: プレビュー_新鬼武者３_スマスロ_１周期狙い期待値_玉色別_ヲ猿_note
+title: "新鬼武者３(スマスロ)】１周期狙い期待"
+machine: million_god_kiseki
+cd_kisyu: "99120358"
+strategy: ""          # at_ceiling_104 | history_combo | loop_stock_yame | ...
+status: extracted     # extracted | curated | merged
+
+required_fields:
+  - final_game
+optional_fields:
+  - diff_coins
+  - is_reset
+  - reg_through_count   # PAPIMO大当り履歴 or ptown m06 Hist（店により非公開）
+  - last_nmk_status
+blocked_fields:
+  - prev_at_zone_g
+  - prev_at_payout
+  - prev_at_trigger
+
+# 今すぐ通知に使えるルール（プレースホルダー example_ready は入れない）
+notify_rules: []
+
+# データが揃ったら有効化
+blocked_rules: []
+
+# Webツールにしか無い表
+tool_only:
+  enabled: false
+  url: ""
+  note: ""

@@ -1,0 +1,106 @@
+# ネット記事・現場メモ・Discord情報から拾った仮説の種。
+# id が HYPOTHESIS_BANK / METRIC_HYPOTHESIS_BANK にあれば自動実験される。
+
+hypotheses:
+  - id: weaken_prev_assist
+    title: 据え置き期待は過大（ネットの据え置き信仰への反証）
+    source: external_seed/common_belief
+    priority: 15
+    note: 「出た台は翌日も」はデータで弱いことが多い、という一般論
+    falsify:
+      - 両店で探索期間改善
+      - ホールドアウトでも改善
+    alt_explanations:
+      - 機種入れ替えの見え方
+      - イベント日の交絡
+
+  - id: web_island_rotation_myth
+    title: 島ローテ寄り（島を強め機種を弱め）
+    source: external_seed/web
+    priority: 25
+    note: 記事でよく見る島ローテ。機種厚とのトレードオフとして実装
+    falsify:
+      - 両店でリフト改善
+      - ホールドアウトでも改善
+    alt_explanations:
+      - 機種配置の固定効果
+      - 告知来店の交絡
+
+  - id: weaken_event
+    title: イベント日の加点は過大
+    source: external_seed/common_belief
+    priority: 22
+    note: イベント日は来店交絡で厚く見えやすい
+    falsify:
+      - 両店改善
+      - ホールドアウト改善
+
+  - id: weaken_machine
+    title: 機種厚は入れ替え交絡で過大
+    source: external_seed/floor
+    priority: 22
+    note: 新台・入れ替え直後の機種厚はノイズになりやすい
+    falsify:
+      - 両店改善
+      - ホールドアウト改善
+
+  - id: soften_prev_diff_penalty
+    title: 前日大勝ちペナルティが厳しすぎる
+    source: external_seed/floor
+    priority: 28
+    note: 差枚が大きい台でも据え置き・再設定がありうる
+    falsify:
+      - 両店改善
+
+  - id: metric_exclude_collapsed
+    title: 潰れ機種を当たり判定から外す
+    source: external_seed/label_fix
+    priority: 5
+    note: 吉宗・戦国コレ等のラベル穴対策
+    falsify:
+      - 指標健全度が探索・反証で改善
+
+  - id: metric_stricter_quantile
+    title: 高設定ラベルを厳しくしてうますぎを抑える
+    source: external_seed/label_fix
+    priority: 5
+    note: オメガ等高精度店の定義崩れ対策
+    falsify:
+      - 指標健全度が改善
+
+  - id: metric_use_identifiability
+    title: 設定判別力が低い機種をラベルから外す
+    source: external_seed/spec_gap
+    kind: metric
+    priority: 8
+    note: AT初当など設定差が薄い機種の経験ラベルを信頼しない
+    depends_premises:
+      - theory_identifiable
+    falsify:
+      - 指標健全度が探索・反証で改善
+      - 店別リフトが悪化しない
+
+  - id: enable_identifiability_machine_trust
+    title: 設定判別力で機種厚の信頼度を縮小する
+    source: external_seed/spec_gap
+    kind: weight
+    priority: 12
+    note: 判別力を翌日加点にせず、機種厚の縮小係数として使う
+    depends_premises:
+      - theory_identifiable
+      - machine_thickness_reproducible
+    falsify:
+      - 両店でリフト改善
+      - ホールドアウトでも改善
+
+  - id: feature_spec_payout_pct
+    title: "研究候補: 機械割を出典付きでスペック化"
+    source: external_seed/web_candidate
+    kind: feature_spec
+    manual_only: true
+    priority: 80
+    observe: 機械割
+    confidence: low
+    note: Web調査は候補のみ。複数出典確認後に YAML へ
+    falsify:
+      - 出典不足のまま推測値を入れない

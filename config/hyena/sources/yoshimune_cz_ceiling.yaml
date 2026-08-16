@@ -1,0 +1,282 @@
+# スマスロ 真打吉宗 — CZ間天井（ヲ猿・104%ライン）
+# hist: reg_through_count＝CZスルー（REG/RB/CZ連続）。ユーザー確認 2026-08-09
+article_id: yoshimune_cz_ceiling
+title: ＣＺ間天井期待値
+machine: shinuchi_yoshimune
+cd_kisyu: "226030000"
+strategy: cz_ceiling_104
+status: curated
+
+match_name_any:
+  - 真打吉宗
+  - 真打 吉宗
+  - ｼﾝｳﾁﾖｼﾑﾈ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - diff_coins
+  - reg_through_count
+  - prev_at_payout_proxy
+  - prev_at_zone_g_proxy
+  - day_peak_diff_coins
+blocked_fields:
+  - cycle_point
+  - yoru_mawari_pt
+
+ceiling:
+  cz_interval_g: 1000
+  cz_through_ceiling: 6
+  note: CZ間1000G+α or 6周期でCZ確定
+
+notify_rules:
+  - id: yoshi_cz_hamari_400
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 400
+    payout_pct: 106
+    discord_label: 【D】吉宗 CZ0スルー 400G〜（~106%）
+    reason: "Webツール: CZ0スルー400G〜106%+"
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_through1_550
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 550
+    payout_pct: 108
+    discord_label: 【S】吉宗 CZ1スルー 550G〜（~108%）
+    reason: "Webツール: CZ1スルー550G〜108%+"
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_through2_510
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 510
+    payout_pct: 104
+    discord_label: 【A】吉宗 CZ2スルー 510G〜（~104%）
+    reason: "Webツール: CZ2スルー510G〜104%+"
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_hamari_350
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 350
+    payout_pct: 104
+    discord_label: 【D】吉宗 CZ間0スルー 350G〜（非短縮）
+    reason: "CZ間0スルーの手堅い深ハマり"
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_through_3
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 3
+      final_game_gte: 80
+    payout_pct: 110
+    discord_label: 【S】吉宗 CZスルー3 80G〜（早い）
+    reason: "CZ3スルーは浅いGからでも強い"
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_diff_s_5001
+    status: ready
+    priority: high
+    requires: [diff_coins]
+    when:
+      diff_coins_max: -5001
+      final_game_gte: 1
+    payout_pct: 111
+    discord_label: 【S】吉宗 CZ差枚-5001以下 1G〜
+    reason: "ヲ猿S帯・差枚深マイナス"
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_diff_s_4500
+    status: ready
+    priority: high
+    requires: [diff_coins]
+    when:
+      diff_coins_min: -5000
+      diff_coins_max: -4501
+      final_game_gte: 1
+    payout_pct: 108
+    discord_label: 【S】吉宗 CZ差枚-4501〜-5000 1G〜
+    reason: "ヲ猿S帯・差枚深マイナス"
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+partial_rules:
+  - id: yoshi_cz_diff_band_104
+    status: partial
+    priority: high
+    requires: [diff_coins]
+    payout_pct: 104
+    discord_label: 【D】吉宗 CZ差枚帯104%超（0スルー）
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+    bands:
+      - { diff_min: 1500, diff_max: 1999, final_game_gte: 400 }
+      - { diff_min: 1000, diff_max: 1499, final_game_gte: 280 }
+      - { diff_min: 500, diff_max: 999, final_game_gte: 440 }
+      - { diff_min: 0, diff_max: 499, final_game_gte: 590 }
+      - { diff_min: -500, diff_max: -1, final_game_gte: 380 }
+      - { diff_min: -1000, diff_max: -501, final_game_gte: 330 }
+      - { diff_min: -1500, diff_max: -1001, final_game_gte: 340 }
+      - { diff_min: -2000, diff_max: -1501, final_game_gte: 430 }
+      - { diff_min: -2500, diff_max: -2001, final_game_gte: 310 }
+      - { diff_min: -3000, diff_max: -2501, final_game_gte: 260 }
+      - { diff_min: -3500, diff_max: -3001, final_game_gte: 340 }
+      - { diff_min: -4000, diff_max: -3501, final_game_gte: 280 }
+      - { diff_min: -4500, diff_max: -4001, final_game_gte: 560 }
+
+  - id: yoshi_cz_upper_no_peak_10
+    status: partial
+    priority: high
+    requires:
+      - prev_at_payout_proxy
+      - prev_at_zone_g_proxy
+    when:
+      prev_at_payout_proxy_min: 2000
+      prev_at_zone_g_proxy_min: 35
+      prev_at_zone_g_proxy_max: 55
+      final_game_gte: 10
+      day_peak_diff_lt: 2000
+    payout_pct: 107
+    discord_label: 【A】吉宗 真BB後・当日2000未満 CZ 10G〜
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+    manual_check:
+      - Hist推定（44G付近+2000枚超）
+
+  - id: yoshi_cz_upper_peak_80
+    status: partial
+    priority: high
+    requires:
+      - prev_at_payout_proxy
+      - prev_at_zone_g_proxy
+    when:
+      prev_at_payout_proxy_min: 2000
+      prev_at_zone_g_proxy_min: 35
+      prev_at_zone_g_proxy_max: 55
+      final_game_gte: 80
+      day_peak_diff_gte: 2000
+    payout_pct: 105
+    discord_label: 【A】吉宗 真BB後・当日2000超え CZ 80G〜
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+    manual_check:
+      - Hist推定。当日ピーク2000+はウォッチャー蓄積
+
+  - id: yoshi_cz_prev_payout_2001
+    status: partial
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 2001
+      final_game_gte: 100
+    payout_pct: 105
+    discord_label: 【B】吉宗 前回出玉2001+ → CZ 100G〜
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_prev_zone_501_600
+    status: partial
+    priority: high
+    requires: [prev_at_zone_g_proxy]
+    when:
+      prev_at_zone_g_proxy_min: 501
+      prev_at_zone_g_proxy_max: 600
+      final_game_gte: 230
+    payout_pct: 104
+    discord_label: 【E】吉宗 前回ゾーン501-600 → CZ 230G〜
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_prev_zone_801_900
+    status: partial
+    priority: high
+    requires: [prev_at_zone_g_proxy]
+    when:
+      prev_at_zone_g_proxy_min: 801
+      prev_at_zone_g_proxy_max: 900
+      final_game_gte: 240
+    payout_pct: 104
+    discord_label: 【E】吉宗 前回ゾーン801-900 → CZ 240G〜
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_through_1
+    status: partial
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 430
+    payout_pct: 104
+    discord_label: 【C】吉宗 CZスルー1 430G〜
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+  - id: yoshi_cz_through_2
+    status: partial
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 510
+    payout_pct: 104
+    discord_label: 【C】吉宗 CZスルー2 510G〜
+    yame: CZ後1Gヤメ（月下ノ花道はフォロー）
+
+blocked_rules:
+  - id: yoshi_cz_cycle_6
+    status: blocked
+    reason: 夜回り周期ptはネット未取得
+    discord_label: 【要目視】吉宗 CZ 6周期到達（CZ確定）
+    yame: CZ当選後1Gヤメ（月下ノ花道はフォロー）
+    manual_check:
+      - 液晶の周期pt/御用改め
+
+tool_only:
+  enabled: true
+  url: https://wosaru.github.io/shinuchiyoshimune_cz_62kxk7NMAPcUpCeW_20260410/
+  extracted_dir: data/hyena/extracted/yoshimune_cz_tool
+  note: 周期6は液晶要確認。G天井は実G基準
+
+discord_nerai: |
+  真打吉宗 CZ間 狙い目（ヲ猿 104%ライン）
+
+  超強（CZスルー3）
+  80G〜: ~110%
+
+  超強（差枚S帯）
+  -5001以下 / -4501〜-5000: 1G〜
+
+  CZ0スルー
+  350G〜: ~104%
+  400G〜: ~106%
+  600G〜: ~116%
+
+  CZ1スルー
+  430G〜: ~104%
+  550G〜: ~108%
+
+  CZ2スルー
+  510G〜: ~104%
+
+  上位後（要目視）
+  真BB後・当日2000未満: 10G〜
+  真BB後・当日2000超: 80G〜
+
+  差枚帯104%超
+  各帯G閾値あり（partial参照）
+
+  ヤメ
+  CZ後1G（月下ノ花道フォロー）
+
+  ※設定1相当。6周期は液晶要確認。詳細はWebツール側。

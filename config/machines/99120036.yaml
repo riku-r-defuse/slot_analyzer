@@ -1,0 +1,11 @@
+cd_kisyu: '99120036'
+name: ﾊﾞｰｻｽﾘｳﾞｧｲｽﾞ
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1: {}
+  6: {}

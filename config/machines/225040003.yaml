@@ -1,0 +1,15 @@
+cd_kisyu: '225040003'
+name: L ToLOVEるダークネス TRANCE ver.8.7
+min_games: 2000
+theoretical:
+  1:
+    combined: 280.0
+    toku_max: 280.0
+  6:
+    combined: 250.0
+    toku_max: 250
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob

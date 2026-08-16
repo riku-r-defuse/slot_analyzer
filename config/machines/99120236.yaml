@@ -1,0 +1,19 @@
+cd_kisyu: '99120236'
+name: ﾐｽﾀｰｼﾞｬｸﾞﾗｰ
+machine_type: bb_rb
+indicators:
+- combined_prob
+- bb_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    bb: 274.0
+    combined: 168.0
+    reg: 455.0
+    toku_max: 67.0
+  6:
+    bb: 229.0
+    combined: 127.0
+    reg: 268.0
+    toku_max: 52.0

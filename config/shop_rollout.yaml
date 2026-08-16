@@ -1,0 +1,23 @@
+# 日次台データ取得の対象店舗キュー。
+# setting_improve = 設置研究の本線。
+# setting_improve_candidates = データが溜まったら自動で setting_improve へ昇格。
+# setting_improve_auto = 昇格条件。
+
+daily_fetch:
+- super_dome_shinhorikawa
+- entertainment_omega_teramachi
+- kyoto_ekimae_lucky
+- big_dipper_kyoto_ekimae
+next_machine_data: []
+setting_improve:
+- super_dome_shinhorikawa
+- entertainment_omega_teramachi
+- big_dipper_kyoto_ekimae
+setting_improve_candidates:
+- kyoto_ekimae_lucky
+setting_improve_auto:
+  min_enriched_days: 14
+  lookback_days: 7
+  min_usable_days: 5
+  allow_label_provisional: true
+  deny_label_fail: true

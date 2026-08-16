@@ -1,0 +1,51 @@
+# スマスロ モンキーターンＶ — 設置・運用メモ
+notes:
+  shops_with_data:
+    - amuse_kawaramachi_marutamachi
+    - entertainment_omega_teramachi
+  cd_kisyu: "223100009"
+  source: ヲ猿 note
+  yame: AT後1G（終了画面2G目）ヤメ
+  auto_policy: |
+    Discord自動は朝二天井380G/440G（【A】）。
+    リセ/1周期/舟券/強レア/ライバルは現場早見（甘い帯はネットに落ちにくい前提）。
+  skip:
+    - リセット自動通知
+    - 中盤の要目視候補通知（舟券・1周期・キラ確認帯）
+
+articles:
+  - id: monkey_asahi_ceiling
+    title: 朝二天井狙い期待値
+    source: config/hyena/sources/monkey_asahi_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: monkey_reset
+    title: リセット狙い期待値
+    source: config/hyena/sources/monkey_reset.yaml
+    status: curated
+    notify_v1: excluded
+
+  - id: monkey_cycle1
+    title: 朝二１周期狙い期待値
+    source: config/hyena/sources/monkey_cycle1.yaml
+    status: curated
+    notify_v1: excluded
+
+  - id: monkey_aoshima_ticket
+    title: 青島舟券狙い期待値
+    source: config/hyena/sources/monkey_aoshima_ticket.yaml
+    status: curated
+    notify_v1: excluded
+
+  - id: monkey_strong_rare
+    title: 強レア役フォロー期待値
+    source: config/hyena/sources/monkey_strong_rare.yaml
+    status: curated
+    notify_v1: excluded
+
+  - id: monkey_rival_mode
+    title: ライバルモード期待値（参考）
+    source: config/hyena/sources/monkey_rival_mode.yaml
+    status: curated
+    notify_v1: excluded

@@ -1,0 +1,137 @@
+# スマスロ 化物語 — AT間天井狙い（ヲ猿なし・Web複数ソース 2026-08-16）
+# 出典: スロベース期待値表 / なな徹 / スロキエスト
+# 天井: 通常1000G → AT＋倍倍チャンス濃厚。リセ時600G短縮（同じ恩恵）
+# ヤメ: AT後、前兆・解呪連でないことを確認してヤメ
+article_id: monogatari_at_ceiling_web
+title: AT間天井狙い（Web調べ）
+machine: monogatari
+cd_kisyu: "99120339"
+cd_kisyu_any:
+  - "99120339"
+  - "225110001"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - 化物語
+  - ﾊﾞｹﾓﾉｶﾞﾀﾘ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+blocked_fields:
+  - kaiju_ren_mode     # 解呪連ショート/ミドル/ロングは液晶
+  - hensoku_stop       # 変則停止＝CZストックは目視
+
+ceiling:
+  at_gap_g: 1000
+  reset_short_g: 600
+  note: 通常1000GでAT+倍倍チャンス濃厚。リセ600G短縮。ヤメ=AT後前兆/解呪連確認
+
+yame: |
+  AT後、前兆・解呪連でないことを確認してヤメ
+
+notify_rules:
+  # スロベース等価: 500G=-203円 / 550G=+472 / 600G=+1321 / 750G=+3750
+  - id: mono_gap_550
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 550
+    payout_pct: 104
+    discord_label: 【B】化物語 550G〜（プラス転換・1000G天井）
+    reason: "スロベース等価: 500Gはまだマイナス、550Gで+472円に転じる"
+    yame: AT後、前兆・解呪連なし確認ヤメ
+
+  - id: mono_gap_600
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 600
+    payout_pct: 105
+    discord_label: 【A】化物語 600G〜（~105%・なな徹狙い目）
+    reason: "スロベース+1321円。なな徹等価の狙い目600G〜（1000円超）"
+    yame: AT後、前兆・解呪連なし確認ヤメ
+
+  - id: mono_gap_750
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 750
+    payout_pct: 108
+    discord_label: 【S】化物語 750G〜（厚い・+3750円）
+    reason: "スロベース750G=+3750円。スロキエスト等価640Gより深く即拾い"
+    yame: AT後、前兆・解呪連なし確認ヤメ
+
+  - id: mono_reset_150
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 150
+    payout_pct: 104
+    discord_label: 【A】化物語 リセ後 150G〜（600G短縮）
+    reason: "スロベース短縮: 50Gでプラス転換、150G=+480円。0G即乗りは非推奨"
+    yame: AT後、前兆・解呪連なし確認ヤメ
+
+  - id: mono_reset_200
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 200
+    payout_pct: 105
+    discord_label: 【S】化物語 リセ後 200G〜（+1080円）
+    reason: "スロベース短縮200G=+1080円。なな徹等価狙い目250Gより手前の厚い帯"
+    yame: AT後、前兆・解呪連なし確認ヤメ
+
+  - id: mono_cz_zone_280
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 280
+      final_game_lte: 330
+    payout_pct: 104
+    discord_label: 【A】化物語 300Gゾーン 280-330G（CZ~40%）
+    reason: "300G到達で設定1でもCZ約40%。スロキエストは280G〜ゾーン狙い"
+    yame: 300G+αでCZ非当選なら通常ヤメ可。前兆中は消化
+
+partial_rules: []
+
+visual_rules:
+  - id: mono_kaiju_ren
+    status: visual
+    priority: high
+    payout_hint: "解呪連（ショート〜ロング）中はCZ連が続く"
+    discord_label: 【要目視】化物語 解呪連なら解放まで
+    manual_check:
+      - AT終了後に解呪連へ入っていないか
+      - 変則停止はCZストック濃厚。有利区間切断まで解放待ち
+    yame: 解呪連が終わって通常に落ちたらヤメ
+
+blocked_rules: []
+
+tool_only:
+  enabled: false
+  note: ヲ猿なし。期待値はスロベース／なな徹
+
+discord_nerai: |
+  化物語 狙い目（Web 104%ライン）
+
+  通常天井（1000G）
+  550G〜: プラス転換
+  600G〜: ~105%
+  750G〜: 厚い
+
+  リセット（600G短縮）
+  50G〜: プラス転換（0G非推奨）
+  150G〜 / 200G〜: 厚い
+
+  CZゾーン
+  280-330G: 300GでCZ~40%
+
+  ヤメ
+  AT後、前兆・解呪連なし確認
+
+  ※ヲ猿なし。スロベース期待値＋なな徹。

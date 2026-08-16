@@ -1,0 +1,159 @@
+# 炎炎ノ消防隊2 — RB（罠）スルー別 / AT・炎炎ループ間（店内ルール）
+# 参考: スロパチクエスト等のST間表。5.6寄り手堅い。Hist REG連続≈罠スルー近似
+article_id: enen2_rb_at_ceiling
+title: RBスルー・AT間天井（店内ルール）
+machine: enen_fireforce2
+cd_kisyu: "225120000"
+cd_kisyu_any:
+  - "225120000"
+  - "99120349"
+strategy: rb_at_ceiling_house
+status: curated
+
+match_name_any:
+  - 炎炎ノ消防隊2
+  - 炎炎ﾉ消防隊2
+  - 炎炎の消防隊2
+  - L炎炎
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+blocked_fields:
+  - enen_loop_g_exact
+  - trap_through_exact
+
+ceiling:
+  loop_normal_g: 2000
+  loop_reset_g: 1500
+  trap_through: 5
+  st_aim_eq:
+    through2_g: 1200
+    through3_g: 1100
+  st_aim_56_cash:
+    through2_g: 1350
+    through3_g: 1250
+  note: |
+    店内=5.6寄り（2スルー1300 / 3スルー1200 / 4スルー不問 / 5スルー不問）。
+    4スルー以上はG不問。ループ間Gは最終Gとズレる→要確認。
+
+yame: 罠終了後88G前兆確認ヤメ / 炎炎激闘後は潜伏(最大28G)確認ヤメ
+
+notify_rules:
+  # --- RB（伝導者の罠）スルー甘い帯 ---
+  - id: enen2_rb5
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 5
+    payout_pct: 110
+    discord_label: 【S】着いたら罠スルー5か（なら次回ボーナスまで）
+    reason: "罠5スルー後の次回ボーナスはSP濃厚。HistのREG連続で近似"
+    yame: 次回ボーナスまで / その後通常ヤメ
+
+  - id: enen2_rb4
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 4
+      reg_through_lte: 4
+    payout_pct: 108
+    discord_label: 【S】着いたら罠スルー4か（G不問）
+    reason: "罠4スルーは公開表でもG不問の甘い帯"
+    yame: 罠終了後88G確認ヤメ
+
+  - id: enen2_rb3_1200
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 3
+      reg_through_lte: 3
+      final_game_gte: 1200
+    payout_pct: 105
+    discord_label: 【A】炎炎2 RB3スルー×1200G〜（店内・ST間）
+    reason: "罠3スルー＋1200G〜がST間の手堅い店内ライン"
+    yame: 罠終了後88G確認ヤメ
+
+  - id: enen2_rb3_reset_700
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      is_reset: true
+      reg_through_gte: 3
+      reg_through_lte: 3
+      final_game_gte: 700
+    payout_pct: 105
+    discord_label: 【A】炎炎2 リセ×RB3スルー 700G〜（店内）
+    reason: "リセ×罠3は公開より少し深めの700G〜"
+    yame: 罠終了後88G確認ヤメ
+
+partial_rules:
+  - id: enen2_rb2_1300
+    status: partial
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 1300
+    payout_pct: 104
+    discord_label: 【B】炎炎2 RB2スルー×1300G〜（店内・ST間）
+    reason: "罠2スルー＋1300G〜がST間の手堅い店内ライン"
+    yame: 罠終了後88G確認ヤメ
+    manual_check:
+      - 等価なら1200G〜可。5.6現金は1350G寄り
+
+  - id: enen2_rb2_reset_800
+    status: partial
+    priority: high
+    requires: [reg_through_count]
+    when:
+      is_reset: true
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 800
+    payout_pct: 104
+    discord_label: 【B】炎炎2 リセ×RB2スルー 800G〜（店内）
+    reason: "リセ×罠2は公開より少し深めの800G〜"
+    yame: 罠終了後88G確認ヤメ
+    manual_check:
+      - 公開リセST間は2スルー700G〜。据置でないか確認
+
+  # --- AT間（炎炎ループ間）近似。最終G≠ループ間のことがある ---
+  - id: enen2_at_1500
+    status: partial
+    priority: high
+    when:
+      final_game_gte: 1500
+    payout_pct: 104
+    discord_label: 【C】炎炎2 AT/ループ間 1500G〜（店内・要カウンタ確認）
+    reason: "炎炎ループ間天井2000の手前。最終G近似なので液晶カウンタも確認"
+    yame: SP後は通常ヤメ手順
+    manual_check:
+      - 炎炎ループ間が1500G以上か（天井2000）。最終Gだけの近似
+      - ストック切れ後カウント・Histズレに注意
+
+  - id: enen2_at_reset_1000
+    status: partial
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 1000
+    payout_pct: 105
+    discord_label: 【B】炎炎2 リセ後 AT/ループ間 1000G〜（店内）
+    reason: "リセループ天井1500の手前。据置でないか確認"
+    yame: SP後は通常ヤメ手順
+    manual_check:
+      - リセループ天井1500。据置でないか・ループカウンタ確認
+
+blocked_rules: []
+
+tool_only:
+  enabled: false
+  note: ヲ猿なし。公開ST間表を5.6寄りに丸めた店内ルール

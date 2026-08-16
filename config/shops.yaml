@@ -1,0 +1,162 @@
+# 店舗設定
+shops:
+  super_dome_shinhorikawa:
+    name: スーパードーム新堀川店
+    prefecture: 京都府
+    slot_count: 280
+    event_days:
+      - 7  # 7のつく日
+    sources:
+      minrepo:
+        tag_url: https://min-repo.com/tag/スーパードーム新堀川店/
+        tag_slug: スーパードーム新堀川店
+      ptown:
+        shop_url: https://p-town.dmm.com/shops/kyoto/7098/jackpot
+        shop_id: 7098
+        pscube_uid: c734601
+        allowed_bai:
+          - 21.7  # 低貸し(5.6)は除外
+      twitter:
+        handle: sdshinhori
+
+  entertainment_omega_teramachi:
+    name: エンターテイメントオメガ寺町
+    prefecture: 京都府
+    slot_count: 289
+    event_days:
+      - 1   # 1のつく日
+      - 29  # 毎月29日
+    sources:
+      minrepo:
+        tag_url: https://min-repo.com/tag/エンターテイメントオメガ寺町/
+        tag_slug: エンターテイメントオメガ寺町
+      ptown:
+        # /jackpot はアプリ誘導ページのため店舗トップURLを使用
+        shop_url: https://p-town.dmm.com/shops/kyoto/7047
+        shop_id: 7047
+        allowed_bai:
+          - 21.73
+      papimo:
+        store_code: "00061922"
+        day_depth: 8
+        rates:
+          - bai: 21.73
+            # hall catalog ID changes periodically; scraper auto-resolves if stale
+            machine_index_path: /h/00061922/hit/index_machine/1-21.73-1507339/
+            rate_suffix: 1-21.73-1507339
+      twitter:
+        handle: omegateramachi
+
+  king_kawaramachi:
+    name: キング河原町店
+    prefecture: 京都府
+    slot_count: 144
+    event_days:
+      - 0  # 0のつく日
+      - 1  # 1のつく日
+      - 5  # 5のつく日
+      - 11 # 毎月11日
+    sources:
+      minrepo:
+        tag_url: https://min-repo.com/tag/キング河原町店/
+        tag_slug: キング河原町店
+      ptown:
+        shop_url: https://p-town.dmm.com/shops/kyoto/7049/jackpot
+        shop_id: 7049
+        pscube_uid: c748904
+        allowed_bai:
+          - 21.7
+
+  f1_kyoto_kawaramachi:
+    name: F－1
+    prefecture: 京都府
+    slot_count: 158
+    event_days:
+      - 0  # 0のつく日
+      - 1  # 1のつく日
+    sources:
+      minrepo:
+        tag_url: https://min-repo.com/tag/f-1/
+        tag_slug: f-1
+      ptown:
+        shop_url: https://p-town.dmm.com/shops/kyoto/7055/jackpot
+        shop_id: 7055
+        pscube_uid: c712101
+        allowed_bai:
+          - 21.73  # 46枚 (1000円/46枚)
+      twitter:
+        handle: f1amusement
+
+  amuse_kawaramachi_marutamachi:
+    name: アミューズ河原町丸太町
+    prefecture: 京都府
+    slot_count: 243
+    event_days:
+      - 1  # 1のつく日
+      - 5  # 5のつく日
+      - 8  # 8のつく日
+    sources:
+      minrepo:
+        tag_url: https://min-repo.com/tag/アミューズ河原町丸太町/
+        tag_slug: アミューズ河原町丸太町
+      ptown:
+        # /jackpot はアプリ誘導のため店舗トップを使用（台データはPAPIMO）
+        shop_url: https://p-town.dmm.com/shops/kyoto/7043
+        shop_id: 7043
+        allowed_bai:
+          - 21.73  # 46枚 (1000円/46枚)
+      papimo:
+        store_code: "00061532"
+        day_depth: 8
+        rates:
+          - bai: 21.73
+            # hall catalog ID changes periodically; scraper auto-resolves if stale
+            machine_index_path: /h/00061532/hit/index_machine/1-20-1507367/
+            rate_suffix: 1-20-1507367
+      twitter:
+        handle: amuse_kawa0428
+
+  kyoto_ekimae_lucky:
+    name: 京都駅前ラッキー
+    prefecture: 京都府
+    slot_count: 126
+    event_days:
+      - 7  # 7のつく日
+    sources:
+      minrepo:
+        tag_url: https://min-repo.com/tag/京都駅前ラッキー/
+        tag_slug: 京都駅前ラッキー
+      ptown:
+        shop_url: https://p-town.dmm.com/shops/kyoto/7057/jackpot
+        shop_id: 7057
+        pscube_uid: c735801
+        allowed_bai:
+          - 21.7
+      twitter:
+        handle: K_E_lucky
+
+  big_dipper_kyoto_ekimae:
+    name: BIGディッパー京都駅前店
+    prefecture: 京都府
+    slot_count: 150
+    event_days:
+      - 7   # 7のつく日
+      - 1   # 毎月1日
+      - 3   # 毎月3日
+      - 11  # 毎月11日
+      - 23  # 毎月23日
+      # ゾロ目日は event_days では表現しない（別途判定が必要）
+    sources:
+      minrepo:
+        tag_url: https://min-repo.com/tag/ビックディッパー京都駅前店/
+        tag_slug: ビックディッパー京都駅前店
+      # ぱちタウンに単独店舗ページなし（グループ店舗のみ）。台データは PAPIMO。
+      papimo:
+        store_code: "00062031"
+        day_depth: 8
+        rates:
+          - bai: 21.73
+            machine_index_path: /h/00062031/hit/index_machine/1-20-1541036/
+            rate_suffix: 1-20-1541036
+      twitter:
+        handle: bigdipper_kyoto

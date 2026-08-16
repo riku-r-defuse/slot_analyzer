@@ -1,0 +1,79 @@
+# スマスロ モンキーターンＶ — 朝二天井（ヲ猿・104%ライン）
+# 自動はヘルなし最悪想定の380G〜のみ。甘い帯（ヘル/舟券等）は現場早見
+article_id: monkey_asahi_ceiling
+title: 朝二天井狙い期待値
+machine: monkey_turn_v
+cd_kisyu: "223100009"
+cd_kisyu_any:
+  - "223100009"
+  - "99120181"  # F-1 ぱちタウン
+strategy: asahi_ceiling_104
+status: curated
+
+match_name_any:
+  - モンキーターン
+  - モンキーターンⅤ
+  - モンキーターンV
+  - スマスロモンキーターン
+  - ﾓﾝｷｰﾀｰﾝ
+  - ﾓﾝｷｰﾀｰﾝV
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - diff_coins
+blocked_fields:
+  - helmet_hint
+  - cycle_state
+  - cycle_pt
+
+ceiling:
+  no_helmet_any_cycle_g: 380
+  logo_any_cycle_g: 400
+  no_helmet_after_cycle_break_g: 440
+  logo_after_cycle_break_g: 450
+  sparkle_any_cycle_g: 1
+  sparkle_after_cycle_break_g: 110
+  sparkle_v_g: 1
+  note: 自動は380Gのみ。ヘルメットで格上げは現場
+
+yame: AT後1Gヤメ（終了画面2G目）
+
+notify_rules:
+  - id: monkey_ceiling_380
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 380
+    payout_pct: 104
+    discord_label: 【A】着いたら朝二天井か（380G〜）
+    reason: "ヘルなし想定の手堅い天井。380G〜で~104%。ヘルメット/キラがあればもっと浅い"
+    yame: AT後1Gヤメ（終了画面の2G目）
+    payout_hint: ロゴ400G / 周期抜けなし440G / キラキラは【S】1G〜
+
+  - id: monkey_ceiling_440
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 440
+    payout_pct: 104
+    discord_label: 【A】着いたら朝二深天井か（440G〜）
+    reason: "周期抜け後ヘルなし想定の深い帯。ネットでは周期不明でも厚い側として拾う"
+    yame: AT後1Gヤメ（終了画面の2G目）
+
+partial_rules: []
+visual_rules: []
+blocked_rules:
+  - id: monkey_ceiling_helmet_table
+    status: blocked
+    reason: ヘルメット示唆は液晶必須（現場早見に掲載）
+    discord_label: モンキー ヘルメット別天井表
+    manual_check:
+      - 【S】キラキラ/キラ＋V: 1G〜（周期抜けキラは110G〜）
+      - 【C】ロゴ: 周期不問400G〜 / 抜け直後450G〜
+      - 【A】なし: 周期不問380G〜 / 抜け直後440G〜
+
+tool_only:
+  enabled: true
+  note: 条件別表はヲ猿朝二天井ツール。自動通知は380Gのみ

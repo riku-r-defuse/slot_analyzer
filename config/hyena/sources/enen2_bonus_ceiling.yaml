@@ -1,0 +1,76 @@
+# 炎炎ノ消防隊2 — ボーナス間天井（店内ルール・ヲ猿記事なし）
+# 参考: なな徹等（通常850G / リセ650G）。5.6枚寄りの手堅いラインで自動通知
+article_id: enen2_bonus_ceiling
+title: ボーナス間天井（店内ルール）
+machine: enen_fireforce2
+cd_kisyu: "225120000"
+cd_kisyu_any:
+  - "225120000"
+  - "99120349"
+strategy: bonus_ceiling_house
+status: curated
+
+match_name_any:
+  - 炎炎ノ消防隊2
+  - 炎炎ﾉ消防隊2
+  - 炎炎の消防隊2
+  - L炎炎
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - diff_coins
+blocked_fields:
+  - mode_letter
+  - enen_loop_g
+  - trap_through_exact
+
+ceiling:
+  bonus_normal_g: 850
+  bonus_reset_g: 650
+  loop_normal_g: 2000
+  loop_reset_g: 1500
+  trap_through: 5
+  note: |
+    店内ルール（ヲ猿なし）。公開表の5.6枚狙い目寄り。
+    通常600G〜 / リセ400G〜を自動。等価ならもう少し浅くて可だが通知は手堅く。
+
+yame: 伝導者の罠or炎炎激闘潜伏終了後・引き戻し確認して即ヤメ（目安64G帯）
+
+notify_rules:
+  - id: enen2_bonus_600
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 600
+    payout_pct: 104
+    discord_label: 【D】着いたらボーナス間600G〜か
+    reason: "ボーナス間天井850。5.6寄りで600G〜を手堅い~104%にした店内ライン"
+    yame: 罠/潜伏終了後即ヤメ
+    payout_hint: 等価なら500G〜可。モード短縮あり
+
+  - id: enen2_reset_400
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 400
+    payout_pct: 105
+    discord_label: 【B】着いたらリセ後400G〜か
+    reason: "リセ後は天井650に短縮。400G〜からでも~105%目安（店内）"
+    yame: 罠/潜伏終了後即ヤメ
+
+partial_rules: []
+
+blocked_rules:
+  - id: enen2_loop_1600
+    status: blocked
+    reason: 炎炎ループ間は enen2_rb_at_ceiling の AT/ループ間ルールへ移管
+    discord_label: （移管済）ループ間
+    manual_check: []
+
+tool_only:
+  enabled: false
+  note: ヲ猿ツールなし。ボーナス間のみ。RB/AT間は enen2_rb_at_ceiling.yaml

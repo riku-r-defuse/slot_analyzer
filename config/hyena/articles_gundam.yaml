@@ -1,0 +1,21 @@
+# ガンダムUC2 — 設置店メモ
+notes:
+  shops_with_data:
+    - amuse_kawaramachi_marutamachi
+    - entertainment_omega_teramachi
+    - f1_kyoto_kawaramachi
+    - king_kawaramachi
+  # スルーは reg_through_count（PAPIMO履歴 / ptown Hist）。オメガは履歴非公開の可能性大
+
+articles:
+  - id: gundam_uc2_at_ceiling
+    title: AT間天井期待値
+    source: config/hyena/sources/gundam_uc2_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: gundam_uc2_cz_ceiling
+    title: CZ間天井 / スルー
+    source: config/hyena/sources/gundam_uc2_cz_ceiling.yaml
+    status: curated
+    notify_v1: ready

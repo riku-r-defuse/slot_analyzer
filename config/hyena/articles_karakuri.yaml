@@ -1,0 +1,31 @@
+# からくりサーカス2 記事台帳（ヲ猿 note 3本）
+notes:
+  shops_with_data:
+    - amuse_kawaramachi_marutamachi
+    - entertainment_omega_teramachi
+    - king_kawaramachi
+  # 新堀川は現状設置なし（DB確認 2026-07）
+  #
+  # スルー(REG連続)取得可否:
+  #   amuse_kawaramachi_marutamachi … PAPIMO「当日の大当り履歴」公開 → 4スルー通知可
+  #   entertainment_omega_teramachi … 大当り履歴非公開 → 最終G帯のみ
+  #   king_kawaramachi             … ぱちタウン Hist があればスルー可
+
+articles:
+  - id: karakuri_at_ceiling
+    title: AT間天井狙い期待値
+    source: config/hyena/sources/karakuri_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: karakuri_cz_ceiling
+    title: CZ間天井狙い期待値
+    source: config/hyena/sources/karakuri_cz_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: karakuri_tengoku
+    title: 天国狙い期待値
+    source: config/hyena/sources/karakuri_tengoku.yaml
+    status: curated
+    notify_v1: blocked

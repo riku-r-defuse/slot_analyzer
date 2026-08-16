@@ -1,0 +1,15 @@
+cd_kisyu: '99120375'
+name: Lﾔﾊﾞﾁﾊﾞ
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 290.0
+    toku_max: 290.0
+  6:
+    combined: 260.0
+    toku_max: 260

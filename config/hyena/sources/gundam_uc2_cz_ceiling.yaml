@@ -1,0 +1,191 @@
+# スマスロ ガンダムユニコーン 覚醒DRIVE — CZ間 / スルー（104%超のみ）
+# hist: reg_through_count＝CZスルー（REG/RB/CZ連続）。ユーザー確認 2026-08-09
+article_id: gundam_uc2_cz_ceiling
+title: CZ間天井期待値
+machine: gundam_unicorn_kakusei_drive
+cd_kisyu: null
+strategy: cz_ceiling_104
+status: curated
+
+match_name_any:
+  - ガンダムユニコーン
+  - ｶﾞﾝﾀﾞﾑﾕﾆｺｰﾝ
+  - ユニコーン
+  - 覚醒DRIVE
+  - 覚醒ﾄﾞﾗｲﾌﾞ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - prev_at_payout_proxy
+  - reg_through_count
+  - last_nmk_status
+  - diff_coins
+blocked_fields:
+  - lcd_max_flag
+  - real_game_count
+
+ceiling:
+  cz_interval_g: 800
+  cz_reset_short_g: 400
+  cz_through_ceiling: 6
+  note: CZ間=実G+α / 変後400G / 6スルー後7回目ボーナス書換
+
+notify_rules:
+  # 4スルー単独の浅Gは104%未確認 → 実G400以上を併用（手堅い）
+  - id: uc2_cz_through_4
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 4
+      final_game_gte: 400
+    payout_pct: 104
+    discord_label: UC2 CZスルー4〜＆400G〜（104%超寄り）
+    reason: "CZ4スルーは400G以上で104%超"
+
+  # 6スルーは次回救済確定寄りの最優先（G不問）
+  - id: uc2_cz_through_6
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 6
+    payout_pct: 110
+    discord_label: UC2 CZスルー6（次回救済・最優先）
+    reason: "CZ6スルーはG不問の最優先"
+
+  - id: uc2_cz_hamari_550
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 550
+    payout_pct: 106
+    discord_label: UC2 CZ間ハマり 550G〜（~106%）
+    reason: "Webツール: 履歴不問550G〜106%+"
+
+  - id: uc2_cz_reset_50
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 50
+    payout_pct: 104
+    discord_label: UC2 リセット後 CZ間 50G〜（~104%）
+    reason: "Webツール: リセ後50G〜104%+"
+
+  - id: uc2_cz_reset_200
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 200
+    payout_pct: 109
+    discord_label: UC2 リセット後 CZ間 200G〜（~109%）
+    reason: "Webツール: リセ後200G〜109%+"
+
+  - id: uc2_cz_prev_payout_1001_400
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 1001
+      prev_at_payout_proxy_max: 1400
+      final_game_gte: 400
+    payout_pct: 106
+    discord_label: UC2 前回出玉1001-1400 → CZ 400G〜（~106%）
+    reason: "Webツール: 前回出玉1001-1400帯400G〜105%+"
+
+  - id: uc2_cz_diff_m3500_340
+    status: ready
+    priority: high
+    requires: [diff_coins]
+    when:
+      diff_coins_min: -3500
+      diff_coins_max: -3001
+      final_game_gte: 340
+    payout_pct: 105
+    discord_label: UC2 CZ差枚-3501〜-3000 → 340G〜（~105%）
+    reason: "Webツール: 差枚-3500~-3001帯"
+
+partial_rules:
+  - id: uc2_cz_reset_130
+    status: partial
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 130
+    payout_pct: 104
+    discord_label: UC2 リセット後 CZ間 130G〜（104%超）
+    manual_check:
+      - 据置でないか（リセット短縮400G前提）
+
+  # MAX未確認では通知に「ヒント」と明示（140%確定扱いしない）
+  - id: uc2_upper_at_hint_shallow
+    status: partial
+    priority: medium
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 1400
+      final_game_lte: 50
+    discord_label: UC2 上位後ヒント 出玉1400+＆浅G→MAX確認
+    manual_check:
+      - 液晶下部MAXならリプ1でCZ（約140%）
+      - MAXなければこの通知単体では打たない
+
+blocked_rules:
+  - id: uc2_max_lcd
+    status: blocked
+    reason: 液晶MAX表示はネット未取得
+    discord_label: UC2 上位AT後MAX → リプ後CZまで（約140%）
+    manual_check:
+      - 液晶下部MAX
+
+yame_rules:
+  - id: uc2_yame_after_hikimodoshi
+    note: 引き戻し抜け後即ヤメ。上位後はリプレイ＋αまでフォロー
+
+tool_only:
+  enabled: true
+  url: https://wosaru.github.io/unicornkakusei_CZ_3C8CR4SR8XPErWVh_20260605/
+  extracted_dir: data/hyena/extracted/uc2_cz_tool
+  note: 条件別表はメン限ツール。PDFは簡易104%まとめ
+
+discord_nerai: |
+  ユニコーン覚醒 CZ間 狙い目（ヲ猿 104%ライン）
+
+  超強（CZスルー6）
+  G不問: 最優先（次回救済）
+
+  超強（CZスルー4）
+  400G〜: ~104%超
+
+  リセット後（履歴不問）
+  50G〜: ~104%
+  200G〜: ~109%
+  300G〜: ~125%
+
+  前回出玉1001-1400
+  400G〜: ~106%
+  550G〜: ~117%
+  650G〜: ~128%
+
+  差枚-3501〜-3000
+  340G〜: ~105%
+  650G〜: ~115%
+
+  着いたら（0スルー・履歴不問）
+  550G〜: ~106%
+  600G〜: ~109%
+  700G〜: ~123%
+
+  104%簡易（既存notify）
+  CZ4スルー400G〜 / CZ6スルーG不問
+
+  ヤメ
+  引き戻し抜け後即ヤメ（上位後リプレイ＋αフォロー）
+
+  ※CZ間=実G+α。MAX狙いは液晶確認。詳細はWebツール側。

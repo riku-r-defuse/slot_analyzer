@@ -1,0 +1,19 @@
+cd_kisyu: '99120010'
+name: ﾏｲｼﾞｬｸﾞﾗｰV
+machine_type: bb_rb
+indicators:
+- combined_prob
+- bb_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    bb: 267.0
+    combined: 159.0
+    reg: 396.0
+    toku_max: 86.0
+  6:
+    bb: 229.0
+    combined: 127.0
+    reg: 268.0
+    toku_max: 66.0

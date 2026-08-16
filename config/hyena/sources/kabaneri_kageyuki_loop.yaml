@@ -1,0 +1,85 @@
+# 海門決戦 — 景之ループ狙い（ヲ猿・104%超・優先S/A）
+article_id: kabaneri_kageyuki_loop
+title: 景之ループ狙い期待値
+machine: kabaneri_kaimon
+cd_kisyu: "99120354"
+cd_kisyu_any:
+  - "99120354"
+  - "226020000"
+strategy: kageyuki_loop_104
+status: curated
+
+match_name_any:
+  - 甲鉄城のカバネリ
+  - 海門決戦
+  - カバネリ 海門
+  - ｶﾊﾞﾈﾘ
+
+required_fields:
+  - final_game
+optional_fields:
+  - final_upper_payout_proxy
+  - prev_at_payout_proxy
+  - prev_at_ren_proxy
+  - diff_coins
+blocked_fields:
+  - upper_entry_count_in_chain
+  - lcd_sub_background
+  - cz_latent_flag
+
+ceiling:
+  shortened_after_upper_g: 596
+  note: 上位後/駆け抜け後596G+α短縮。最終上位後枚数=連荘内最後の6-9G以降出玉
+
+notify_rules:
+  - id: kabaneri_kageyuki_1500_1999
+    status: ready
+    priority: high
+    requires: [final_upper_payout_proxy]
+    when:
+      final_upper_payout_min: 1500
+      final_upper_payout_max: 1999
+      final_game_lte: 50
+    payout_pct: 115
+    discord_label: 【S】カバネリ 景之ループ 最終上位後1500-1999 → 最優先
+    reason: "最終上位後の出玉が大きいほど景之ループが甘い"
+    yame: 次STまで打つ。ST後1Gでオーブ/液晶も見る
+
+  - id: kabaneri_kageyuki_1000_1499
+    status: ready
+    priority: high
+    requires: [final_upper_payout_proxy]
+    when:
+      final_upper_payout_min: 1000
+      final_upper_payout_max: 1499
+      final_game_lte: 50
+    payout_pct: 110
+    discord_label: 【A】カバネリ 景之ループ 最終上位後1000-1499 → 優先
+    reason: "上位後1000枚台は景之がそこそこ甘い"
+    yame: 次STまで寄り。弱い感じならトントンで見切り可
+
+partial_rules:
+  - id: kabaneri_kageyuki_500_999
+    status: partial
+    priority: medium
+    requires: [final_upper_payout_proxy]
+    when:
+      final_upper_payout_min: 500
+      final_upper_payout_max: 999
+      final_game_lte: 80
+    payout_pct: 104
+    discord_label: 【B】景之ループ弱め（上位後500-999枚）
+    reason: "甘くない帯。液晶（オーブ/城/桜）が無ければトントンで終了"
+    yame: 深追いしない。微プラ〜トントンでヤメ
+    manual_check:
+      - 同一連荘の上位は2回目≧3回目≧1回目の順でやや良い
+
+blocked_rules:
+  - id: kabaneri_kageyuki_0_499
+    status: blocked
+    reason: 0-499枚帯はトントン〜マイナス。自動通知しない
+    discord_label: カバネリ 景之ループ 0-499枚（見送り）
+
+tool_only:
+  enabled: true
+  note: 差枚×上位回数×2400付近上位の36表はヲ猿ツール参照

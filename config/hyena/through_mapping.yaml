@@ -1,0 +1,201 @@
+# スルー回数 ↔ パチタウン/パピモ履歴の対応表。
+# 推測で埋めない。confirmed 以外は自動の根拠にしない／既存は要確認リストへ。
+#
+# hist_field:
+#   reg_through_count … nmk_status の REG/RB/CZ 連続（ptown_hist.extract_reg_through）
+#   kaguya_*          … かぐや専用
+#   none              … 履歴では取れない／概念なし
+#
+# mapping_status:
+#   confirmed   … YAML/記事で対応が明示、またはユーザー確認済
+#   keep_as_is  … 現状維持（丸め・blocked・目視が意図どおり）
+#   needs_confirm … 運用中だが対応の一文が未確認（推測で確定しない）
+#   do_not_add  … 足さない（別概念／液晶のみ／CZ無し）
+
+machines:
+  # --- confirmed: スルー狙いあり＆対応明示 ---
+  - id: biohazard_re3
+    article_through: CZスルー
+    hist_field: reg_through_count
+    hist_means: REG≈CZ
+    mapping_status: confirmed
+    action: keep
+
+  - id: enen_fireforce2
+    article_through: RB（伝導者の罠）スルー
+    hist_field: reg_through_count
+    hist_means: Hist REG連続≈罠スルー（近似・YAML明記）
+    mapping_status: confirmed
+    action: keep
+
+  - id: bigdream
+    article_through: CZスルー（ジャッジメント失敗のRB単発）
+    hist_field: reg_through_count
+    hist_means: RB単発回数＝reg_through_count（YAML明記）
+    mapping_status: confirmed
+    action: keep
+
+  - id: tokyo_revengers
+    article_through: RBスルー
+    hist_field: reg_through_count
+    hist_means: Hist REG連続＝RB抜け直後カウント（YAML明記）
+    mapping_status: confirmed
+    action: keep
+
+  - id: karakuri_circus2
+    article_through: CZ/AT間のスルー（4スルー優先）
+    hist_field: reg_through_count
+    hist_means: CZ→REG / AT→BIG が履歴に出る前提（YAML明記）
+    mapping_status: confirmed
+    action: keep
+
+  - id: kaguya_love_war
+    article_through: REGスルー / CZスルー / 合計
+    hist_field: kaguya_reg_through / kaguya_cz_through / kaguya_total_through
+    hist_means: 前回BIG後のREG/CZ（専用抽出）。チャンス目は目視
+    mapping_status: confirmed
+    action: keep
+
+  - id: tokyo_ghoul
+    article_through: 喰pt蓄積の近似にREGスルー使用。AT/CZ天井のthroughはblocked
+    hist_field: reg_through_count（喰ptのみ）
+    hist_means: 直近AT後REGスルーproxy（YAML明記）。リセ1-2スルーはexcluded
+    mapping_status: confirmed
+    action: keep
+
+  # --- confirmed: ユーザー確認（2026-08-09）履歴 REG/RB/CZ連続＝記事スルーでOK ---
+  - id: shinuchi_yoshimune
+    article_through: CZスルー（CZ間）／ATスルー（AT間）
+    hist_field: reg_through_count（両方で共用）
+    hist_means: 履歴のREG/RB/CZ連続（ユーザー確認済）
+    mapping_status: confirmed
+    confirmed_by: user
+    confirmed_at: 2026-08-09
+    action: keep
+
+  - id: nangoku_sp
+    article_through: ゾーン/ボーナス表のスルー（BB後・RB後で分岐）
+    hist_field: reg_through_count
+    hist_means: 履歴のREG連続＝表のスルー。BB/RB別は last_nmk_status 併用（ユーザー確認済）
+    mapping_status: confirmed
+    confirmed_by: user
+    confirmed_at: 2026-08-09
+    action: keep
+
+  - id: gundam_unicorn_kakusei_drive
+    article_through: CZスルー
+    hist_field: reg_through_count
+    hist_means: 履歴のREG/RB/CZ連続＝CZスルー（ユーザー確認済）
+    mapping_status: confirmed
+    confirmed_by: user
+    confirmed_at: 2026-08-09
+    action: keep
+
+  - id: koukaku_shell
+    article_through: CZスルー
+    hist_field: reg_through_count
+    hist_means: 履歴のREG/RB/CZ連続＝CZスルー（ユーザー確認済）
+    mapping_status: confirmed
+    confirmed_by: user
+    confirmed_at: 2026-08-09
+    action: keep
+
+  - id: kabaneri_kaimon
+    article_through: ST間スルー／ゾーン0-1スルー等
+    hist_field: reg_through_count
+    hist_means: 履歴のREG連続＝ST/ゾーンスルー（ユーザー確認済）
+    mapping_status: confirmed
+    confirmed_by: user
+    confirmed_at: 2026-08-09
+    action: keep
+
+  # --- do_not_add / keep_as_is: 足さない・丸め維持 ---
+  - id: million_god_kiseki
+    article_through: なし（CZ無し）
+    hist_field: none
+    hist_means: AT/ARTのみ → reg_through 非適用
+    mapping_status: do_not_add
+    action: keep
+
+  - id: takt_op_destiny
+    article_through: ボーナス単発スルー
+    hist_field: none
+    hist_means: REG履歴と一致しない（YAML明記）→ 深いGに丸め
+    mapping_status: do_not_add
+    action: keep
+
+  - id: sao2_online2
+    article_through: 液晶メニューのスルー（本線）。Histは表記注意
+    hist_field: reg_through_count（SAO2専用解釈）
+    hist_means: >
+      ユーザー確認 2026-08-09: 履歴の BB/BIG = CZ。
+      AT/ART のみが AT。汎用parserだと BB を AT扱いにして壊れるので専用分岐あり。
+      ATは150枚スタート → 出玉帯の記事照合は自動補正せず注意のみ。
+      液晶スルー本体は still 別概念（blocked）。
+    mapping_status: confirmed
+    confirmed_by: user
+    confirmed_at: 2026-08-09
+    action: keep_hist_caution
+
+  - id: okidoki_duo
+    article_through: 天国非移行スルー
+    hist_field: none
+    hist_means: REG履歴と一致せず（YAML明記）
+    mapping_status: do_not_add
+    action: keep
+
+  - id: monhan_rise
+    article_through: クエストスルー
+    hist_field: none
+    hist_means: メニュー目視のみ
+    mapping_status: do_not_add
+    action: keep
+
+  - id: sengoku_otome5
+    article_through: 周期スルー
+    hist_field: none
+    hist_means: 液晶・ネット未取得
+    mapping_status: do_not_add
+    action: keep
+
+  - id: monkey_turn_v
+    article_through: スルー狙いなし（現状）
+    hist_field: none
+    hist_means: —
+    mapping_status: do_not_add
+    action: keep
+
+  - id: valvrave2
+    article_through: REG×CZスルー（マギウス表）
+    hist_field: none（自動なし）
+    hist_means: マギウスは液晶必須。Histは参考可とあるが自動未採用
+    mapping_status: do_not_add
+    action: keep
+
+  - id: toaru_index2
+    article_through: CZスルー（AT間2スルー840G / 天国0スルー窓）
+    hist_field: reg_through_count
+    hist_means: Hist REG/RB/CZ連続≈CZスルー代理（記事はCZスルー表記・対応一文なし）
+    mapping_status: needs_confirm
+    action: keep_hist_caution
+
+  - id: god_eater_resurrection
+    article_through: スルー狙いなし（ゲーム数天井・ゾーン）
+    hist_field: none
+    hist_means: —
+    mapping_status: do_not_add
+    action: keep
+
+  - id: monogatari
+    article_through: CZゾーン（100/200/300G到達抽選）。スルー回数表なし
+    hist_field: none
+    hist_means: 解呪連・変則停止は液晶
+    mapping_status: do_not_add
+    action: keep
+
+  - id: street_fighter6
+    article_through: FBスルー（AT間FB2/1スルー・FB間2/3スルー）
+    hist_field: reg_through_count
+    hist_means: Hist RB連続≈FBスルー代理（初回FB消化中はG止まり・ボーナス後FBはG進む）
+    mapping_status: needs_confirm
+    action: keep_hist_caution

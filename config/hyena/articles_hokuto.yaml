@@ -1,0 +1,46 @@
+# 北斗転生の章2（L北斗 転生の章2 / cd_kisyu 99120343）note 取り込み台帳
+workflow:
+  pdf_dir: data/hyena/pdfs
+  extract_dir: data/hyena/extracted
+  sources_dir: config/hyena/sources
+  output: config/hyena_rules.yaml
+  machine_key: hokuto_tenseisyo2
+  cd_kisyu: "99120343"
+  discord_channel: hyena
+  commands:
+    ingest: python scripts/ingest_note_pdf.py data/hyena/pdfs/hokuto_mode_ceiling_abeshi.pdf data/hyena/pdfs/hokuto_shutter_discrimination.pdf
+    merge: python scripts/merge_hyena_rules.py
+    watch: python scripts/watch_hyena_ptown.py --machine hokuto_tenseisyo2 --channel hyena --once
+    watch_ps1: scripts/run_hyena_watch.ps1 -Once
+
+articles:
+  - id: hokuto_tenseisyo2_yugu
+    title: 北斗転生 優遇帯（最終G）
+    source: config/hyena/sources/hokuto_tenseisyo2_yugu.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: hokuto_mode_ceiling_abeshi
+    title: モード×内部状態別天井期待値（液晶あべし基準）
+    source: config/hyena/sources/hokuto_mode_ceiling_abeshi.yaml
+    pdf: data/hyena/pdfs/hokuto_mode_ceiling_abeshi.pdf
+    status: curated
+    notify_v1: partial
+    ocr: done
+
+  - id: hokuto_shutter_discrimination
+    title: シャッター判別打法期待値
+    source: config/hyena/sources/hokuto_shutter_discrimination.yaml
+    pdf: data/hyena/pdfs/hokuto_shutter_discrimination.pdf
+    status: curated
+    notify_v1: partial
+    ocr: done
+
+notes:
+  machine_name_db: "L北斗 転生の章2"
+  cd_kisyu_papimo: "99120343"
+  abeshi_conversion: "液晶あべし = データ機最終G × 2"
+  full_understanding: data/probes/hokuto_articles_full_understanding.md
+  match_name_any:
+    - 転生の章2
+    - 北斗 転生の章

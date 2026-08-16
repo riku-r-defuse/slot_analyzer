@@ -1,0 +1,26 @@
+# リセット／1〜2スルー（ヲ猿）— ねらい目対象外（ユーザー方針）
+# ※旧テンプレ残骸を整理。machine 誤記（God）を修正。
+article_id: tokyo_ghoul_reset_1_2through
+title: 示唆別リセット1〜2スルー＆リセット狙い期待値
+machine: tokyo_ghoul
+cd_kisyu: "99120279"
+strategy: reset_zone_104
+status: curated
+role: excluded
+
+match_name_any:
+  - 東京喰種
+  - 東京グール
+  - L東京喰種
+
+required_fields: []
+optional_fields: []
+blocked_fields: []
+notify_rules: []
+partial_rules: []
+blocked_rules: []
+
+notes:
+  why_excluded: リセット・朝1〜2スルーは自動ねらい目に含めない（示唆目視メイン）
+  see_also: tokyo_ghoul_reset_zone.yaml
+  hist_note: スルーを自動採用しない（through_mapping.yaml / tokyo_ghoul）

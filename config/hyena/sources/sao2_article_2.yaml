@@ -1,0 +1,90 @@
+article_id: sao2_article_2
+title: 引き戻し狙い期待値
+machine: sao2_online2
+cd_kisyu: "226050001"
+strategy: hikikaeshi_104
+status: curated
+
+# 履歴注意（ユーザー確認 2026-08-09）:
+#   - BB/BIG = CZ / ATのみが AT
+#   - ATは150枚スタート。prev_at_payout_proxy は「前回ATあり」判定用。枚数帯の厳密照合はしない
+
+match_name_any:
+  - "ソードアート"
+  - "オンラインⅡ"
+  - "オンラインII"
+
+required_fields: [final_game]
+optional_fields: [prev_at_payout_proxy, prev_at_zone_g_proxy]
+blocked_fields:
+  - prev_hit_type
+  - upper_at_flag
+  - ggo_mode_carryover
+
+hikikaeshi:
+  zone_g: 50
+  non_upper_payout_pct: 120
+  upper_payout_pct: 135
+  seat_exclude_g: 1
+  yame: immediate_after_cz_or_at
+  note: >
+    AT後50G引き戻し区間。液晶50G以内AT直撃=引き戻しとみなして計算。
+    記事結論は毎回フォロー。画像表なし（簡易テキストが正本）。
+    詳細: data/probes/sao2_articles_full_understanding.md
+
+notify_rules:
+  - id: sao2_hikikaeshi_hist_proxy
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      final_game_lte: 50
+    payout_pct: 120
+    discord_label: 【S】着いたら引き戻し帯か（Hist・50G以内）
+    reason: "Histで前回ATがある浅Gは引き戻し候補。記事は毎回フォロー"
+    yame: CZかATが出たら即ヤメ
+
+partial_rules:
+  - id: sao2_hikikaeshi_low_g
+    status: partial
+    priority: high
+    when:
+      final_game_lte: 50
+    payout_pct: 120
+    discord_label: 【S】着いたら引き戻し帯か（AT後50G以内）
+    reason: "毎回フォロー推奨。上位後なら~135%/他~120%。Hist無しは要確認"
+    yame: CZかATが出たら即ヤメ
+    manual_check:
+      - 前回AT終了直後か液晶確認
+      - 上位後かどうか
+
+blocked_rules:
+  - id: sao2_hikikaeshi_upper_at
+    when: {}
+    final_game_lte: 50
+    discord_label: "SAO2 引き戻し(上位後) 50G以内 135%over"
+    manual_check: [上位AT後か液晶確認]
+
+  - id: sao2_hikikaeshi_non_upper
+    when: {}
+    final_game_lte: 50
+    discord_label: "SAO2 引き戻し(上位後以外) 50G以内 120%over"
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/sao2_hikikaeshi
+  note: 記事推奨はAT後毎回フォロー。GGOモード引継ぎは現場判断
+
+discord_nerai: |
+  SAO2 引き戻し（ヲ猿104%ライン）
+
+  上位後以外
+  AT後50G以内: ~120%（G不問）
+
+  上位後
+  AT後50G以内: ~135%
+
+  ヤメ
+  CZ/AT終了後即
+
+  ※記事結論=AT後毎回フォロー推奨。液晶50G=実G。

@@ -1,0 +1,153 @@
+# スマスロ タクトオーパス デスティニー — ＡＴ間天井期待値（ヲ猿 2026-05-16・920万G）
+# 天井: AT間999G+α（リセ時699G+α）恩恵AT / CZ間500G+α（リセ時300G+α）恩恵CZ
+# ボーナス単発（BB81〜124枚）ではAT間ハマりはリセットされない。期待値表はデータカウンターのハマりG基準
+# スルー回数 = ボーナス単発回数（BB履歴）→ REG履歴ベースの自動判定と一致しないため
+# スルー条件付きラインは「最も辛いスルー回数でも104%になる深さ」に丸めて自動化
+article_id: takt_at_ceiling
+title: ＡＴ間天井期待値
+machine: takt_op_destiny
+cd_kisyu: "99120366"
+cd_kisyu_any:
+  - "99120366"
+  - "226040002"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - タクトオーパス
+  - ﾀｸﾄｵｰﾊﾟｽ
+  - タクトオーパス デスティニー
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - prev_at_zone_g_proxy
+  - prev_at_payout_proxy
+blocked_fields:
+  - bonus_single_through   # ボーナス単発スルー回数はBB履歴の枚数目視が必要
+  - prev_at_end_diff       # 前回AT終了時差枚はネットから取れない
+
+ceiling:
+  at_gap_g: 999
+  at_gap_reset_g: 699
+  cz_gap_g: 500
+  cz_gap_reset_g: 300
+  note: AT間999G+α（リセ699G+α）。ボーナス単発ではハマり維持。ヤメ=AT後即（上位AT後35G）
+
+notify_rules:
+  # ヲ猿簡易狙い目（104%ライン）をスルー不問の安全側に丸めたもの
+  - id: takt_zone_prev1001_1100
+    status: ready
+    priority: high
+    when:
+      prev_at_zone_g_proxy_min: 1001
+      prev_at_zone_g_proxy_max: 1100
+      final_game_gte: 250
+    payout_pct: 104
+    discord_label: 【B】タクト 前回天井当選（1001-1100G）250G〜
+    reason: "前回天井ゾーン×0-1スルー250G〜104%。2スルー以上は履歴不問220G〜なのでスルー不問で安全（ヲ猿）"
+    yame: AT後即ヤメ（上位AT後35Gヤメ）
+
+  - id: takt_payout_prev1001_2000
+    status: ready
+    priority: high
+    when:
+      prev_at_payout_proxy_min: 1001
+      prev_at_payout_proxy_max: 2000
+      final_game_gte: 340
+    payout_pct: 104
+    discord_label: 【B】タクト 前回出玉1001-2000枚 340G〜
+    reason: "前回AT出玉1001-2000×1スルーでも340G〜104%（0スルーは230G〜）（ヲ猿）"
+    yame: AT後即ヤメ（上位AT後35Gヤメ）
+
+  - id: takt_reset_320
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 320
+    payout_pct: 104
+    discord_label: 【A】タクト リセ台 320G〜（699天井・スルー不問）
+    reason: "リセ時は699G+α天井。2スルーでも320G〜104%なのでスルー不問で安全（ヲ猿）"
+    yame: AT後即ヤメ（上位Aト後35Gヤメ）
+
+  - id: takt_reset_40_0thru
+    status: ready
+    priority: medium
+    when:
+      is_reset: true
+      final_game_gte: 40
+      final_game_lte: 319
+    payout_pct: 104
+    discord_label: 【B】タクト リセ台 40G〜（0スルー限定・要履歴確認）
+    reason: "リセ×0スルーは40G〜104%（混合想定なら0G〜104.4%）。当日ボーナス履歴があれば320Gまで見送り（ヲ猿）"
+    yame: AT後即ヤメ（上位AT後35Gヤメ）
+    manual_check:
+      - 当日ボーナス・AT履歴が0回（0スルー）であること
+
+  # 履歴不問の深いライン（0スルー不問ボーダーはプレビュー外→安全側補間）
+  - id: takt_gap_450
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 450
+    payout_pct: 104
+    discord_label: 【B】タクト 450G〜（104%目安・履歴不問）
+    reason: "0スルー×差枚-2001〜-3000でも200G〜104%。450Gなら履歴不問で安全側（ヲ猿から補間）"
+    yame: AT後即ヤメ（上位AT後35Gヤメ）
+
+  - id: takt_gap_650
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 650
+    payout_pct: 108
+    discord_label: 【A】タクト 650G〜（108%目安）
+    reason: "999天井まで残り350G。恩恵AT確定（補間）"
+    yame: AT後即ヤメ（上位AT後35Gヤメ）
+
+  - id: takt_gap_800
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 800
+    payout_pct: 112
+    discord_label: 【S】タクト 800G〜（天井接近・即拾い）
+    reason: "999天井まで残り200G以内（補間）"
+    yame: AT後即ヤメ（上位AT後35Gヤメ）
+
+partial_rules: []
+
+blocked_rules:
+  - id: takt_diff_rules
+    status: blocked
+    note: 前回AT終了時差枚別（0スルー×-1001〜-2000は270G〜/-2001〜-3000は200G〜等）は差枚が取れないため現場のスランプグラフ判断
+  - id: takt_cz_gap
+    status: blocked
+    note: CZ間天井（500G+α）狙いはどんな履歴でも辛め＝狙い目なし（ヲ猿明記）。狙わない
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/tact_at
+  note: 条件別期待値表はヲ猿ツール版（AT間・CZ間とも）
+
+discord_nerai: |
+  タクト 狙い目（ヲ猿104%ライン）
+
+  AT間（上位後以外・ボーナス単発はAT間維持）
+  前回天井1001-1100G: 250G〜
+  前回出玉1001-2000枚: 340G〜
+  リセ: 320G〜（699天井・スルー不問）
+  リセ×0スルー: 40G〜（当日履歴0確認）
+  450G〜: 手堅い104%
+  650G〜: ~108%
+  800G〜: 天井接近
+
+  CZ間
+  狙えない（104%甘いラインなし）
+
+  ヤメ
+  AT後即（上位AT後35G）
+
+  ※スルー=BB単発履歴。詳細はWebツール側。

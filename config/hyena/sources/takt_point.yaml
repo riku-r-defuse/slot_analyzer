@@ -1,0 +1,48 @@
+# スマスロ タクトオーパス デスティニー — ポイント狙い期待値（ヲ猿 2026-07-03）
+# 小役成立毎に液晶ポイント減算、999pt減算(0pt到達)でCZ『報酬チャンス』抽選（当選27.2%・成功58%でAT）
+# 残りポイントは液晶右端に常時表示 → 液晶目視のみで自動通知不可
+article_id: takt_point
+title: ポイント狙い期待値
+machine: takt_op_destiny
+cd_kisyu: "99120366"
+cd_kisyu_any:
+  - "99120366"
+  - "226040002"
+strategy: point_zone
+status: curated
+role: guide_only
+
+match_name_any:
+  - タクトオーパス
+  - ﾀｸﾄｵｰﾊﾟｽ
+
+required_fields:
+  - final_game
+optional_fields: []
+blocked_fields:
+  - remaining_point   # 残りポイントは液晶右端の目視のみ
+
+yame: |
+  CZ当選時: CZ消化後ヤメ（AT当選ならAT後） /
+  CZ非当選時: ポイントカウンター消灯（前兆否定）でヤメ /
+  前兆中に他契機当選: 抜け後カウンター非点灯なら即ヤメ・点灯ならCZまで
+
+notify_rules: []
+partial_rules: []
+
+visual_rules:
+  - id: takt_point_140
+    status: visual
+    priority: medium
+    payout_hint: "残り140pt以内〜0pt＋前兆否定まで（104%〜）"
+    discord_label: 【要目視】タクト 残り140pt以内 → 0ptまで
+    manual_check:
+      - 液晶右端の残りポイントが140以内か
+      - 100pt以内なら割が一気に上がる（天井狙い後のフォロー向き）
+      - 途中でボーナス当選しても続行。抜け後カウンター非点灯ならヤメ
+
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  note: 残りpt別の期待値表（等価/交換率別）はヲ猿note本文

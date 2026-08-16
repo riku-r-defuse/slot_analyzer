@@ -1,0 +1,11 @@
+cd_kisyu: '99119916'
+name: SｱｲﾑｼﾞｬｸﾞﾗｰEX
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1: {}
+  6: {}

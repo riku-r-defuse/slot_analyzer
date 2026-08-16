@@ -1,0 +1,962 @@
+# リセ／据え置き判定ルール。
+# - high: 自動で is_reset=True にしてよい
+# - medium: 機種別の自動材料（初見日など）。必要なら採用
+# - low: 弱いヒント。既定では自動 is_reset に使わない
+#
+# 情報源の優先（重要）:
+#   1) パチタウン実データ（fg_new / Hist / 初見日 / 前日最終G）
+#   2) 機種仕様・リセット恩恵まとめ（なな徹・スロベース・設定変更時の短縮など）
+#   3) 現場／ユーザー確認の「履歴の見え方」
+#   4) ハイエナ狙い目記事（ヲ猿等）は【狙い目Gの参考】のみ。リセ判別の正本にしない
+#
+# 【禁止】ハイエナ記事の狙い目Gや天井数字だけで「履歴初当○G＝リセ確定」を作らない。
+# 記事の reset_short / ceiling フィールドも「仮説の種」まで。採用は
+# ぱちタウンHist分布・現場見え方・ユーザー確認のどれかと突き合わせてから。
+# hist_signature: confirmed は confirmed_by（user / 現場）があるときだけ。
+# medium auto_signals も同様（記事alone禁止）。
+
+# ハイエナ監視のメイン機種（articles.yaml 機種既定と同期）
+# ここに無い登録機種は notify_tier_default (=sub)
+notify_tier_main:
+  - million_god_kiseki
+  - hokuto_tenseisyo2
+  - sao2_online2
+  - karakuri_circus2
+  - tokyo_ghoul
+  - gundam_unicorn_kakusei_drive
+  - kabaneri_kaimon
+  - sengoku_otome5
+  - shinuchi_yoshimune
+  - yoshimune
+  - koukaku_shell
+  - kaguya_love_war
+  - tokyo_revengers
+  - monkey_turn_v
+  - enen_fireforce2
+  - biohazard_re3
+
+defaults:
+  auto_reset_min_confidence: medium
+  use_low_total_g_as_auto: false
+  low_total_g_max: 220
+  # Discord: main=リセ確定を is_reset に反映 / sub=据えルート固定（判別自体は全機種で貯める）
+  notify_tier_default: sub
+  # 全台共通（機種未登録でも効く）
+  auto_signals:
+    - id: first_data_day
+      confidence: medium
+      when: { days_since_first: 1 }
+      reason: 店データ上の初見日（導入代理）
+      source: ptown
+      confirmed_by: user  # データ初登場＝リセ確定（2026-08-09）
+    - id: prev_deep_hamari_candidate
+      confidence: low
+      when: { prev_final_game_gte: 500 }
+      reason: 前日最終G500+（公開のリセ候補材料・単独では確定しない）
+      source: ptown+public_reset_guides
+    - id: prev_deep_shallow_at
+      confidence: low
+      when:
+        prev_final_game_gte: 500
+        first_at_hit_game_lte: 350
+        first_at_hit_game_gt: 10
+      reason: 前日final500G+×当日AT初当≤350G（リセ/据えどちらも打ちやすい帯）
+      source: ptown+user_field_knowledge
+    - id: prev_deep_shallow_cz
+      confidence: low
+      when:
+        prev_final_game_gte: 500
+        first_cz_hit_game_lte: 350
+        first_cz_hit_game_gt: 10
+      reason: 前日final500G+×当日CZ初当≤350G（リセ/据えどちらも打ちやすい帯）
+      source: ptown+user_field_knowledge
+
+ptown_signals:
+  available_now:
+    - fg_new
+    - total_g
+    - first_data_date / days_since_first
+    - install_date（手動）
+    - first_hit_game_proxy
+    - first_cz_hit_game_proxy
+    - first_at_hit_game_proxy
+    - first_reg_hit_game_proxy
+    - prev_final_game（annotate時に前日最終G）
+  principle: >
+    リセ判別はパチタウン列と仕様系ソースを優先する。
+    ハイエナ記事は狙い目ライン用。判別ロジックの主根拠にしない。
+
+# リセット恩恵・短縮のメモ（仕様系／公開まとめ由来のメモ置き場）。
+# ハイエナ狙い目記事のGは参考併記可だが、判別閾値の正本ではない。
+# hist_signature: pending = 履歴での見え方が未確認（自動 medium にしない）
+reset_benefit_notes:
+  - machine: tokyo_ghoul
+    benefit: CZ天井200G+αに短縮（設定変更時）
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: confirmed  # ユーザー: 前兆込みで履歴だいたい230 → ≤250
+  - machine: monhan_rise
+    benefit: 朝一1回目ボーナス約50%金冠・クエストテーブル75%以上で天国準備以上など
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: pending
+  - machine: kaguya_love_war
+    benefit: 800G＋αに短縮 → ボーナス
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: confirmed  # ユーザー: グール同様に medium 化OK（2026-08-13）
+  - machine: god_eater_resurrection
+    benefit: 600G＋α天井短縮 → AT
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: confirmed  # ユーザー: グール同様に medium 化OK（2026-08-13）
+  - machine: monkey_turn_v
+    benefit: 495G天井・4周期に短縮
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: pending
+  - machine: hokuto_tenseisyo2
+    benefit: 最大天井1280あべし短縮／シャッター要注目
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: pending
+  - machine: kabaneri_kaimon
+    benefit: ゲーム数天井596G・周期最大4に短縮
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: pending
+  - machine: okidoki_duo
+    benefit: 約50%で通常B or チャンスモード
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: pending
+  - machine: tokyo_revengers
+    benefit: 天井900G＋α短縮 → AT
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: confirmed  # ユーザー: グール同様に medium 化OK（2026-08-13）
+  - machine: monogatari
+    benefit: 天井600G短縮 → AT
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: pending  # ぱちタウン: AT=0 / ANY浅い。記事のみでは未確定
+  - machine: valvrave2
+    benefit: 設定変更時のモード／抽選優遇（詳細は仕様サイト）
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: pending
+  - machine: azur_lane
+    benefit: スルー天井が最大7回目に短縮
+    source_class: spec_public
+    source_url: https://slomame.com/archives/5524
+    hist_signature: pending
+  - machine: toaru_index2
+    benefit: CZ間200G / AT間777Gに短縮
+    source_class: wasaru_article
+    hist_signature: confirmed  # ユーザー: グール同様CZ短縮型OK（2026-08-13）
+  - machine: tondemo_skill
+    benefit: ST間天井650Gに短縮（通常1000G+α）
+    source_class: wasaru_article
+    hist_signature: pending  # Hist未取得
+  - machine: street_fighter6
+    benefit: FB間天井900G（液晶）に短縮（通常1000G+α）
+    source_class: wasaru_article
+    hist_signature: pending
+  - machine: biohazard_re3
+    benefit: リセ時AT天井650G+αに短縮（通常1000G+α）
+    source_class: spec_and_hyena_ref
+    hist_signature: pending  # ぱちタウン: ANYほぼ≤1G REGノイズ。CZ/AT再取得優先
+  - machine: takt_op_destiny
+    benefit: 設定変更時 CZ間300G / AT間699Gに短縮
+    source_class: spec_public
+    hist_signature: confirmed  # ユーザー: グール同様CZ短縮型OK（2026-08-13）
+  - machine: gundam_unicorn_kakusei_drive
+    benefit: リセ後CZ間400Gに短縮
+    source_class: spec_and_hyena_ref
+    hist_signature: confirmed  # ユーザー: グール同様CZ短縮型OK（2026-08-13）
+  - machine: koukaku_shell
+    benefit: リセ後CZ間400Gに短縮
+    source_class: spec_and_hyena_ref
+    hist_signature: confirmed  # ユーザー: グール同様CZ短縮型OK（2026-08-13）
+  - machine: shinuchi_yoshimune
+    benefit: リセ後AT間1000Gに短縮（通常1500／上位後700）
+    source_class: spec_and_hyena_ref
+    hist_signature: pending  # Hist不足＋帯が広すぎ
+  - machine: nangoku_sp
+    benefit: リセ時ボーナス間500G+αに短縮（通常799G+α）
+    source_class: spec_and_hyena_ref
+    hist_signature: pending  # n=2・REGノイズ
+  - machine: sengoku_otome5
+    benefit: リセ後AT間650G+αに短縮（通常999G+α）
+    source_class: spec_and_hyena_ref
+    hist_signature: pending  # ぱちタウン: ANYほぼREGノイズ。AT浅い
+  - machine: karakuri_circus2
+    benefit: リセ後CZ間が浅い（狙い目100G〜・短縮天井Gは非公開）
+    source_class: spec_and_hyena_ref
+    hist_signature: pending
+  - machine: enen_fireforce2
+    benefit: リセ後ボーナス間650Gに短縮（通常850G）
+    source_class: hall_and_spec
+    hist_signature: pending  # AT med~180で650帯の根拠不足
+  - machine: bigdream
+    benefit: リセ/上位後AT間999G+αに短縮（通常1499G）
+    source_class: spec_and_hyena_ref
+    hist_signature: pending  # ≤1049は広すぎ・上位後混在。据え誤判定リスク
+    hist_caution: 上位AT後も999短縮のため据え誤判定あり得る
+  - machine: sao2_online2
+    benefit: リセ後CZ間256Gに短縮
+    source_class: spec_and_hyena_ref
+    hist_signature: confirmed  # ユーザー: CZ間256G+α（2026-08-13）＋記事
+    hist_caution: BB=CZ / AT150枚スタート（Hist解釈は別途対応済）
+  - machine: juggler_family
+    benefit: なし（Aタイプ・天井短縮ハイエナ対象外が基本）
+    source_class: spec_public
+    hist_signature: n/a
+
+machines:
+  - id: million_god_kiseki
+    match_cd_kisyu: ["99120358"]
+    match_name_any: ["ミリオンゴッド", "神々の軌跡", "ﾐﾘｵﾝｺﾞｯﾄﾞ"]
+    auto_signals: []  # 初見日は defaults
+    visual_signals:
+      - lcd_menu_history
+      - prev_symbol_v_red7_god
+      - gaea_stage_transition
+    allow_low_total_g_auto: false
+    notes: |
+      自動は導入/fg_new/初見日。液晶メニュー・前回図柄は目視。
+      記事: リセ後80/160/400G狙いは is_reset 前提。
+
+  - id: yoshimune
+    match_name_any: ["吉宗", "よしむね", "ﾖｼﾑﾈ", "真打吉宗"]
+    auto_signals:
+      - id: ptown_at_ceiling_reset_band_hint
+        confidence: low
+        when: { first_at_hit_game_lte: 1050, first_at_hit_game_gt: 10 }
+        reason: AT初当がリセ1000G+α帯（記事あり。帯広＋Hist不足のため low）
+        source: ptown_hist+wasaru_ceiling
+    visual_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      ヲ猿: AT間1500／リセ1000／上位後700。medium はぱちタウン/現場確認後。
+      初見日は defaults。
+
+  - id: tokyo_ghoul
+    match_cd_kisyu: ["99120279"]
+    match_name_any: ["東京喰種", "トーキョーグール", "東京ｸﾞｰﾙ", "東京グール", "L東京喰種"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_cz_reset_precursor_band
+        confidence: medium
+        when: { first_cz_hit_game_lte: 250 }
+        reason: CZ初当がリセCZ200＋前兆帯（履歴だいたい230G、閾値≤250確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    against_signals: []
+    visual_signals:
+      - reset_suggestion_color
+    allow_low_total_g_auto: false
+    notes: |
+      CZ天井200G+前兆でHist~230G（ユーザー確認済）。REG初当は見ない。
+      初見日は defaults。
+
+  - id: biohazard_re3
+    match_name_any: ["バイオハザード", "BIOHAZARD", "ﾊﾞｲｵ", "RE:3", "RE3"]
+    auto_signals: []
+    visual_signals:
+      - upper_cz_fail_lcd
+    allow_low_total_g_auto: false
+    notes: |
+      本天井1000／リセ650（記事）。Hist: REG≈CZ / AT/ART≈AT（parser対応済）。
+      ぱちタウン実測では当日Histがループ1G優勢で、AT初当>10Gがほぼ無い。
+      → 650帯の medium は未採用。CZ/ATが深い日が溜まったら再判定。初見日は defaults。
+
+  - id: takt_op_destiny
+    match_name_any: ["タクトオーパス", "タクト", "takt", "ﾀｸﾄ"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_cz_reset_ceiling_band
+        confidence: medium
+        when: { first_cz_hit_game_lte: 350, first_cz_hit_game_gt: 10 }
+        reason: CZ初当がリセCZ300＋α帯（閾値≤350、ユーザー確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    visual_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      設定変更時 CZ300 / AT699。CZ初当≤350を medium。
+      AT側は別途。初見日は defaults。
+
+  - id: sao2_online2
+    match_cd_kisyu: ["226050001", "99120371"]
+    match_name_any: ["ソードアート", "オンラインⅡ", "オンラインII", "ｿｰﾄﾞｱｰﾄ"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_cz_reset_ceiling_band
+        confidence: medium
+        when: { first_cz_hit_game_lte: 306, first_cz_hit_game_gt: 10 }
+        reason: CZ初当がリセCZ間256G＋α帯（閾値≤306、ユーザー確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    visual_signals:
+      - lcd_menu_through
+    allow_low_total_g_auto: false
+    notes: |
+      履歴: BB=CZ / AT150枚スタート（through側で対応済）。
+      リセ後CZ間256G短縮。CZ初当≤306を medium。初見日は defaults。
+
+  - id: shinuchi_yoshimune
+    match_name_any: ["真打吉宗", "真打 吉宗"]
+    auto_signals:
+      - id: ptown_at_ceiling_reset_band_hint
+        confidence: low
+        when: { first_at_hit_game_lte: 1050, first_at_hit_game_gt: 10 }
+        reason: AT初当がリセ1000G+α帯（記事あり。帯広＋Hist不足のため low）
+        source: ptown_hist+wasaru_ceiling
+    allow_low_total_g_auto: false
+    notes: |
+      yoshimune と重複マッチ可。medium はぱちタウン/現場確認後。初見日は defaults。
+
+  - id: gundam_unicorn_kakusei_drive
+    match_name_any: ["ガンダムユニコーン", "ユニコーン", "覚醒DRIVE", "ｶﾞﾝﾀﾞﾑ"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_cz_reset_ceiling_band
+        confidence: medium
+        when: { first_cz_hit_game_lte: 450, first_cz_hit_game_gt: 10 }
+        reason: CZ初当がリセCZ400＋α帯（閾値≤450、ユーザー確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    allow_low_total_g_auto: false
+    notes: |
+      変後CZ間400G短縮（UC2ソース）。CZ初当≤450を medium。
+      初見日は defaults。
+
+  - id: koukaku_shell
+    match_cd_kisyu: ["225120004"]
+    match_name_any: ["攻殻機動隊", "ｺｳｶｸ"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_cz_reset_ceiling_band
+        confidence: medium
+        when: { first_cz_hit_game_lte: 450, first_cz_hit_game_gt: 10 }
+        reason: CZ初当がリセCZ400＋α帯（閾値≤450、ユーザー確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    visual_signals:
+      - senmetsu_mode_lcd
+    allow_low_total_g_auto: false
+    notes: |
+      リセ後CZ間400G短縮。CZ初当≤450を medium。
+      モードB/C/Dは液晶目視。初見日は defaults。
+
+  - id: karakuri_circus2
+    match_cd_kisyu: ["99120372", "99120142"]
+    match_name_any: ["からくりサーカス", "からサー", "ｶﾗｸﾘ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      リセ後CZ間狙い目は100G〜（短縮天井Gではない）。
+      履歴初当シグネチャ未確認。初見日は defaults。
+
+  - id: tokyo_revengers
+    match_cd_kisyu: ["99120327"]
+    match_name_any: ["東京リベンジャーズ", "東リベ", "ﾄｰｷｮｰﾘﾍﾞ", "東京ﾘﾍﾞ"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_at_reset_ceiling_band
+        confidence: medium
+        when: { first_at_hit_game_lte: 950, first_at_hit_game_gt: 10 }
+        reason: AT初当がリセ天井900G+α帯（閾値≤950、ユーザー確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    visual_signals:
+      - cycle_pt_lcd
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時天井900G+α短縮。
+      AT初当≤950を medium（REGノイズ除外のため >10）。初見日は defaults。
+
+  - id: enen_fireforce2
+    match_name_any: ["炎炎ノ消防隊", "炎炎", "ｴﾝｴﾝ"]
+    auto_signals:
+      - id: ptown_at_ceiling_reset_band_hint
+        confidence: low
+        when: { first_at_hit_game_lte: 700, first_at_hit_game_gt: 10 }
+        reason: AT/ボーナス初当がリセ650+α帯（店内あり。Hist浅めで low）
+        source: ptown_hist+hall_spec
+    allow_low_total_g_auto: false
+    notes: |
+      通常850／リセ650。ぱちタウン AT med~180で medium 未達。初見日は defaults。
+
+  - id: sengoku_otome5
+    match_name_any: ["戦国乙女", "乙女5", "ｾﾝｺﾞｸｵﾄﾒ"]
+    auto_signals:
+      - id: ptown_at_ceiling_reset_band_hint
+        confidence: low
+        when: { first_at_hit_game_lte: 700, first_at_hit_game_gt: 10 }
+        reason: AT初当がリセ650+α帯（記事あり。REGノイズ多いため low）
+        source: ptown_hist+wasaru_ceiling
+    visual_signals:
+      - miko_pt_lcd
+    allow_low_total_g_auto: false
+    notes: |
+      通常999／リセ650。ぱちタウン ANY は REG≤3G 優勢。AT分離後に再判定。
+      初見日は defaults。
+
+  - id: kabaneri_kaimon
+    match_cd_kisyu: ["99120354"]
+    match_name_any: ["カバネリ", "海門", "ｶﾊﾞﾈﾘ"]
+    auto_signals:
+      - id: ptown_at_ceiling_reset_band_hint
+        confidence: low
+        when: { first_at_hit_game_lte: 646, first_at_hit_game_gt: 10 }
+        reason: AT初当が596G+α帯（短縮天井+50G。据え誤判定あり得る）
+        source: ptown_hist+spec_public
+    visual_signals:
+      - lcd_manual
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時 ゲーム数天井596G・周期最大4に短縮。
+      AT初当 proxy のみ low ヒント。medium 化は現場確認後。
+
+  - id: nangoku_sp
+    match_name_any: ["南国育ち", "南国SPECIAL", "ﾅﾝｺﾞｸ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      通常799／リセ500（記事）。ぱちタウン n不足・REGノイズ。未自動。初見日は defaults。
+
+  - id: hokuto_tenseisyo2
+    match_cd_kisyu: ["99120122"]
+    match_name_any: ["北斗の拳", "転生の章", "ｽﾏｽﾛ北斗", "Lｽﾏｽﾛ北斗", "ﾎｸﾄ"]
+    auto_signals: []
+    visual_signals:
+      - shutter_discrimination
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 転生2は最大天井1280あべし短縮・シャッター要注目。
+      判別は示唆・シャッター目視が主。
+
+  - id: monkey_turn_v
+    match_name_any: ["モンキーターン", "ﾓﾝｷｰ"]
+    auto_signals:
+      - id: ptown_at_ceiling_reset_band_hint
+        confidence: low
+        when: { first_at_hit_game_lte: 545, first_at_hit_game_gt: 10 }
+        reason: AT初当が495G+α帯（短縮天井+50G。据え誤判定あり得る）
+        source: ptown_hist+spec_public
+    visual_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時 495G天井・4周期に短縮。
+      AT初当 proxy のみ low ヒント。medium 化は現場確認後。
+
+  - id: kaguya_love_war
+    match_name_any: ["かぐや様", "かぐや", "ｶｸﾞﾔ"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_at_reset_ceiling_band
+        confidence: medium
+        when: { first_at_hit_game_lte: 850, first_at_hit_game_gt: 10 }
+        reason: AT初当がリセ天井800G+α帯（閾値≤850、ユーザー確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    visual_signals:
+      - chance_me_count
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時 800G+α短縮。
+      AT初当≤850を medium（REGノイズ除外のため >10）。初見日は defaults。
+      チャンス目回数は液晶/目視寄り。
+
+  - id: valvrave2
+    match_cd_kisyu: ["99120336", "225090005", "99120103"]
+    match_name_any: ["ヴァルヴレイヴ", "ｳﾞｧﾙｳﾞﾚｲｳﾞ", "革命機"]
+    auto_signals: []
+    visual_signals:
+      - magius_lcd
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時のモード/抽選優遇あり。マギウスは液晶必須。
+      履歴初当シグネチャ未確認。
+
+  - id: monhan_rise
+    match_cd_kisyu: ["224100000", "99120258"]
+    match_name_any: ["モンスターハンターライズ", "モンハンライズ", "ﾓﾝｽﾀｰﾊﾝﾀｰ", "ﾓﾝﾊﾝ"]
+    auto_signals: []
+    visual_signals:
+      - quest_through_lcd
+      - gold_crown
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 朝一1回目ボーナス約50%金冠・クエストテーブル75%以上で天国準備以上など。
+      クエストスルーは目視。履歴初当シグネチャ未確認。
+
+  - id: okidoki_duo
+    match_cd_kisyu: ["99120342"]
+    match_name_any: ["沖ドキ", "沖ﾄﾞｷ", "ｵｷﾄﾞｷ", "沖ドキ!DUO", "沖ﾄﾞｷ!DUO"]
+    auto_signals: []
+    visual_signals:
+      - heaven_mode
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時 約50%で通常B or チャンスモード。
+      天国スルーはREG履歴と一致せず自動にしない。
+
+  - id: bigdream
+    match_cd_kisyu: ["99120367", "226040003"]
+    match_name_any: ["ビッグドリーム", "ﾋﾞｯｸﾞﾄﾞﾘｰﾑ", "BIG DREAM", "Golden Pusher"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      通常1499／リセ・上位後999（記事）。≤1049帯は広すぎ＋上位後混在のため未自動。
+      初見日は defaults。
+
+  - id: god_eater_resurrection
+    match_cd_kisyu: ["99120230", "224060000"]
+    match_name_any: ["ゴッドイーター", "ｺﾞｯﾄﾞｲｰﾀｰ", "リザレクション"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_at_reset_ceiling_band
+        confidence: medium
+        when: { first_at_hit_game_lte: 650, first_at_hit_game_gt: 10 }
+        reason: AT初当がリセ天井600G+α帯（閾値≤650、ユーザー確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時 600G+α天井短縮 → AT(アラガミバースト)。
+      AT初当≤650を medium（REGノイズ除外のため >10）。初見日は defaults。
+
+  - id: monogatari
+    match_cd_kisyu: ["99120339", "225110001"]
+    match_name_any: ["化物語", "ﾊﾞｹﾓﾉｶﾞﾀﾘ"]
+    auto_signals:
+      - id: ptown_at_ceiling_reset_band_hint
+        confidence: low
+        when: { first_at_hit_game_lte: 650, first_at_hit_game_gt: 10 }
+        reason: AT初当がリセ600G+α帯（公開まとめあり。AT列不足のため low）
+        source: ptown_hist+spec_public
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時 天井600G短縮 → AT。
+      ぱちタウンは AT=0 / ANY浅い。medium は AT 列が揃ってから。初見日は defaults。
+
+  - id: magireco
+    match_cd_kisyu: ["225030000"]
+    match_name_any: ["マギアレコード", "まどか☆マギカ外伝", "ﾏｷﾞｱﾚｺｰﾄﾞ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。履歴初当未確認。
+
+  - id: onimusha3
+    match_cd_kisyu: ["99120325"]
+    match_name_any: ["新鬼武者", "鬼武者3", "ｵﾆﾑｼｬ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: azur_lane
+    match_cd_kisyu: ["99120318", "225070003"]
+    match_name_any: ["アズールレーン", "ｱｽﾞｰﾙﾚｰﾝ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: スルー天井が最大7回目に短縮。
+      履歴初当シグネチャ未確認。
+
+  - id: bangou
+    match_cd_kisyu: ["99120302", "225050007"]
+    match_name_any: ["いざ！番長", "いざ!番長", "番長"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: juggler_family
+    match_name_any: ["ジャグラー", "ｼﾞｬｸﾞﾗｰ", "マイジャグ", "ﾏｲｼﾞｬｸﾞ", "ゴーゴージャグ", "ファンキー", "ハッピージャグ", "ウルトラミラクル"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      Aタイプ。設定変更の「天井短縮ハイエナ」対象外が基本。
+      初見日／fg_new の共通判定のみ。機種別履歴シグネチャは置かない。
+
+  - id: tekken6
+    match_cd_kisyu: ["99120344"]
+    match_name_any: ["鉄拳6", "ﾃｯｹﾝ6"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 鉄拳pt天井最大500G+α短縮／青7BIGスルー2連続に短縮。
+      履歴初当シグネチャ未確認。
+
+  - id: mushoku_tensei
+    match_cd_kisyu: ["99120340"]
+    match_name_any: ["無職転生", "ﾑｼｮｸﾃﾝｾｲ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: ボーナス間/AT間のステージチェンジ天井短縮。
+      履歴初当シグネチャ未確認。
+
+  - id: kyoko_suiri
+    match_cd_kisyu: ["226030003"]
+    match_name_any: ["虚構推理", "ｷｮｺｳｽｲﾘ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 設定変更時 1000G→300 or 700G短縮（スロベース等）。
+      履歴初当シグネチャ未確認。判別は前日Gとの整合も使う。
+
+  - id: prism_nana
+    match_cd_kisyu: ["225110002"]
+    match_name_any: ["プリズムナナ", "ﾌﾟﾘｽﾞﾑﾅﾅ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 天井555G+α短縮・通常B以上（最大5周期）。
+      履歴初当シグネチャ未確認。
+
+  - id: super_blackjack
+    match_cd_kisyu: ["225010000"]
+    match_name_any: ["スーパーブラックジャック", "ブラックジャック", "SBJ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      公開まとめ: 天井666G+α短縮（スイカ天井回数も少なめ選ばれやすい）。
+      履歴初当シグネチャ未確認。
+
+  - id: tolove_darkness
+    match_cd_kisyu: ["225040003"]
+    match_name_any: ["ToLOVE", "とらぶる", "ダークネス"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ時天井短縮あり（公開まとめ）。履歴初当未確認。
+
+  - id: rio_ace2
+    match_cd_kisyu: ["226040001", "99120369"]
+    match_name_any: ["スーパーリオエース", "リオエース", "ﾘｵｴｰｽ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: hanabi
+    match_cd_kisyu: ["99120351", "225120002"]
+    match_name_any: ["ハナビ", "ﾊﾅﾋﾞ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: yormungand
+    match_cd_kisyu: ["99120364"]
+    match_name_any: ["ヨルムンガンド", "ﾖﾙﾑﾝｶﾞﾝﾄﾞ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: sengoku_collection6
+    match_cd_kisyu: ["226060001", "99120376"]
+    match_name_any: ["戦国コレクション", "戦国ｺﾚ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: yabachiba
+    match_cd_kisyu: ["226060002", "99120375"]
+    match_name_any: ["ヤバチバ", "ﾔﾊﾞﾁﾊﾞ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: birdie_wing
+    match_cd_kisyu: ["99120370", "226050002"]
+    match_name_any: ["BIRDIE WING", "バーディーウイング", "ﾊﾞｰﾃﾞｨｰ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: disk_up_ultraremix
+    match_cd_kisyu: ["224120006", "99120277"]
+    match_name_any: ["ディスクアップ ULTRAREMIX", "ﾃﾞｨｽｸｱｯﾌﾟULTRAREMIX", "ULTRAREMIX"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: akudama_drive
+    match_cd_kisyu: ["99120357", "226030002"]
+    match_name_any: ["アクダマドライブ", "ｱｸﾀﾞﾏﾄﾞﾗｲﾌﾞ", "アクダマ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: clea_hihouden
+    match_cd_kisyu: ["225080003", "99120322"]
+    match_name_any: ["クレアの秘宝伝", "ｸﾚｱの秘宝伝", "クレア"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: isekai_quartet
+    match_cd_kisyu: ["226030004", "99120360"]
+    match_name_any: ["異世界かるてっと", "かるてっと"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: hanahana_houshou
+    match_cd_kisyu: ["99120026"]
+    match_name_any: ["ハナハナ", "ﾊﾅﾊﾅ", "鳳凰天翔"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: Aタイプ寄り。初見日はdefaults。機種別履歴シグネチャなし。
+
+  - id: toaru_index2
+    match_cd_kisyu: ["226060012", "99120381"]
+    match_name_any: ["とある魔術の禁書目録", "禁書目録", "ｲﾝﾃﾞｯｸｽ"]
+    hist_signature_confirmed_by: user_field_knowledge
+    auto_signals:
+      - id: ptown_cz_reset_ceiling_band
+        confidence: medium
+        when: { first_cz_hit_game_lte: 250, first_cz_hit_game_gt: 10 }
+        reason: CZ初当がリセCZ間200＋α帯（閾値≤250、ユーザー確認済）
+        source: ptown_hist+user_confirmed
+        confirmed_by: user
+    allow_low_total_g_auto: false
+    notes: |
+      ヲ猿: リセ時CZ間=200G、AT間=777G。CZ初当≤250を medium（グール同型）。
+      AT777側は別途。初見日は defaults。
+
+  - id: street_fighter6
+    match_cd_kisyu: ["99120385", "226060014"]
+    match_name_any: ["ストリートファイター6", "ｽﾄﾘｰﾄﾌｧｲﾀｰ6", "スト6"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      ヲ猿: FB間1000G+α（リセ900液晶）。FB3スルー=4回目勝利濃厚。
+      上位後=0〜5G RB（大抵2G）。Hist FBスルーはRB代理要目視。
+
+  - id: lotus
+    match_cd_kisyu: ["99120377", "226060005"]
+    match_name_any: ["ローティス", "ﾛｰﾃｨｽ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: ultraman_final
+    match_cd_kisyu: ["226060006", "99120382"]
+    match_name_any: ["ULTRAMAN", "ウルトラマン"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: shake_bonus_trigger
+    match_cd_kisyu: ["225090004", "99120328"]
+    match_name_any: ["SHAKE BONUS TRIGGER", "シェイク"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: kerotto5
+    match_cd_kisyu: ["226060004", "99120380"]
+    match_name_any: ["ケロット5", "ｹﾛｯﾄ5", "ケロット"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: thunder_v
+    match_cd_kisyu: ["226020001", "99120355"]
+    match_name_any: ["サンダーV", "ｻﾝﾀﾞｰV"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: alex_bright
+    match_cd_kisyu: ["225060000", "99120310"]
+    match_name_any: ["アレックス ブライト", "アレックスブライト", "アレックス", "ｱﾚｯｸｽ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: fujiko_bt
+    match_cd_kisyu: ["225110005", "99120341"]
+    match_name_any: ["不二子", "ﾌｼﾞｺ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: yajikita3
+    match_cd_kisyu: ["99120384", "226060007"]
+    match_name_any: ["やじきた", "ﾔｼﾞｷﾀ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: umineko2
+    match_cd_kisyu: ["99120348", "225120001"]
+    match_name_any: ["うみねこ", "ｳﾐﾈｺ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: jashin_chan
+    match_cd_kisyu: ["99120387", "226060009"]
+    match_name_any: ["邪神ちゃん", "ｼﾞｬｼﾝ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: revue_starlight
+    match_cd_kisyu: ["225020001", "99120276"]
+    match_name_any: ["レヴュースタァライト", "ﾚｳﾞｭｰｽﾀｧﾗｲﾄ", "スタァライト"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: zenigata5
+    match_cd_kisyu: ["99120331"]
+    match_name_any: ["主役は銭形", "銭形5", "ｾﾞﾆｶﾞﾀ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: eva_yakusoku
+    match_cd_kisyu: ["225060001", "99120315"]
+    match_name_any: ["ヱヴァンゲリヲン", "エヴァンゲリオン", "約束の扉", "ｴｳﾞｧ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: animal_slot_docchi
+    match_cd_kisyu: ["99120362", "226030008"]
+    match_name_any: ["アニマルスロット", "ドッチ", "ｱﾆﾏﾙｽﾛｯﾄ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: basilisk_kizuna2
+    match_cd_kisyu: ["223110002"]
+    match_name_any: ["バジリスク", "絆2", "ﾊﾞｼﾞﾘｽｸ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: world_dai_star
+    match_cd_kisyu: ["99120379"]
+    match_name_any: ["ワールドダイスター", "ﾜｰﾙﾄﾞﾀﾞｲｽﾀｰ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: bofuri
+    match_cd_kisyu: ["99120228", "224040006"]
+    match_name_any: ["防振り", "ぼうふり", "防御力に極振り", "極振り"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: girls_und_panzer
+    match_cd_kisyu: ["99120198"]
+    match_name_any: ["ガールズ&パンツァー", "ｶﾞｰﾙｽﾞ&ﾊﾟﾝﾂｧｰ", "ガルパン"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: shaman_king
+    match_cd_kisyu: ["99120281"]
+    match_name_any: ["シャーマンキング", "ｼｬｰﾏﾝｷﾝｸﾞ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: nanatsu_maken
+    match_cd_kisyu: ["99120274", "224120005"]
+    match_name_any: ["七つの魔剣", "魔剣が支配"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: devil_may_cry5
+    match_cd_kisyu: ["99120300"]
+    match_name_any: ["デビルメイクライ", "ﾃﾞﾋﾞﾙﾒｲｸﾗｲ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: versus_revise
+    match_cd_kisyu: ["99120036"]
+    match_name_any: ["バーサスリヴァイズ", "ﾊﾞｰｻｽﾘｳﾞｧｲｽﾞ", "バーサス"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: super_binmusume
+    match_cd_kisyu: ["99120388"]
+    match_name_any: ["すーぱぁびん娘", "すｰぱぁびん娘", "びん娘"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: toaru_railgun2
+    match_cd_kisyu: ["225090006"]
+    match_name_any: ["超電磁砲", "とある科学"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: nyanko_daisenso
+    match_cd_kisyu: ["224120004"]
+    match_name_any: ["にゃんこ大戦争", "にゃんこ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: granbelm
+    match_cd_kisyu: ["223070004"]
+    match_name_any: ["グランベルム"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: jabami_yumeko
+    match_cd_kisyu: ["223050009"]
+    match_name_any: ["蛇喰夢子", "賭ケグルイ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: eureka_seven
+    match_cd_kisyu: ["223100004"]
+    match_name_any: ["エウレカセブン", "交響詩篇"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: gin_eiden
+    match_cd_kisyu: ["225110000"]
+    match_name_any: ["銀河英雄伝説", "Die Neue These"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: lovejo3
+    match_cd_kisyu: ["223100011"]
+    match_name_any: ["ラブ嬢", "ﾗﾌﾞ嬢"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: リセ恩恵は公開まとめ要確認。初見日はdefaults。
+
+  - id: tondemo_skill
+    match_cd_kisyu: ["99120386"]
+    match_name_any: ["とんでもスキル", "とんでもｽｷﾙ", "とんスキ", "放浪メシ"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: |
+      ヲ猿: リセ時ST間650（通常1000）。ぱちタウン Hist 未取得のため未自動。
+      初見日は defaults。
+
+  - id: disk_up2
+    match_cd_kisyu: ["99120033", "221120001"]
+    match_name_any: ["ディスクアップ2", "ﾃﾞｨｽｸｱｯﾌﾟ2"]
+    auto_signals: []
+    allow_low_total_g_auto: false
+    notes: ULTRAREMIXとは別機種コード。初見日はdefaults。

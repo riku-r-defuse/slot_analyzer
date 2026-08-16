@@ -1,0 +1,253 @@
+# スマスロ 攻殻機動隊 — モード別CZ間天井（ヲ猿・104%ライン）
+# hist: reg_through_count＝CZスルー（REG/RB/CZ連続）。ユーザー確認 2026-08-09
+# モードB/C/Dは液晶示唆要。ネットでモード未取得のため要目視でDiscord通知
+article_id: koukaku_cz_ceiling
+title: モード別ＣＺ間天井期待値
+machine: koukaku_shell
+cd_kisyu: "225120004"
+strategy: cz_ceiling_mode_104
+status: curated
+
+match_name_any:
+  - 攻殻機動隊
+  - ｺｳｶｸｷﾄﾞｳﾀｲ
+  - L攻殻機動隊
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - diff_coins
+  - reg_through_count
+blocked_fields:
+  - senmetsu_mode
+  - at_interval_g
+
+ceiling:
+  cz_interval_g: 550
+  cz_reset_short_g: 400
+  at_interval_g: 999
+  at_reset_short_g: 699
+  note: CZ間550G+α（変後400）/ AT間999G+α（変後699）
+
+notify_rules:
+  - id: koukaku_cz_through_4
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 4
+      final_game_gte: 1
+    payout_pct: 110
+    discord_label: 【S】着いたらCZスルー4か（なら1G〜）
+    reason: "スルー4はモード見なくても~110%"
+    yame: 次回CZ/ATが出たら1Gでヤメ
+
+  - id: koukaku_cz_through_3
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 3
+      reg_through_lte: 3
+      final_game_gte: 230
+    payout_pct: 104
+    discord_label: 【A】着いたらCZスルー3か（230G〜）
+    reason: "スルー3は230G〜で手堅く~104%"
+    yame: 次回CZ/ATが出たら1Gでヤメ
+
+  - id: koukaku_cz_hamari_550
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 550
+    payout_pct: 104
+    discord_label: 【D】着いたらCZ間天井か（550G〜）
+    reason: "0スルーでも550G〜なら手堅い天井"
+    yame: 次回CZ/ATが出たら1Gでヤメ
+    manual_check:
+      - AT間400G未満からの打ち出し想定（記事前提）
+
+partial_rules:
+  - id: koukaku_cz_through_2
+    status: partial
+    priority: high
+    requires:
+      - reg_through_count
+      - diff_coins
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+    payout_pct: 104
+    discord_label: 【B】着いたらCZスルー2か（差枚で打ち始めG）
+    reason: "スルー2は差枚帯で打ち始めGが変わる"
+    yame: 次回CZ/ATが出たら1Gでヤメ
+    bands:
+      - { diff_min: 500, diff_max: 99999, final_game_gte: 210 }
+      - { diff_min: -500, diff_max: 499, final_game_gte: 240 }
+      - { diff_min: -3000, diff_max: -501, final_game_gte: 250 }
+
+  - id: koukaku_cz_mode_a_through_1
+    status: partial
+    priority: high
+    requires:
+      - reg_through_count
+      - diff_coins
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+    payout_pct: 104
+    discord_label: 【C】着いたらCZ1スルー・モードA想定か
+    reason: "モードA想定の差枚帯。B/C/Dならもっと浅い"
+    yame: 次回CZ/ATが出たら1Gでヤメ
+    manual_check:
+      - デフォルト/モードA示唆ならこの表。B/C/Dはもっと浅い
+    bands:
+      - { diff_min: 500, diff_max: 99999, final_game_gte: 250 }
+      - { diff_min: -500, diff_max: 499, final_game_gte: 400 }
+      - { diff_min: -3000, diff_max: -501, final_game_gte: 430 }
+
+  - id: koukaku_cz_reset_400
+    status: partial
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 400
+    payout_pct: 104
+    discord_label: 【D】着いたらリセ後CZ間か（400G〜）
+    reason: "リセ後はCZ間が短縮。400G〜"
+    yame: 次回CZ/ATが出たら1Gでヤメ
+    manual_check:
+      - 設定変更短縮400G+α想定
+
+blocked_rules: []
+
+visual_rules:
+  # --- CZ1スルー モードB（通常B以上濃厚示唆時） ---
+  - id: koukaku_mode_b_t1_plus
+    status: visual
+    priority: high
+    requires: [reg_through_count, diff_coins]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      diff_coins_min: 500
+      final_game_gte: 150
+    payout_pct: 104
+    discord_label: 【要目視/B】攻殻 CZ1スルー・モードB 差枚500+ 150G〜
+    yame: 次回CZ/AT/白の境界抜け後1Gヤメ
+    manual_check:
+      - AT終了/隠しPUSHで「通常B以上濃厚」ならこの表
+
+  - id: koukaku_mode_b_t1_mid
+    status: visual
+    priority: high
+    requires: [reg_through_count, diff_coins]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      diff_coins_min: -500
+      diff_coins_max: 499
+      final_game_gte: 270
+    payout_pct: 104
+    discord_label: 【要目視/B】攻殻 CZ1スルー・モードB 差枚-500〜499 270G〜
+    yame: 次回CZ/AT/白の境界抜け後1Gヤメ
+    manual_check:
+      - 通常B以上濃厚示唆を確認してから
+
+  - id: koukaku_mode_b_t1_minus
+    status: visual
+    priority: high
+    requires: [reg_through_count, diff_coins]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      diff_coins_min: -3000
+      diff_coins_max: -501
+      final_game_gte: 300
+    payout_pct: 104
+    discord_label: 【要目視/B】攻殻 CZ1スルー・モードB 差枚-3000〜-501 300G〜
+    yame: 次回CZ/AT/白の境界抜け後1Gヤメ
+    manual_check:
+      - 通常B以上濃厚示唆を確認してから
+
+  # --- CZ1スルー モードC（通常C以上濃厚示唆時） ---
+  - id: koukaku_mode_c_t1_plus
+    status: visual
+    priority: high
+    requires: [reg_through_count, diff_coins]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      diff_coins_min: 500
+      final_game_gte: 1
+    payout_pct: 104
+    discord_label: 【要目視/S】攻殻 CZ1スルー・モードC 差枚500+ 1G〜（かなり甘い）
+    yame: 次回CZ/AT/白の境界抜け後1Gヤメ
+    manual_check:
+      - 「通常C以上濃厚」示唆必須
+
+  - id: koukaku_mode_c_t1_mid
+    status: visual
+    priority: high
+    requires: [reg_through_count, diff_coins]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      diff_coins_min: -500
+      diff_coins_max: 499
+      final_game_gte: 30
+    payout_pct: 104
+    discord_label: 【要目視/C】攻殻 CZ1スルー・モードC 差枚-500〜499 30G〜
+    yame: 次回CZ/AT/白の境界抜け後1Gヤメ
+    manual_check:
+      - 通常C以上濃厚示唆を確認してから
+
+  - id: koukaku_mode_c_t1_minus
+    status: visual
+    priority: high
+    requires: [reg_through_count, diff_coins]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      diff_coins_min: -3000
+      diff_coins_max: -501
+      final_game_gte: 50
+    payout_pct: 104
+    discord_label: 【要目視/C】攻殻 CZ1スルー・モードC 差枚-3000〜-501 50G〜
+    yame: 次回CZ/AT/白の境界抜け後1Gヤメ
+    manual_check:
+      - 通常C以上濃厚示唆を確認してから
+
+  # --- CZ1スルー モードD（差枚不問・最甘） ---
+  - id: koukaku_mode_d_t1_any
+    status: visual
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 1
+    payout_pct: 110
+    discord_label: 【要目視/S】攻殻 CZ1スルー・モードD 差枚不問 1G〜（かなり甘い）
+    yame: 次回CZ/AT/白の境界抜け後1Gヤメ
+    manual_check:
+      - モードD示唆時のみ。誤爆注意（浅Gは要確認）
+
+  - id: koukaku_mode_hint_shallow
+    status: visual
+    priority: high
+    when:
+      final_game_lte: 200
+    discord_label: 【要目視】着いたら左停止7回でモード示唆
+    reason: "浅Gはモード次第で打ち始めが全然違う"
+    yame: 示唆が取れなければスルー / 取れても当選後1G
+    manual_check:
+      - 77G+→左停止7回で示唆（PUSHではない）
+      - アオイ=D / 素子・9課=C+ / 後ろ素子=B+ / 他=A → 打ち始めGを決める
+
+tool_only:
+  enabled: true
+  note: 条件別詳細表はヲ猿メン限ツール。自動+要目視で簡易104%全帯をDiscord通知

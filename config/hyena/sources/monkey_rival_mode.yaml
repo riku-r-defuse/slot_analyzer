@@ -1,0 +1,45 @@
+# スマスロ モンキーターンＶ — ライバルモード期待値（参考・サンプル少）
+article_id: monkey_rival_mode
+title: ライバルモード期待値（実機目視実践値による参考値）
+machine: monkey_turn_v
+cd_kisyu: "223100009"
+cd_kisyu_any:
+  - "223100009"
+strategy: rival_mode_ref
+status: curated
+role: guide_only
+
+match_name_any:
+  - モンキーターン
+  - モンキーターンⅤ
+  - モンキーターンV
+  - スマスロモンキーターン
+
+required_fields: []
+blocked_fields:
+  - rival_mode
+  - helmet_hint
+
+note: |
+  サンプル少のため参考。
+  【S】榎木なし0G〜AT / 洞口・蒲生 なし・ロゴとも0G〜AT
+  【A】榎木ロゴ0G〜1周期or270G〜AT / 浜岡なし20G・ロゴ10G〜
+  リセット時の浜岡は捨て寄り
+
+notify_rules: []
+partial_rules: []
+visual_rules: []
+blocked_rules:
+  - id: monkey_rival_ref
+    status: blocked
+    reason: ライバル確定は液晶必須・サンプル少の参考値
+    discord_label: モンキー ライバル別（参考）
+    manual_check:
+      - 【S】洞口・蒲生: なし/ロゴとも0G〜AT
+      - 【S】榎木ヘルなし: 0G〜AT
+      - 【A】榎木ロゴ: 1周期抜けor270G〜AT
+      - 【A】浜岡: なし20G〜 / ロゴ10G〜（リセ時は捨て寄り）
+
+tool_only:
+  enabled: true
+  note: 条件別表はヲ猿ライバルモードツール。参考値扱い

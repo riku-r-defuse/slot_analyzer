@@ -1,0 +1,17 @@
+cd_kisyu: '99120279'
+name: L東京喰種
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 176.0
+    reg: 352.0
+    toku_max: 92.0
+  6:
+    combined: 148.0
+    reg: 296.0
+    toku_max: 77

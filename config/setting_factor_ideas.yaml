@@ -1,0 +1,86 @@
+# 設定投入要因の「発想カタログ」。
+# measurable_now=false は、外部根拠や新しいメタデータが揃うまで候補止め。
+# 日次 research はここから本番スコアや設定ファイルを変更しない。
+
+ideas:
+  - id: manufacturer_commemoration
+    title: メーカー記念日・語呂日（サミーの日等）
+    family: manufacturer
+    measurable_now: false
+    required_data: [machine_manufacturer, commemorative_date, source_url]
+    source_requirement: メーカー公式または複数の独立した根拠
+    sourced_calendar: manufacturer_commemorative_days.yaml
+    falsify:
+      - メーカー対象機種の高設定率が通常日と変わらない
+      - 探索期間だけでホールドアウトでは再現しない
+    note: >
+      日付を推測で決めない。由来と対象メーカーを出典付きで登録してから検証する。
+      登録済: 2026-08-03 山佐の日 / 2026-08-08 超超超山佐プレミアムDAY
+      （山佐PR情報局@YAMASA_PR・山佐ネクスト特設サイト）。
+      まだ machine_manufacturer 列がないためスクリーニング不可。
+
+  - id: hall_old_event
+    title: 店舗の旧イベント日・過去特定日
+    family: hall_calendar
+    measurable_now: false
+    required_data: [shop_key, recurring_rule, source_url]
+    source_requirement: 店舗履歴または複数月の実績
+    falsify:
+      - 同一店舗の別月で再現しない
+      - 来店・取材日を除くと効果が消える
+
+  - id: machine_install_replacement
+    title: 新台導入・増台・配置変更直後
+    family: machine_lifecycle
+    measurable_now: false
+    required_data: [install_date_or_replacement_date]
+    source_requirement: 店舗告知または正確な導入履歴
+    falsify:
+      - first_data_date の短履歴バイアスで説明できる
+      - 2週目以降も同じなら導入要因ではない
+
+  - id: corporate_anniversary
+    title: 店舗・法人・ブランドの周年
+    family: anniversary
+    measurable_now: false
+    required_data: [anniversary_date, source_url]
+    source_requirement: 公式情報
+    falsify:
+      - 周年前後と通常日で差がない
+      - 一年だけの偶然で再現しない
+
+  - id: number_wordplay
+    title: 日付の語呂合わせ・機種名連動
+    family: date_wordplay
+    measurable_now: false
+    required_data: [date_rule, target_machine_or_maker, source_url]
+    source_requirement: 由来を説明できる出典
+    falsify:
+      - 候補を後付け選択しただけで翌期間に再現しない
+
+  - id: competitor_event
+    title: 近隣競合店の特定日に対する対抗配分
+    family: competition
+    measurable_now: false
+    required_data: [competitor_shop, competitor_event_date]
+    source_requirement: 競合イベントの事前情報
+    falsify:
+      - 自店イベント・曜日を統制すると効果が消える
+
+  - id: salary_holiday_timing
+    title: 給料日・祝日・連休前後
+    family: calendar_context
+    measurable_now: false
+    required_data: [holiday_calendar]
+    source_requirement: 公的カレンダー
+    falsify:
+      - 曜日・月末要因を統制すると効果が消える
+
+  - id: weather_context
+    title: 天候・降水による稼働と配分の変化
+    family: external_context
+    measurable_now: false
+    required_data: [weather_by_shop_date]
+    source_requirement: 気象データ
+    falsify:
+      - 稼働G数の差だけで説明できる

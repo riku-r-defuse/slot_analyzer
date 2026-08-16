@@ -1,0 +1,184 @@
+# 機種名パターン（部分一致）ごとの設定1/6理論値
+# generate_machine_specs / backfill_theoretical で不足分を補完する
+
+juggler_presets:
+  - patterns: ["ネオアイムジャグラー", "アイムジャグラー"]
+    machine_type: bb_rb
+    theoretical:
+      1: {bb: 364, reg: 455, combined: 202}
+      6: {bb: 229, reg: 268, combined: 127}
+  - patterns: ["マイジャグラー"]
+    machine_type: bb_rb
+    theoretical:
+      1: {bb: 267, reg: 396, combined: 159}
+      6: {bb: 229, reg: 268, combined: 127}
+  - patterns: ["ファンキージャグラー"]
+    machine_type: bb_rb
+    theoretical:
+      1: {bb: 269, reg: 401, combined: 160}
+      6: {bb: 229, reg: 268, combined: 127}
+  - patterns: ["ゴーゴージャグラー"]
+    machine_type: bb_rb
+    theoretical:
+      1: {bb: 275, reg: 455, combined: 169}
+      6: {bb: 236, reg: 268, combined: 126}
+  - patterns: ["ジャグラーガールズ"]
+    machine_type: bb_rb
+    theoretical:
+      1: {bb: 269, reg: 401, combined: 160}
+      6: {bb: 229, reg: 268, combined: 127}
+  - patterns: ["ハッピージャグラー"]
+    machine_type: bb_rb
+    theoretical:
+      1: {bb: 274, reg: 455, combined: 168}
+      6: {bb: 229, reg: 268, combined: 127}
+  - patterns: ["ミスタージャグラー"]
+    machine_type: bb_rb
+    theoretical:
+      1: {bb: 274, reg: 455, combined: 168}
+      6: {bb: 229, reg: 268, combined: 127}
+  - patterns: ["ウルトラミラクルジャグラー"]
+    machine_type: bb_rb
+    theoretical:
+      1: {bb: 267, reg: 396, combined: 159}
+      6: {bb: 229, reg: 268, combined: 127}
+
+at_presets:
+  - patterns: ["北斗の拳 転生の章2", "北斗 転生の章2"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 156, combined: 220, reg: 440}
+      6: {toku_max: 120, combined: 160, reg: 320}
+  - patterns: ["革命機ヴァルヴレイヴ", "ヴァルヴレイヴ2"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 124, combined: 250, reg: 500}
+      6: {toku_max: 100, combined: 200, reg: 400}
+  - patterns: ["東京喰種"]
+    machine_type: at
+    theoretical:
+      1: {combined: 176, reg: 352}
+      6: {combined: 148, reg: 296}
+  - patterns: ["ミリオンゴッド", "神々の軌跡"]
+    machine_type: at
+    theoretical:
+      1: {combined: 533}
+      6: {combined: 295}
+  - patterns: ["甲鉄城のカバネリ", "カバネリ 海門"]
+    machine_type: at
+    theoretical:
+      1: {combined: 254, reg: 423}
+      6: {combined: 195, reg: 319}
+  - patterns: ["モンキーターン"]
+    machine_type: at
+    theoretical:
+      1: {combined: 300}
+      6: {combined: 223}
+  - patterns: ["炎炎ノ消防隊2", "炎炎ノ消防隊"]
+    machine_type: at
+    theoretical:
+      1: {combined: 272, reg: 684}
+      6: {combined: 227, reg: 486}
+  - patterns: ["からくりサーカス2", "からくりサーカス"]
+    machine_type: at
+    theoretical:
+      1: {combined: 519, reg: 342}
+      6: {combined: 410, reg: 318}
+  - patterns: ["化物語"]
+    machine_type: at
+    theoretical:
+      1: {combined: 265}
+      6: {combined: 220}
+  - patterns: ["戦国コレクション6", "戦国コレクション"]
+    machine_type: at
+    theoretical:
+      1: {combined: 240}
+      6: {combined: 200}
+  - patterns: ["いざ！番長", "いざ番長"]
+    machine_type: at
+    theoretical:
+      1: {combined: 280}
+      6: {combined: 230}
+  - patterns: ["ゴッドイーター"]
+    machine_type: at
+    theoretical:
+      1: {combined: 260}
+      6: {combined: 220}
+  - patterns: ["東京リベンジャーズ"]
+    machine_type: at
+    theoretical:
+      1: {combined: 320}
+      6: {combined: 270}
+  - patterns: ["マギアレコード", "まどか"]
+    machine_type: at
+    theoretical:
+      1: {combined: 300}
+      6: {combined: 250}
+  - patterns: ["攻殻機動隊"]
+    machine_type: at
+    theoretical:
+      1: {combined: 290}
+      6: {combined: 240}
+  - patterns: ["戦国乙女4"]
+    machine_type: at
+    theoretical:
+      1: {combined: 310}
+      6: {combined: 260}
+  - patterns: ["戦国乙女5"]
+    machine_type: at
+    theoretical:
+      1: {combined: 300}
+      6: {combined: 250}
+  - patterns: ["南国育ち"]
+    machine_type: at
+    theoretical:
+      1: {combined: 280}
+      6: {combined: 230}
+  - patterns: ["かぐや様は告らせたい", "かぐや様"]
+    machine_type: at
+    theoretical:
+      1: {combined: 362}
+      6: {combined: 335}
+  - patterns: ["ToLOVEる", "とらぶる"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 280, combined: 280}
+      6: {toku_max: 250, combined: 250}
+  - patterns: ["虚構推理"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 320, combined: 320}
+      6: {toku_max: 290, combined: 290}
+  - patterns: ["バイオハザード5"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 300, combined: 300}
+      6: {toku_max: 270, combined: 270}
+  - patterns: ["プリズムナナ"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 310, combined: 310}
+      6: {toku_max: 280, combined: 280}
+  - patterns: ["ヤバチバ"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 290, combined: 290}
+      6: {toku_max: 260, combined: 260}
+  - patterns: ["ヱヴァンゲリヲン", "エヴァンゲリヲン"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 340, combined: 340}
+      6: {toku_max: 310, combined: 310}
+  - patterns: ["レヴュースタァライト", "レヴュー スタァライト"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 330, combined: 330}
+      6: {toku_max: 300, combined: 300}
+  - patterns: ["アレックス ブライト", "アレックスブライト"]
+    machine_type: at
+    theoretical:
+      1: {toku_max: 300, combined: 300}
+      6: {toku_max: 270, combined: 270}
+
+# AT系で設定6のみ欠けている場合の toku_max 推定比率（設定1比）
+at_setting6_toku_ratio_default: 0.769

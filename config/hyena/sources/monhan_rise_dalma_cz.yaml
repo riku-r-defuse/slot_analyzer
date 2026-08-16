@@ -1,0 +1,60 @@
+# スマスロ モンスターハンターライズ — アイルーダルマ落とし狙い期待値（ヲ猿 2025-08-29）
+# CZ: リプレイ40回毎に突入抽選（最大200回で確定水準）。座布団枚数＋カウントダウンで現在回数を目視特定
+# 座布団1枚=0〜40回 / 2枚=40〜80回 / 3枚=80〜120回 / 4枚=120〜160回 / 5枚=160〜200回
+# カウントダウン=40の倍数の10回前から液晶左下に漢数字表示
+# 全て液晶目視のみ→自動通知不可。/hyenaと現場早見用
+article_id: monhan_rise_dalma_cz
+title: アイルーダルマ落とし狙い期待値
+machine: monhan_rise
+cd_kisyu: "99120258"
+cd_kisyu_any:
+  - "99120258"
+  - "224100000"
+strategy: replay_cz_zone
+status: curated
+role: guide_only
+
+match_name_any:
+  - モンスターハンターライズ
+  - ﾓﾝｽﾀｰﾊﾝﾀｰﾗｲｽﾞ
+  - モンハンライズ
+
+required_fields:
+  - final_game
+optional_fields: []
+blocked_fields:
+  - replay_count   # リプレイ回数（座布団・カウントダウン）は液晶目視のみ
+
+yame: |
+  目標リプレイ回数到達後の前兆抜け4Gヤメ /
+  CZ当選時はCZ失敗画面ヤメorAT抜け後1Gヤメ /
+  CZ失敗時は必ずボタン押下でランプ色確認（赤=実質160回相当で打ち切り104%+ / 緑=＋80回後に同等）
+
+notify_rules: []
+partial_rules: []
+
+visual_rules:
+  # ヲ猿簡易狙い目（104%ライン・周期状態不問）を2本に集約
+  - id: monhan_dalma_deep
+    status: visual
+    priority: high
+    payout_hint: "座布団5枚=即打ち切りOK / 座布団4枚は141回〜（=残り19回以内）"
+    discord_label: 【要目視】モンハン ダルマ 座布団4枚後半〜5枚（104%〜）
+    manual_check:
+      - 座布団5枚なら0回〜打ち切りOK（200回でほぼ確定水準）
+      - 座布団4枚は141回〜（カウントダウン圏手前から）
+      - CZ失敗時は必ずPUSHでランプ色確認（赤=160回相当で続行104%+）
+  - id: monhan_dalma_countdown
+    status: visual
+    priority: medium
+    payout_hint: "各ゾーンのカウントダウン「四」以内〜CZ当選まで（40回=36〜/80回=76〜/120回=108〜/160回=141〜）"
+    discord_label: 【要目視】モンハン ダルマ カウントダウン圏内（104%〜）
+    manual_check:
+      - 液晶左下にカウントダウン（漢数字）が出ていれば「四」以内で打てる
+      - 座布団3枚なら108回〜、それ以下は「四」以内のみ
+
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  note: 回数別の期待値表・AT天井狙い時のダルマ状態ボーダー調整表（座布団×リプ回数15パターン）はヲ猿note本文

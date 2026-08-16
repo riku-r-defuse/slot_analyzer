@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+config/discord.env
+*.pem
+
+# Local data, DBs, cookies, browser profiles
+data/*
+!data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+*_cookies.json
+
+# Local probes / samples / scratch
+_probe.py
+_probe.html
+_probe*/
+_ptown_samples/
+_tmp_*
+probes/
+
+# IDE
+.idea/
+.vscode/

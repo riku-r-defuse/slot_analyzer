@@ -1,0 +1,95 @@
+# スマスロ 東京リベンジャーズ — リセット関連（ヲ猿 2025/01/13）
+# ※データ機はリセット後1回目ATまでしかAT履歴が追えない
+article_id: revengers_reset
+title: リセット関連期待値
+machine: tokyo_revengers
+cd_kisyu: "225080000"
+strategy: reset_at_ceiling_104
+status: curated
+
+match_name_any:
+  - 東京リベンジャーズ
+  - リベンジャーズ
+  - 東リベ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - diff_coins
+blocked_fields:
+  - cycle_pt
+  - prev_at_payout_proxy
+
+ceiling:
+  reset_at_aggregated_104_g: 70
+  reset_first_hit_104_g: 160
+  reset_cycle_104_pt: 160
+  reset_cycle_break_at_104_g: 150
+  reset_rb1_after_break_104_g: 220
+  note: 簡易104% — RB0周期内50G / 周期抜け150G / RB1抜け220G
+
+yame: AT後1Gヤメ / RB後1Gヤメ
+
+notify_rules:
+  - id: revengers_reset_at_70
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 70
+    payout_pct: 104
+    discord_label: 東リベ リセット AT間 70G〜（集計104%）
+    reason: "リセ後AT間は70G〜（集計104%）"
+    payout_hint: 簡易RB0周期内は50G〜
+    yame: AT後1Gヤメ
+
+  - id: revengers_reset_rb1_220
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      is_reset: true
+      reg_through_gte: 1
+      final_game_gte: 220
+    payout_pct: 104
+    discord_label: 東リベ リセット RB1スルー AT間 220G〜（104%）
+    reason: "リセ×RB1スルーは220G〜"
+    yame: AT後1Gヤメ
+
+partial_rules:
+  - id: revengers_reset_cycle_50
+    status: partial
+    priority: high
+    when:
+      is_reset: true
+      reg_through_lte: 0
+      final_game_gte: 50
+    payout_pct: 104
+    discord_label: 東リベ リセット RB0・1周期内 50G〜
+    manual_check:
+      - 1周期以内か液晶で確認（周期抜けなら150G〜）
+      - 初回AT当選前のみHist精度が高い
+
+blocked_rules:
+  - id: revengers_reset_cycle_break_150
+    status: blocked
+    reason: 周期抜け判定は液晶pt必須
+    when:
+      is_reset: true
+      final_game_gte: 150
+    discord_label: 東リベ リセット 周期抜け AT間 150G〜
+    manual_check:
+      - 1周期目を抜けた後の打ち出しか確認
+
+  - id: revengers_reset_first_hit_160
+    status: blocked
+    reason: RB/AT初当たり間天井はHist粒度不足
+    when:
+      is_reset: true
+      final_game_gte: 160
+    discord_label: 東リベ リセット 初当たり間 160G〜
+    manual_check:
+      - RBもATも未当選の初当たり天井狙い

@@ -1,0 +1,397 @@
+# note有料記事 取り込み台帳
+# 編集後: python scripts/merge_hyena_rules.py
+workflow:
+  pdf_dir: data/hyena/pdfs
+  extract_dir: data/hyena/extracted
+  sources_dir: config/hyena/sources
+  output: config/hyena_rules.yaml
+  commands:
+    ingest: python scripts/ingest_note_pdf.py --all
+    merge: python scripts/merge_hyena_rules.py
+    watch: python scripts/watch_hyena_ptown.py --once --shops super_dome_shinhorikawa
+    watch_ps1: scripts/run_hyena_watch.ps1 -Once
+  discord_channel: hyena
+  notes: |
+    - 監視既定: スーパードーム新堀川専（京一本店・ZETTAはネット台データ非公開）
+    - 機種既定: god / hokuto / sao2 / karakuri / tokyo_ghoul / gundam_uc2 / kabaneri_kaimon / sengoku_otome5 / shinuchi_yoshimune / koukaku_shell / kaguya_love_war / tokyo_revengers / monkey_turn_v / enen_fireforce2 / biohazard_re3
+    - 通知しきい値: 機械割108%以上。【S】のみ104%以上も通知。【A】104・要目視は切る（運用B）
+    - 接近通知: 機械割108%以上のみ（S例外なし）
+    - 周期: 通常30秒 / 熱いとき20秒。idle即=停止30秒 / 早め3分 / 長め10分
+    - おとめ1周期70G帯は通知オフ（上位後【S】のみ）
+    - ヴァルヴ2マギウスは液晶のみのため既定監視に含めない（articles_valvrave2）
+    - 炎炎2はヲ猿なし・店内ルール（articles_enen2）
+    - バイオRE3は店内天井＋ヲ猿甘めをHistで自動化（出玉/差枚/スルー/上位後proxy/天井当選G）。上位CZ失敗は要目視
+    - アズールレーンはヲ猿明石（液晶）＋公開天井/スルーを自動化。明石は要目視、スルーはHist代理＋カウンタ照合
+    - PAPIMO 大当り履歴: アミューズ○ / オメガ×（スルー判定は店による）
+    - ぱちタウン: m06 Hist の nmk_status（BIG/REG）でスルー推定可
+
+articles:
+  - id: god_at_tenjo
+    title: AT間天井期待値
+    source: config/hyena/sources/god_at_tenjo.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: god_strong_history
+    title: 強履歴複合狙い（優遇狙い）期待値
+    source: config/hyena/sources/god_strong_history.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: god_loop_stock
+    title: ループストック確認（37G以内フォロー）期待値
+    source: config/hyena/sources/god_loop_stock.yaml
+    status: curated
+    notify_v1: yame_only
+
+  - id: god_reset_hybrid
+    title: リセット狙い（ハイブリッドver）期待値
+    source: config/hyena/sources/god_reset_hybrid.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: god_gaea_heaven
+    title: ガイアモード天国狙い
+    source: config/hyena/sources/god_gaea_heaven.yaml
+    status: curated
+    notify_v1: blocked
+
+  - id: god_zeus_awakening
+    title: ゼウス覚醒モード狙い（前回図柄別）
+    source: config/hyena/sources/god_zeus_awakening.yaml
+    status: curated
+    notify_v1: blocked
+    ocr: done
+
+  - id: hokuto_tenseisyo2_yugu
+    title: 北斗転生 優遇帯（最終G）
+    source: config/hyena/sources/hokuto_tenseisyo2_yugu.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: hokuto_mode_ceiling_abeshi
+    title: 北斗 モード×あべし天井
+    source: config/hyena/sources/hokuto_mode_ceiling_abeshi.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: hokuto_shutter_discrimination
+    title: 北斗 シャッター判別
+    source: config/hyena/sources/hokuto_shutter_discrimination.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: sao2_article_1
+    title: SAO2 CZ&AT間天井
+    source: config/hyena/sources/sao2_article_1.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: sao2_article_2
+    title: SAO2 引き戻し
+    source: config/hyena/sources/sao2_article_2.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: sao2_cz_ceiling
+    title: SAO2 CZ間天井（ツール表）
+    source: config/hyena/sources/sao2_cz_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: sao2_at_ceiling
+    title: SAO2 AT間天井（ツール表）
+    source: config/hyena/sources/sao2_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: karakuri_at_ceiling
+    title: からくりサーカス2 AT間天井狙い
+    source: config/hyena/sources/karakuri_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: karakuri_cz_ceiling
+    title: からくりサーカス2 CZ間天井狙い
+    source: config/hyena/sources/karakuri_cz_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: karakuri_tengoku
+    title: からくりサーカス2 天国狙い
+    source: config/hyena/sources/karakuri_tengoku.yaml
+    status: curated
+    notify_v1: blocked
+
+  - id: takt_cz_ceiling
+    title: タクト CZ間天井
+    source: config/hyena/sources/takt_cz_ceiling.yaml
+    status: curated
+    notify_v1: guide_only
+
+  - id: sengoku6_at_ceiling
+    title: 戦国6 AT間天井
+    source: config/hyena/sources/sengoku6_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: sengoku6_2000mode
+    title: 戦国6 2000枚モード
+    source: config/hyena/sources/sengoku6_2000mode.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: yabachiba_bonus_ceiling
+    title: ヤバチバ ボーナス間天井
+    source: config/hyena/sources/yabachiba_bonus_ceiling.yaml
+    status: curated
+    notify_v1: guide_only
+
+  - id: tokyo_ghoul_at_ceiling
+    title: 東京グール AT間天井（おすすめ700G）
+    source: config/hyena/sources/tokyo_ghoul_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: tokyo_ghoul_cz_ceiling
+    title: 東京グール CZ間天井（おすすめ液晶400G）
+    source: config/hyena/sources/tokyo_ghoul_cz_ceiling.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: tokyo_ghoul_kuu_pt
+    title: 東京グール 喰ポイント狙い（ヲ猿104%）
+    source: config/hyena/sources/tokyo_ghoul_kuu_pt.yaml
+    status: curated
+    notify_v1: partial
+
+  # tokyo_ghoul_reset_zone は role:excluded（リセット・朝1〜2はねらい目外）
+
+  - id: gundam_uc2_at_ceiling
+    title: ガンダムUC2 AT間天井（ヲ猿104%）
+    source: config/hyena/sources/gundam_uc2_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: gundam_uc2_cz_ceiling
+    title: ガンダムUC2 CZ間天井 / MAX（ヲ猿104%）
+    source: config/hyena/sources/gundam_uc2_cz_ceiling.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: kabaneri_kageyuki_loop
+    title: 海門決戦 景之ループ（104%超・最優先）
+    source: config/hyena/sources/kabaneri_kageyuki_loop.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: kabaneri_lcd_manual
+    title: 海門決戦 液晶/CZ潜伏（目視S級）
+    source: config/hyena/sources/kabaneri_lcd_manual.yaml
+    status: curated
+    notify_v1: manual
+
+  - id: kabaneri_st_tenjo
+    title: 海門決戦 ST間天井（104%ライン）
+    source: config/hyena/sources/kabaneri_st_tenjo.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: kabaneri_zone_150_300
+    title: 海門決戦 150&300ゾーン（104%ライン）
+    source: config/hyena/sources/kabaneri_zone_150_300.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: kabaneri_kokuen_pt
+    title: 海門決戦 黒煙ポイント（当日履歴）
+    source: config/hyena/sources/kabaneri_kokuen_pt.yaml
+    status: curated
+    notify_v1: manual
+
+  # kabaneri_reset は role:excluded（102.88%）
+
+  - id: otome5_cycle1
+    title: 戦国乙女5 １周期狙い（ヲ猿104%）
+    source: config/hyena/sources/otome5_cycle1.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: otome5_at_ceiling
+    title: 戦国乙女5 AT間天井（ヲ猿104%）
+    source: config/hyena/sources/otome5_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  # otome5_miko_counter は role:excluded（残り10ptのみ・実質不可）
+
+  - id: yoshimune_at_ceiling
+    title: 真打吉宗 AT間天井（ヲ猿104%）
+    source: config/hyena/sources/yoshimune_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: yoshimune_cz_ceiling
+    title: 真打吉宗 CZ間天井（ヲ猿104%）
+    source: config/hyena/sources/yoshimune_cz_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: koukaku_cz_ceiling
+    title: 攻殻機動隊 モード別CZ間天井（ヲ猿104%）
+    source: config/hyena/sources/koukaku_cz_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: kaguya_cz_ceiling
+    title: かぐや様 CZ間天井（チャンス目30回）
+    source: config/hyena/sources/kaguya_cz_ceiling.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: kaguya_zone130
+    title: かぐや様 130ゾーン狙い
+    source: config/hyena/sources/kaguya_zone130.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: kaguya_lcd_border
+    title: かぐや様 液晶ボーダー調整表
+    source: config/hyena/sources/kaguya_lcd_border.yaml
+    status: curated
+    notify_v1: manual
+
+  - id: revengers_at_ceiling
+    title: 東リベ RBスルー別AT間天井＆周期狙い
+    source: config/hyena/sources/revengers_at_ceiling.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: revengers_reset
+    title: 東リベ リセット関連期待値
+    source: config/hyena/sources/revengers_reset.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: revengers_revenge
+    title: 東リベ AT後リベンジ狙い
+    source: config/hyena/sources/revengers_revenge.yaml
+    status: curated
+    notify_v1: manual
+
+  - id: revengers_lcd_manual
+    title: 東リベ 液晶周期・リベンジ現場確認
+    source: config/hyena/sources/revengers_lcd_manual.yaml
+    status: curated
+    notify_v1: partial
+
+  - id: monkey_asahi_ceiling
+    title: モンキーターンＶ 朝二天井（ヲ猿104%・自動は380Gのみ）
+    source: config/hyena/sources/monkey_asahi_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  # monkey_reset / cycle1 / aoshima / strong_rare / rival は自動オフ（現場早見）
+  - id: monkey_reset
+    title: モンキーターンＶ リセット（自動オフ）
+    source: config/hyena/sources/monkey_reset.yaml
+    status: curated
+    notify_v1: excluded
+
+  - id: monkey_cycle1
+    title: モンキーターンＶ 朝二１周期（自動オフ）
+    source: config/hyena/sources/monkey_cycle1.yaml
+    status: curated
+    notify_v1: excluded
+
+  - id: monkey_aoshima_ticket
+    title: モンキーターンＶ 青島舟券（自動オフ）
+    source: config/hyena/sources/monkey_aoshima_ticket.yaml
+    status: curated
+    notify_v1: excluded
+
+  # monkey_strong_rare / monkey_rival_mode は role:guide_only（現場早見）
+
+  - id: valvrave2_magius
+    title: ヴァルヴレイヴ2 マギウスマーク（液晶のみ・自動オフ）
+    source: config/hyena/sources/valvrave2_magius.yaml
+    status: curated
+    notify_v1: excluded
+
+  - id: enen2_bonus_ceiling
+    title: 炎炎ノ消防隊2 ボーナス間天井（店内ルール・ヲ猿なし）
+    source: config/hyena/sources/enen2_bonus_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: enen2_rb_at_ceiling
+    title: 炎炎ノ消防隊2 RBスルー・AT間（店内ルール）
+    source: config/hyena/sources/enen2_rb_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: bio3_sweet_targets
+    title: バイオRE3 甘い狙い目（店内＋ヲ猿甘め）
+    source: config/hyena/sources/bio3_sweet_targets.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: azur_lane_sweet_targets
+    title: アズールレーン 甘い狙い目（明石＋天井＋スルー）
+    source: config/hyena/sources/azur_lane_sweet_targets.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: toaru_index2_cz_ceiling
+    title: とある2 ＣＺ間天井期待値（ヲ猿）
+    source: config/hyena/sources/toaru_index2_cz_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: toaru_index2_at_ceiling
+    title: とある2 ＡＴ間天井期待値（ヲ猿）
+    source: config/hyena/sources/toaru_index2_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: tondemo_skill_st_ceiling
+    title: とんスキ ＳＴ間天井期待値（ヲ猿）
+    source: config/hyena/sources/tondemo_skill_st_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: street_fighter6_at_through
+    title: スト6 スルー回数（AT間）天井狙い（ヲ猿）
+    source: config/hyena/sources/street_fighter6_at_through.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: street_fighter6_fb_ceiling
+    title: スト6 ＦＢ間天井狙い（ヲ猿）
+    source: config/hyena/sources/street_fighter6_fb_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: bigdream_at_ceiling
+    title: ビッグドリーム AT間天井
+    source: config/hyena/sources/bigdream_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: bigdream_ball_ceiling
+    title: ビッグドリーム ボール天井
+    source: config/hyena/sources/bigdream_ball_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: god_eater_at_ceiling_web
+    title: ゴッドイーター ST間天井（Web）
+    source: config/hyena/sources/god_eater_at_ceiling_web.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: monogatari_at_ceiling_web
+    title: 化物語 AT間天井（Web）
+    source: config/hyena/sources/monogatari_at_ceiling_web.yaml
+    status: curated
+    notify_v1: ready

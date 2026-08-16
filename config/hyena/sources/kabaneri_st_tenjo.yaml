@@ -1,0 +1,114 @@
+﻿# 海門決戦 — ST間天井（ヲ猿・104%ライン）
+# hist: reg_through_count＝ST/ゾーンスルー（REG連続）。ユーザー確認 2026-08-09
+article_id: kabaneri_st_tenjo
+title: ST間天井期待値
+machine: kabaneri_kaimon
+cd_kisyu: "99120354"
+cd_kisyu_any:
+  - "99120354"
+  - "226020000"
+strategy: st_ceiling_104
+status: curated
+
+match_name_any:
+  - 甲鉄城のカバネリ
+  - 海門決戦
+  - カバネリ 海門
+
+required_fields:
+  - final_game
+optional_fields:
+  - diff_coins
+  - is_reset
+  - reg_through_count
+  - prev_at_payout_proxy
+  - prev_at_zone_g_proxy
+  - prev_at_kakenuke_flag
+  - is_shortened_proxy
+  - upper_entry_count_proxy
+blocked_fields: []
+
+ceiling:
+  st_interval_g: 996
+  shortened_g: 596
+  note: 非短縮996G / 上位後・駆け抜け後596G+α
+
+notify_rules:
+  - id: kabaneri_st_3through_250
+    status: ready
+    priority: high
+    when:
+      reg_through_gte: 3
+      final_game_gte: 250
+    payout_pct: 104
+    discord_label: カバネリ ST間天井 3スルー 250G〜（104%超・かなり甘）
+    reason: "ST間3スルー＋250G〜はかなり甘い104%超"
+    yame: ST当選まで。天井手前で濃厚なら打ち切り可
+
+partial_rules:
+  - id: kabaneri_st_diff_0through_104
+    status: partial
+    priority: high
+    requires: [diff_coins]
+    when:
+      reg_through_lte: 0
+    payout_pct: 104
+    discord_label: カバネリ ST間天井 0スルー 差枚帯104%超
+    yame: 帯の最終G未満なら見送り / STまで
+    bands:
+      - { diff_min: 1000, diff_max: 1499, final_game_gte: 10 }
+      - { diff_min: 500, diff_max: 999, final_game_gte: 100 }
+      - { diff_min: 0, diff_max: 499, final_game_gte: 190 }
+      - { diff_min: -500, diff_max: -1, final_game_gte: 450 }
+      - { diff_min: -5000, diff_max: -501, final_game_gte: 550 }
+
+  - id: kabaneri_st_1_2through_550
+    status: partial
+    priority: medium
+    requires: [diff_coins]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 2
+    payout_pct: 104
+    discord_label: カバネリ ST間天井 1-2スルー 550G前後〜
+    yame: 550G未満は見送り / STまで
+    bands:
+      - { diff_min: -5000, diff_max: 1999, final_game_gte: 550 }
+
+  - id: kabaneri_st_kakenuke_pla_104
+    status: partial
+    priority: high
+    requires: [prev_at_payout_proxy, diff_coins]
+    when:
+      prev_at_payout_proxy_max: -1
+    payout_pct: 109
+    discord_label: カバネリ ST間天井 駆け抜け後×差枚1000-1499
+    yame: 0G〜打ってSTまで
+    bands:
+      - { diff_min: 1000, diff_max: 1499, final_game_gte: 0 }
+    manual_check:
+      - HistでBB/ARTカウント1＆獲得マイナス=駆け抜け確認
+      - アタック1回終了のカウント1と区別
+
+  - id: kabaneri_st_kakenuke_other_104
+    status: partial
+    priority: medium
+    requires: [prev_at_payout_proxy, diff_coins]
+    when:
+      prev_at_payout_proxy_max: -1
+    payout_pct: 104
+    discord_label: カバネリ ST間天井 駆け抜け後 差枚帯104%超
+    yame: 帯のG未満は見送り / STまで
+    bands:
+      - { diff_min: -500, diff_max: 999, final_game_gte: 50 }
+      - { diff_min: -5000, diff_max: -501, final_game_gte: 100 }
+
+blocked_rules:
+  - id: kabaneri_st_upper_after
+    status: blocked
+    reason: 上位後ST間天井は景之ループ記事優先。単独104%表は別途
+    discord_label: カバネリ ST間天井 上位後 → 景之ループ確認
+
+tool_only:
+  enabled: true
+  note: 前回当選ゾーン200-299→480G等はツール参照

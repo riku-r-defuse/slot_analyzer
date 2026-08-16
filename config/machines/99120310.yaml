@@ -1,0 +1,15 @@
+cd_kisyu: '99120310'
+name: LBｱﾚｯｸｽ ﾌﾞﾗｲﾄ
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 300.0
+    toku_max: 300.0
+  6:
+    combined: 270.0
+    toku_max: 270

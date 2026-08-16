@@ -1,0 +1,124 @@
+# スマスロ 東京リベンジャーズ — RBスルー別AT間天井（ヲ猿 2025/10/16）
+# データ: final_game + Hist REGスルー（RB抜け直後カウント）
+# ※AT履歴はデータ機に残らない。周期pt・モード示唆は液晶のみ
+article_id: revengers_at_ceiling
+title: RBスルー別AT間天井＆周期狙い
+machine: tokyo_revengers
+cd_kisyu: "225080000"
+cd_kisyu_any:
+  - "225080000"
+  - "99120327"  # F-1 ぱちタウン
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - 東京リベンジャーズ
+  - リベンジャーズ
+  - 東リベ
+  - 東京ﾘﾍﾞﾝｼﾞｬｰｽﾞ
+  - ﾘﾍﾞﾝｼﾞｬｰｽﾞ
+
+required_fields:
+  - final_game
+optional_fields:
+  - reg_through_count
+  - last_nmk_status
+  - diff_coins
+  - is_reset
+blocked_fields:
+  - prev_at_payout_proxy
+  - prev_at_zone_g_proxy
+  - prev_at_ren_proxy
+  - cycle_pt
+
+ceiling:
+  at_interval_g: 1190
+  at_interval_g_after_setting_change: 900
+  rb_through_ceiling: 4
+  point_cycle_max: 6
+  note: RB4スルーで次当選AT強制。ポイント天井6周期（200+500×5）
+
+yame: AT後1Gヤメ
+
+notify_rules:
+  - id: revengers_at_4through
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 4
+    payout_pct: 110
+    discord_label: 【S】東リベ RB4スルー〜 AT間（104%どこからでも）
+    reason: "RB4スルーはAT間がG不問でも104%超級"
+    payout_hint: RBスルー天井恩恵
+    yame: AT後1Gヤメ
+
+  - id: revengers_at_3through_350
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 3
+      reg_through_lte: 3
+      final_game_gte: 350
+    payout_pct: 104
+    discord_label: 東リベ RB3スルー AT間 350G〜（104%）
+    reason: "RB3スルーは350G〜で104%"
+    yame: AT後1Gヤメ
+
+  - id: revengers_at_2through_490
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 490
+    payout_pct: 104
+    discord_label: 東リベ RB2スルー AT間 490G〜（104%）
+    reason: "RB2スルーは490G〜で104%"
+    yame: AT後1Gヤメ
+
+  - id: revengers_at_01through_510
+    status: ready
+    priority: high
+    requires:
+      - reg_through_count
+    when:
+      reg_through_lte: 1
+      final_game_gte: 510
+    payout_pct: 104
+    discord_label: 東リベ RB0-1スルー AT間 510G〜（104%）
+    reason: "RB0-1スルーは510G〜で104%"
+    yame: AT後1Gヤメ
+
+  - id: revengers_at_hamari_1190
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 1190
+    payout_pct: 104
+    discord_label: 【D】東リベ AT間天井 1190G〜
+    reason: "スルーが取れないときの深いAT間手堅いライン"
+    payout_hint: 設定変更時900G〜
+    yame: AT後1Gヤメ
+
+partial_rules: []
+
+blocked_rules:
+  - id: revengers_at_reg_through_unknown
+    status: blocked
+    reason: Hist非公開店はRBスルー不明
+    when:
+      final_game_gte: 350
+    discord_label: 東リベ AT間（RBスルー要Hist）
+    manual_check:
+      - PAPIMO/ ptown m06 Hist でREG連続（RBスルー）を確認
+      - 0-1スルー510G / 2スルー490G / 3スルー350G / 4スルー不問
+
+tool_only:
+  enabled: true
+  note: 50G刻み期待値表はnote PDF参照。等価104%簡易まとめをYAML化

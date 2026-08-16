@@ -1,0 +1,510 @@
+article_id: god_zeus_awakening
+title: ゼウス覚醒モード狙い（液晶メニュー履歴・前回図柄別）
+machine: million_god_kiseki
+cd_kisyu: "99120358"
+strategy: zeus_awakening
+status: curated
+ocr_pages: [4, 5, 6, 7, 12, 13, 14, 15, 16, 19, 20, 21, 22, 24, 28]
+
+match_name_any:
+  - ミリオンゴッド
+  - 神々の軌跡
+  - ﾐﾘｵﾝｺﾞｯﾄﾞ
+
+required_fields: [final_game]
+optional_fields: [prev_at_payout_proxy, prev_at_zone_g_proxy, prev_at_ren_proxy]
+blocked_fields:
+  - prev_menu_symbol
+  - prev_at_payout
+  - chain_diff_cross_2400
+  - chain_1g_announce
+
+menu_rules:
+  first_hit_min_g: 37
+  chain_under_37g: not_counted_as_first_hit
+  exclude_if_chain_cross_diff_2400: true
+
+# --- p4 ホール割 ---
+hall_stats:
+  samples: 37901
+  first_hit: "1/475.4"
+  expected_coins: 662.9
+  ev_yen_base_30_8: -2544
+  payout_pct_base_30_8: 93.21
+  ev_yen_base_34_3: -931
+  payout_pct_base_34_3: 97.51
+
+# --- p4 データ① 図柄揃い別AT性能 ---
+at_performance_by_symbol:
+  - { symbol: "-",     count: 3306,  win_rate: "1/5391.8", expected_coins: 565.6 }
+  - { symbol: "111",   count: 11488, win_rate: "1/1551.6", expected_coins: 550.2 }
+  - { symbol: "333",   count: 12033, win_rate: "1/1481.4", expected_coins: 538.2 }
+  - { symbol: "555",   count: 11551, win_rate: "1/1543.2", expected_coins: 528.8 }
+  - { symbol: V,       count: 533,   win_rate: "1/33443.2", expected_coins: 2108.8 }
+  - { symbol: red7,    count: 1566,  win_rate: "1/11382.6", expected_coins: 1492.2 }
+  - { symbol: "Z-ZONE", count: 1240, win_rate: "1/14375.2", expected_coins: 1594.2 }
+  - { symbol: GOD,    count: 745,   win_rate: "1/23926.5", expected_coins: 3044.0 }
+
+# --- p6 データ③ 前回契機別→次回性能（base 30.8G） ---
+next_performance_by_prev_symbol:
+  - symbol: "-"
+    count: 2982
+    first_hit: "1/413.2"
+    expected_coins: 635.0
+    ev_yen: -1083
+    payout_pct: 96.76
+  - symbol: "111"
+    count: 10421
+    first_hit: "1/411.8"
+    expected_coins: 642.5
+    ev_yen: -887
+    payout_pct: 97.35
+  - symbol: "333"
+    count: 10875
+    first_hit: "1/411.8"
+    expected_coins: 642.5
+    ev_yen: -885
+    payout_pct: 97.35
+  - symbol: "555"
+    count: 10476
+    first_hit: "1/411.4"
+    expected_coins: 646.7
+    ev_yen: -790
+    payout_pct: 97.64
+  - symbol: V
+    count: 411
+    first_hit: "1/420"
+    expected_coins: 1056.0
+    ev_yen: 7115
+    payout_pct: 118.67
+    note: ゼウス覚醒モード本命
+  - symbol: red7
+    count: 1305
+    first_hit: "1/451.9"
+    expected_coins: 862.1
+    ev_yen: 2203
+    payout_pct: 105.79
+  - symbol: "Z-ZONE"
+    count: 977
+    first_hit: "1/418.1"
+    expected_coins: 846.3
+    ev_yen: 2983
+    payout_pct: 108.31
+  - symbol: GOD
+    count: 454
+    first_hit: "1/470.5"
+    expected_coins: 852.0
+    ev_yen: 1398
+    payout_pct: 103.58
+
+# --- p6 前回1101枚以上 ---
+next_performance_v_1101_plus:
+  - symbol: V
+    count: 258
+    first_hit: "1/409.1"
+    expected_coins: 1171.6
+    ev_yen: 9782
+    payout_pct: 125.33
+  - symbol: red7
+    count: 438
+    payout_pct: 102.67
+  - symbol: "Z-ZONE"
+    count: 357
+    payout_pct: 112.57
+  - symbol: "333"
+    count: 405
+    payout_pct: 111.41
+
+# --- p4 前回V→次回V成立確率 ---
+transition_v_to_v_prob: "1/19259.7"
+transition_v_next_v_pct: 2.2
+
+# --- p5 前回契機×次回図柄 4表（30.8Gベース） ---
+transition_next_symbol:
+  columns: ["-", "111", "333", "555", VVV, red7, "Z-ZONE", GOD]
+  prob_by_prev_history:
+    "-":       ["1/5550.6", "1/1441.2", "1/1426.2", "1/1477.5", "1/44009.3", "1/18391.5", "1/17114.3", "1/30605.8"]
+    "111":     ["1/5130.7", "1/1478.5", "1/1455.5", "1/1500.8", "1/35448.4", "1/13077",   "1/16185.9", "1/26641.3"]
+    "333":     ["1/5226.5", "1/1502.3", "1/1461.6", "1/1472.6", "1/35791.2", "1/13197.3", "1/14068.9", "1/29628.4"]
+    "555":     ["1/5319",   "1/1524",   "1/1480.6", "1/1486.7", "1/37464.3", "1/12634.6", "1/16699.2", "1/29308.8"]
+    VVV:       ["1/5591.5", "1/1590.2", "1/1650.8", "1/1768.7", "1/19259.7", "1/8190.6",  "1/8254.1",  "1/17333.7"]
+    red7:      ["1/5567",   "1/1921",   "1/1787.1", "1/1744.8", "1/21842.2", "1/6879.8",  "1/9667.9",  "1/12820.4"]
+    "Z-ZONE":  ["1/7159.8", "1/1581.8", "1/1665.8", "1/1700.5", "1/17004.6", "1/8378.7",  "1/7557.6",  "1/12003.3"]
+    GOD:       ["1/5209.5", "1/1977.7", "1/1594",   "1/2224.8", "1/21359",   "1/7365.2",  "1/15255.4", "1/9708.6"]
+  chain_included_count:
+    VVV:      [43, 149, 151, 139, 13, 37, 31, 12]
+    red7:     [113, 366, 381, 384, 31, 112, 75, 55]
+    "Z-ZONE": [85, 321, 309, 298, 29, 81, 65, 39]
+    GOD:      [53, 132, 158, 129, 11, 33, 15, 24]
+  chain_included_ratio_pct:
+    VVV:      [7.5, 25.9, 26.3, 24.2, 2.3, 6.4, 5.4, 2.1]
+    red7:     [7.4, 24.1, 25.1, 25.3, 2.0, 7.4, 4.9, 3.6]
+    "Z-ZONE": [6.9, 26.2, 25.2, 24.3, 2.4, 6.6, 5.3, 3.2]
+    GOD:      [9.5, 23.8, 28.5, 23.2, 2.0, 5.9, 2.7, 4.3]
+  chain_included_prob:
+    VVV:      ["1/5639.6", "1/1627.5", "1/1606",   "1/1744.6", "1/18654.1", "1/6554.1",  "1/7822.7",  "1/20208.6"]
+    red7:     ["1/6066.8", "1/1873.1", "1/1799.3", "1/1785.3", "1/22114.3", "1/6120.9",  "1/9140.6",  "1/12464.4"]
+    "Z-ZONE": ["1/6036.3", "1/1598.3", "1/1660.4", "1/1721.7", "1/17691.9", "1/6334.1",  "1/7893.3",  "1/13155.5"]
+    GOD:      ["1/4926.5", "1/1978.1", "1/1652.6", "1/2024.1", "1/23737",   "1/7912.3",  "1/17407.3", "1/10879.4"]
+
+# --- p7 V後 初当たり分布（411件・合計1056.0枚） ---
+v_after_at_distribution:
+  total_samples: 411
+  total_expected_coins: 1056.0
+  bands:
+    - { g_min: 37,   g_max: 50,   count: 17, dist_pct: 4.14,  win_rate_pct: 4.14,  atty: 473.4 }
+    - { g_min: 51,   g_max: 100,  count: 45, dist_pct: 10.95, win_rate_pct: 11.42, atty: 1805.0 }
+    - { g_min: 101,  g_max: 150,  count: 46, dist_pct: 11.19, win_rate_pct: 13.18, atty: 768.6 }
+    - { g_min: 151,  g_max: 200,  count: 29, dist_pct: 7.06,  win_rate_pct: 9.57,  atty: 1795.4 }
+    - { g_min: 201,  g_max: 250,  count: 25, dist_pct: 6.08,  win_rate_pct: 9.12,  atty: 720.0 }
+    - { g_min: 251,  g_max: 300,  count: 25, dist_pct: 6.08,  win_rate_pct: 10.04, atty: 1084.7 }
+    - { g_min: 301,  g_max: 350,  count: 16, dist_pct: 3.89,  win_rate_pct: 7.14,  atty: 1007.3 }
+    - { g_min: 351,  g_max: 400,  count: 23, dist_pct: 5.60,  win_rate_pct: 11.06, atty: 914.9 }
+    - { g_min: 401,  g_max: 450,  count: 20, dist_pct: 4.87,  win_rate_pct: 10.81, atty: 688.3 }
+    - { g_min: 451,  g_max: 500,  count: 11, dist_pct: 2.68,  win_rate_pct: 6.67,  atty: 1815.5 }
+    - { g_min: 501,  g_max: 550,  count: 20, dist_pct: 4.87,  win_rate_pct: 12.99, atty: 1414.6 }
+    - { g_min: 551,  g_max: 600,  count: 15, dist_pct: 3.65,  win_rate_pct: 11.19, atty: 1025.6 }
+    - { g_min: 601,  g_max: 650,  count: 13, dist_pct: 3.16,  win_rate_pct: 10.92, atty: 716.2 }
+    - { g_min: 651,  g_max: 700,  count: 6,  dist_pct: 1.46,  win_rate_pct: 5.66,  atty: 369.6 }
+    - { g_min: 701,  g_max: 750,  count: 14, dist_pct: 3.41,  win_rate_pct: 14.00, atty: 720.8 }
+    - { g_min: 751,  g_max: 800,  count: 8,  dist_pct: 1.95,  win_rate_pct: 9.30,  atty: 520.1 }
+    - { g_min: 801,  g_max: 850,  count: 5,  dist_pct: 1.22,  win_rate_pct: 6.41,  atty: 400.1 }
+    - { g_min: 851,  g_max: 900,  count: 13, dist_pct: 3.16,  win_rate_pct: 17.81, atty: 1488.9 }
+    - { g_min: 901,  g_max: 950,  count: 5,  dist_pct: 1.22,  win_rate_pct: 8.33,  atty: 1529.6 }
+    - { g_min: 951,  g_max: 1000, count: 10, dist_pct: 2.43,  win_rate_pct: 18.18, atty: 436.7 }
+    - { g_min: 1001, g_max: 1050, count: 9,  dist_pct: 2.19,  win_rate_pct: 20.00, atty: 1091.9 }
+    - { g_min: 1051, g_max: 1100, count: 3,  dist_pct: 0.73,  win_rate_pct: 8.33,  atty: 754.2 }
+    - { g_min: 1101, g_max: 1150, count: 3,  dist_pct: 0.73,  win_rate_pct: 9.09,  atty: 467.6 }
+    - { g_min: 1151, g_max: 1200, count: 9,  dist_pct: 2.19,  win_rate_pct: 30.00, atty: 912.9 }
+    - { g_min: 1201, g_max: 1250, count: 3,  dist_pct: 0.73,  win_rate_pct: 14.29, atty: 511.3 }
+    - { g_min: 1251, g_max: 1300, count: 4,  dist_pct: 0.97,  win_rate_pct: 22.22, atty: 499.2 }
+    - { g_min: 1301, g_max: 1350, count: 2,  dist_pct: 0.49,  win_rate_pct: 14.29, atty: 793.8 }
+    - { g_min: 1351, g_max: 1400, count: 1,  dist_pct: 0.24,  win_rate_pct: 8.33,  atty: 405.0 }
+    - { g_min: 1401, g_max: 1450, count: 1,  dist_pct: 0.24,  win_rate_pct: 9.09,  atty: 404.0 }
+    - { g_min: 1451, g_max: 1500, count: 10, dist_pct: 2.43,  win_rate_pct: 100.00, atty: 1083.1 }
+
+# --- p7 ハイライト（ATTY高い帯） ---
+v_after_at_distribution_highlights:
+  bands:
+    - { g_min: 51,  g_max: 100,  win_rate_pct: 11.42, atty: 1805.0 }
+    - { g_min: 151, g_max: 200,  win_rate_pct: 9.57,  atty: 1795.4 }
+    - { g_min: 501, g_max: 550,  win_rate_pct: 12.99, atty: 1414.6 }
+    - { g_min: 851, g_max: 900,  win_rate_pct: 17.81, atty: 1488.9 }
+    - { g_min: 1151, g_max: 1200, win_rate_pct: 30.00, atty: 912.9 }
+    - { g_min: 1451, g_max: 1500, win_rate_pct: 100.0, atty: 1083.1 }
+  total_expected_coins: 1056.0
+
+# --- p14 V×201-1100枚 初当たり分布（153件・弱い帯） ---
+v_after_201_1100_distribution:
+  condition: "V × 201-1100枚獲得後（3セット終了帯）"
+  total_samples: 153
+  total_atty: 861.0
+  note: 1101枚未満は極端に弱い。浅Gから打たない
+  bands:
+    - { g_min: 37,   g_max: 50,   count: 8,  dist_pct: 5.23, win_rate_pct: 5.23,  atty: 520.9 }
+    - { g_min: 51,   g_max: 100,  count: 19, dist_pct: 12.42, win_rate_pct: 13.10, atty: 1063.1 }
+    - { g_min: 101,  g_max: 150,  count: 12, dist_pct: 7.84, win_rate_pct: 9.52,  atty: 1095.7 }
+    - { g_min: 151,  g_max: 200,  count: 8,  dist_pct: 5.23, win_rate_pct: 7.02,  atty: 1447.2 }
+    - { g_min: 201,  g_max: 250,  count: 10, dist_pct: 6.54, win_rate_pct: 9.43,  atty: 554.0 }
+    - { g_min: 251,  g_max: 300,  count: 6,  dist_pct: 3.92, win_rate_pct: 6.25,  atty: 379.1 }
+    - { g_min: 301,  g_max: 350,  count: 5,  dist_pct: 3.27, win_rate_pct: 5.56,  atty: 349.6 }
+    - { g_min: 351,  g_max: 400,  count: 8,  dist_pct: 5.23, win_rate_pct: 9.41,  atty: 1119.2 }
+    - { g_min: 401,  g_max: 450,  count: 11, dist_pct: 7.19, win_rate_pct: 14.29, atty: 519.7 }
+    - { g_min: 451,  g_max: 500,  count: 4,  dist_pct: 2.61, win_rate_pct: 6.06,  atty: 3365.6 }
+    - { g_min: 501,  g_max: 550,  count: 7,  dist_pct: 4.58, win_rate_pct: 11.29, atty: 745.3 }
+    - { g_min: 551,  g_max: 600,  count: 7,  dist_pct: 4.58, win_rate_pct: 12.73, atty: 1125.3 }
+    - { g_min: 601,  g_max: 650,  count: 6,  dist_pct: 3.92, win_rate_pct: 12.50, atty: 530.8 }
+    - { g_min: 651,  g_max: 700,  count: 3,  dist_pct: 1.96, win_rate_pct: 7.14,  atty: 344.0 }
+    - { g_min: 701,  g_max: 750,  count: 6,  dist_pct: 3.92, win_rate_pct: 15.38, atty: 502.5 }
+    - { g_min: 751,  g_max: 800,  count: 3,  dist_pct: 1.96, win_rate_pct: 9.09,  atty: 427.3 }
+    - { g_min: 801,  g_max: 850,  count: 2,  dist_pct: 1.31, win_rate_pct: 6.67,  atty: 361.0 }
+    - { g_min: 851,  g_max: 900,  count: 6,  dist_pct: 3.92, win_rate_pct: 21.43, atty: 655.6 }
+    - { g_min: 901,  g_max: 950,  count: 1,  dist_pct: 0.65, win_rate_pct: 4.55,  atty: 518.5 }
+    - { g_min: 951,  g_max: 1000, count: 2,  dist_pct: 1.31, win_rate_pct: 9.52,  atty: 376.0 }
+    - { g_min: 1001, g_max: 1050, count: 6,  dist_pct: 3.92, win_rate_pct: 31.58, atty: 1142.0 }
+    - { g_min: 1051, g_max: 1100, count: 3,  dist_pct: 1.96, win_rate_pct: 23.08, atty: 754.2 }
+    - { g_min: 1151, g_max: 1200, count: 2,  dist_pct: 1.31, win_rate_pct: 20.00, atty: 496.1 }
+    - { g_min: 1201, g_max: 1250, count: 1,  dist_pct: 0.65, win_rate_pct: 12.50, atty: 419.0 }
+    - { g_min: 1251, g_max: 1300, count: 1,  dist_pct: 0.65, win_rate_pct: 14.29, atty: 829.9 }
+    - { g_min: 1301, g_max: 1350, count: 1,  dist_pct: 0.65, win_rate_pct: 16.67, atty: 1340.7 }
+    - { g_min: 1451, g_max: 1500, count: 5,  dist_pct: 3.27, win_rate_pct: 100.00, atty: 941.7 }
+
+# --- p15 V×1101枚+ 初当たり分布（258件） ---
+v_after_1101_plus_distribution:
+  condition: "V × 1101枚以上獲得後"
+  total_samples: 258
+  total_atty: 1171.6
+  highlights:
+    - { g_min: 51,   g_max: 100,  win_rate_pct: 10.44, atty: 2347.1 }
+    - { g_min: 151,  g_max: 200,  win_rate_pct: 11.11, atty: 1928.1 }
+    - { g_min: 501,  g_max: 550,  win_rate_pct: 14.13, atty: 1774.9 }
+    - { g_min: 851,  g_max: 900,  win_rate_pct: 15.56, atty: 2203.2 }
+    - { g_min: 1451, g_max: 1500, win_rate_pct: 100.00, atty: 1224.5 }
+
+# --- 基本条件（p19/p28） ---
+zeus_awakening_conditions:
+  required:
+    - prev_menu_symbol: V
+    - prev_at_payout_min: 1101
+    - chain_diff_cross_2400: false
+  optional_safe:
+    - chain_1g_announce: true
+  play_mode: at_until_hit
+  ev_pct:
+    no_1g_announce: 119.7
+    with_1g_announce: 131.9
+
+# --- p16/p13 AT打切 ver（1G告知なし × 1101枚+） ---
+ev_at_until_no_1g:
+  condition: "V × 1101枚+ × 1G告知なし"
+  milestones:
+    - { start_g: 5,    ev_yen: 7994,  payout_pct: 119.70, first_hit: "1/478.7", expected_coins: 1177, sample: 199 }
+    - { start_g: 36,   ev_yen: 8538,  payout_pct: 121.43, first_hit: "1/465.5", expected_coins: 1183, sample: 199 }
+    - { start_g: 50,   ev_yen: 8714,  payout_pct: 122.03, first_hit: "1/460.6", expected_coins: 1183, sample: 194 }
+    - { start_g: 100,  ev_yen: 7046,  payout_pct: 118.27, first_hit: "1/458.8", expected_coins: 1097, sample: 178 }
+    - { start_g: 150,  ev_yen: 4943,  payout_pct: 112.72, first_hit: "1/476.5", expected_coins: 1021, sample: 150 }
+    - { start_g: 200,  ev_yen: 5311,  payout_pct: 113.90, first_hit: "1/465.3", expected_coins: 1021, sample: 135 }
+    - { start_g: 250,  ev_yen: 5231,  payout_pct: 113.33, first_hit: "1/479.7", expected_coins: 1040, sample: 123 }
+    - { start_g: 300,  ev_yen: 3463,  payout_pct: 109.26, first_hit: "1/466.9", expected_coins: 931,  sample: 106 }
+    - { start_g: 350,  ev_yen: 4419,  payout_pct: 111.59, first_hit: "1/470.2", expected_coins: 984,  sample: 97 }
+    - { start_g: 400,  ev_yen: 4624,  payout_pct: 112.35, first_hit: "1/459.9", expected_coins: 978,  sample: 85 }
+    - { start_g: 450,  ev_yen: 4949,  payout_pct: 113.83, first_hit: "1/435.9", expected_coins: 955,  sample: 79 }
+    - { start_g: 500,  ev_yen: 6125,  payout_pct: 117.57, first_hit: "1/416.3", expected_coins: 982,  sample: 76 }
+    - { start_g: 550,  ev_yen: 4758,  payout_pct: 113.50, first_hit: "1/430.3", expected_coins: 936,  sample: 66 }
+    - { start_g: 600,  ev_yen: 5428,  payout_pct: 115.82, first_hit: "1/413.7", expected_coins: 943,  sample: 59 }
+    - { start_g: 650,  ev_yen: 5640,  payout_pct: 117.20, first_hit: "1/392.4", expected_coins: 919,  sample: 53 }
+    - { start_g: 700,  ev_yen: 7210,  payout_pct: 123.43, first_hit: "1/355.6", expected_coins: 938,  sample: 51 }
+    - { start_g: 750,  ev_yen: 7397,  payout_pct: 124.98, first_hit: "1/339.2", expected_coins: 920,  sample: 46 }
+    - { start_g: 800,  ev_yen: 8798,  payout_pct: 131.35, first_hit: "1/309.5", expected_coins: 942,  sample: 43 }
+    - { start_g: 850,  ev_yen: 10698, payout_pct: 139.41, first_hit: "1/285",   expected_coins: 998,  sample: 40 }
+    - { start_g: 900,  ev_yen: 7445,  payout_pct: 130.67, first_hit: "1/268.9", expected_coins: 809,  sample: 35 }
+    - { start_g: 950,  ev_yen: 5423,  payout_pct: 121.81, first_hit: "1/289.9", expected_coins: 742,  sample: 31 }
+    - { start_g: 1000, ev_yen: 6303,  payout_pct: 127.15, first_hit: "1/262.6", expected_coins: 741,  sample: 24 }
+    - { start_g: 1050, ev_yen: 6811,  payout_pct: 131.98, first_hit: "1/234.1", expected_coins: 721,  sample: 21 }
+    - { start_g: 1100, ev_yen: 8696,  payout_pct: 144.35, first_hit: "1/199.5", expected_coins: 759,  sample: 21 }
+    - { start_g: 1150, ev_yen: 8244,  payout_pct: 147.03, first_hit: "1/175.3", expected_coins: 697,  sample: 18 }
+    - { start_g: 1200, ev_yen: 5002,  payout_pct: 128.08, first_hit: "1/200.4", expected_coins: 575,  sample: 11 }
+
+# --- p12/p20 AT打切 ver（1G告知あり × 1101枚+） ---
+ev_at_until_with_1g:
+  condition: "V × 1101枚+ × 1G告知あり"
+  milestones:
+    - { start_g: 5,    ev_yen: 10911, payout_pct: 131.99, first_hit: "1/374.8", expected_coins: 1154, sample: 59 }
+    - { start_g: 36,   ev_yen: 12336, payout_pct: 135.02, first_hit: "1/380",   expected_coins: 1234, sample: 59 }
+    - { start_g: 50,   ev_yen: 12699, payout_pct: 135.37, first_hit: "1/386.6", expected_coins: 1263, sample: 55 }
+    - { start_g: 100,  ev_yen: 8845,  payout_pct: 125.78, first_hit: "1/391.1", expected_coins: 1077, sample: 45 }
+    - { start_g: 150,  ev_yen: 9562,  payout_pct: 126.11, first_hit: "1/416.7", expected_coins: 1155, sample: 39 }
+    - { start_g: 200,  ev_yen: 11624, payout_pct: 131.90, first_hit: "1/400.7", expected_coins: 1232, sample: 33 }
+    - { start_g: 250,  ev_yen: 10023, payout_pct: 128.99, first_hit: "1/386.8", expected_coins: 1129, sample: 30 }
+    - { start_g: 300,  ev_yen: 10544, payout_pct: 131.13, first_hit: "1/374.1", expected_coins: 1135, sample: 28 }
+    - { start_g: 350,  ev_yen: 12161, payout_pct: 139.38, first_hit: "1/324.3", expected_coins: 1135, sample: 26 }
+    - { start_g: 400,  ev_yen: 15449, payout_pct: 145.99, first_hit: "1/338.1", expected_coins: 1321, sample: 23 }
+    - { start_g: 450,  ev_yen: 17563, payout_pct: 154.89, first_hit: "1/303.3", expected_coins: 1370, sample: 20 }
+    - { start_g: 500,  ev_yen: 17942, payout_pct: 151.56, first_hit: "1/337.5", expected_coins: 1445, sample: 16 }
+    - { start_g: 550,  ev_yen: 7148,  payout_pct: 123.19, first_hit: "1/356.7", expected_coins: 936,  sample: 13 }
+    - { start_g: 600,  ev_yen: 9098,  payout_pct: 130.37, first_hit: "1/332.5", expected_coins: 995,  sample: 12 }
+    - { start_g: 650,  ev_yen: 11232, payout_pct: 138.38, first_hit: "1/309.2", expected_coins: 1064, sample: 11 }
+    - { start_g: 700,  ev_yen: 13624, payout_pct: 147.55, first_hit: "1/285.5", expected_coins: 1145, sample: 10 }
+
+# --- p19 550Gヤメ ver（1G告知なし × 1101枚+） ---
+ev_550_yame_no_1g:
+  condition: "V × 1101枚+ × 1G告知なし × 550Gで打切"
+  note: p21 550GからATまででも113-123%over
+  milestones:
+    - { start_g: 5,   ev_yen: 6684,  payout_pct: 123.49, expected_coins: 868, sample: 199 }
+    - { start_g: 36,  ev_yen: 7161,  payout_pct: 126.26, expected_coins: 861, sample: 199 }
+    - { start_g: 50,  ev_yen: 7301,  payout_pct: 127.30, expected_coins: 855, sample: 194 }
+    - { start_g: 100, ev_yen: 5427,  payout_pct: 122.27, expected_coins: 729, sample: 178 }
+    - { start_g: 150, ev_yen: 3003,  payout_pct: 113.37, expected_coins: 591, sample: 150 }
+    - { start_g: 200, ev_yen: 3168,  payout_pct: 115.53, expected_coins: 552, sample: 135 }
+    - { start_g: 250, ev_yen: 2702,  payout_pct: 114.37, expected_coins: 496, sample: 123 }
+    - { start_g: 300, ev_yen: 695,   payout_pct: 104.56, expected_coins: 340, sample: 106 }
+    - { start_g: 350, ev_yen: 1256,  payout_pct: 109.50, expected_coins: 316, sample: 97 }
+    - { start_g: 400, ev_yen: 1142,  payout_pct: 111.13, expected_coins: 246, sample: 85 }
+    - { start_g: 450, ev_yen: 1235,  payout_pct: 117.81, expected_coins: 177, sample: 79 }
+
+# --- p15 V×201-1100枚 550Gヤメ（弱い帯・参考） ---
+ev_550_yame_201_1100:
+  condition: "V × 201-1100枚 × 550Gで打切"
+  note: 1101枚未満は本命外。浅Gから打たない
+  milestones:
+    - { start_g: 5,    ev_yen: 1585, payout_pct: 104.48, expected_coins: 814, sample: 130 }
+    - { start_g: 36,   ev_yen: 1964, payout_pct: 105.54, expected_coins: 831, sample: 130 }
+    - { start_g: 50,   ev_yen: 1542, payout_pct: 104.31, expected_coins: 822, sample: 123 }
+    - { start_g: 100,  ev_yen: 928,  payout_pct: 102.60, expected_coins: 795, sample: 104 }
+    - { start_g: 300,  ev_yen: 3248, payout_pct: 109.53, expected_coins: 852, sample: 72 }
+    - { start_g: 450,  ev_yen: 6257, payout_pct: 119.11, expected_coins: 942, sample: 51 }
+
+# --- p22 ブレ統計（AT打切・1101枚+） ---
+variance_at_until_1101_plus:
+  no_1g_announce:
+    avg_payout_pct: 119.70
+    range_95pct: [106.8, 131.1]
+    range_68pct: [113.3, 125.7]
+    floor_payout_pct: 106.8
+  with_1g_announce:
+    avg_payout_pct: 131.99
+    range_95pct: [100.5, 158.7]
+    range_68pct: [114.8, 146.6]
+
+# --- p24 弱い図柄の調整 ---
+weak_symbol_payout_1101_plus_no_1g:
+  rows:
+    - { symbol: unknown, payout_pct: 107.58, delta: 12.77 }
+    - { symbol: "1",     payout_pct: 103.20, delta: 7.59 }
+    - { symbol: "3",     payout_pct: 108.86, delta: 13.45 }
+    - { symbol: "5",     payout_pct: 105.29, delta: 9.39 }
+  note: 集計値ベースで弱い図柄後は2%低め見積もり可
+
+notify_rules:
+  - id: zeus_hist_1101_v_check
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 1101
+      final_game_gte: 5
+    payout_pct: 125
+    discord_label: 【S】ゴッド 前回出玉1101+（Hist）→V確認
+    reason: "OCR表: V揃い1101+は125%級。液晶V確認必須"
+    manual_check:
+      - 液晶メニュー履歴がV揃いか
+      - 1G告知の有無
+
+  - id: zeus_hist_zone_deep_v
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy, prev_at_zone_g_proxy]
+    when:
+      prev_at_payout_proxy_min: 1101
+      prev_at_zone_g_proxy_min: 1401
+      final_game_gte: 40
+    payout_pct: 112
+    discord_label: 【S】ゴッド 前回1101+×当選1401+（Hist）→V確認
+    reason: "OCR表: 深G+高出玉はV覚醒本命帯"
+    manual_check:
+      - 液晶メニュー履歴V確認
+
+partial_rules:
+  - id: zeus_payout_1101_hist_proxy
+    status: partial
+    priority: high
+    requires: [prev_at_payout_proxy]
+    assume: prev_menu_symbol_v_unverified
+    when:
+      prev_at_payout_proxy_min: 1101
+      final_game_gte: 5
+    discord_label: "ゴッド 前回AT出玉1101枚+(Hist) → 液晶でV確認→AT打切検討"
+    manual_check:
+      - "液晶メニュー履歴がV揃いか"
+      - "1G告知の有無"
+
+  - id: zeus_payout_1101_zone_deep_hist_proxy
+    status: partial
+    priority: medium
+    requires: [prev_at_payout_proxy, prev_at_zone_g_proxy]
+    assume: prev_menu_symbol_v_unverified
+    when:
+      prev_at_payout_proxy_min: 1101
+      prev_at_zone_g_proxy_min: 1401
+      final_game_gte: 40
+    discord_label: "ゴッド 前回1101枚+×当選G1401+(Hist) → V確認"
+
+  - id: zeus_payout_weak_201_1100_hist_proxy
+    status: partial
+    priority: low
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 201
+      prev_at_payout_proxy_max: 1100
+      final_game_gte: 500
+    discord_label: "ゴッド 前回AT201-1100枚(Hist) → 3セット終了帯・浅G非推奨"
+
+blocked_rules:
+  - id: zeus_v_1101_no_1g_announce
+    when:
+      prev_menu_symbol: V
+      prev_at_payout_min: 1101
+      chain_diff_cross_2400: false
+      chain_1g_announce: false
+    play_mode: at_until_hit
+    ev_pct: 119.7
+    ev_yen_at_5g: 7994
+    floor_payout_pct: 106.8
+    discord_label: "ゴッド V後×1101枚+ → AT打切（119.7%）"
+
+  - id: zeus_v_1101_with_1g_announce
+    when:
+      prev_menu_symbol: V
+      prev_at_payout_min: 1101
+      chain_diff_cross_2400: false
+      chain_1g_announce: true
+    play_mode: at_until_hit
+    ev_pct: 131.9
+    ev_yen_at_5g: 10911
+    discord_label: "ゴッド V後×1101枚+×1G告知 → AT打切（131.9%）"
+
+  - id: zeus_v_weak_201_1100
+    when:
+      prev_menu_symbol: V
+      prev_at_payout_min: 201
+      prev_at_payout_max: 1100
+    payout_pct: 118.67
+    note: 3セット終了帯は弱い。浅Gから打たない（p14-15参照）
+
+  - id: zeus_v_any_playthrough
+    when:
+      prev_menu_symbol: V
+    play_mode: at_until_hit
+    ev_pct: 118.67
+    ev_yen: 7115
+    note: 条件不問AT打切でも118%over（p6）。1101+絞り推奨
+
+# --- p28 狙い目簡易まとめ ---
+summary_p28:
+  basic_conditions:
+    - prev_menu_symbol: V
+    - chain_diff_cross_2400: false
+    - prev_at_payout_min: 1101
+  optional_safe:
+    - chain_1g_announce: true
+  play_mode: at_until_hit
+  ev_pct:
+    no_1g_announce: 119.7
+    with_1g_announce: 131.9
+  yame_rules:
+    - first_set_acropolis_5g_bet
+    - second_plus_36g
+
+yame_after_at:
+  - first_set_acropolis_5g_bet
+  - second_plus_36g
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/【プレビュー】【スマスロ_ミリオンゴッド-神々の軌跡-】ゼウス覚醒モード狙い_液晶メニュー履歴の前回図柄別狙い_2026_6_20ver_ヲ猿_note
+  note: 全G帯フル表はWebツール。OCR済み=マイルストーン+統計
+
+discord_nerai: |
+  ゴッド ゼウス覚醒（ヲ猿 104%ライン）
+
+  基本条件
+  前回V×1101枚+
+  2400差枚跨ぎなし
+
+  AT打切
+  1G告知なし: ~119.7%
+  1G告知あり: ~131.9%
+
+  Hist代理
+  前回出玉1101枚+: 5G〜（要液晶V確認）
+  1101枚+×当選G1401+: 40G〜
+
+  弱い帯
+  201-1100枚: 浅G非推奨
+
+  ヤメ
+  1セット目アクロポリス5Gベット
+  2セット目以降36G
+
+  ※液晶V・1G告知は目視。詳細はWebツール側。

@@ -1,0 +1,237 @@
+# かぐや様 — 130ゾーン（恋愛頭脳戦経由CZ / ヲ猿104-110%）
+article_id: kaguya_zone130
+title: １３０ゾーン狙い期待値
+machine: kaguya_love_war
+cd_kisyu: "224080002"
+strategy: zone130_104
+status: curated
+
+match_name_any:
+  - かぐや様
+  - かぐや様は告らせたい
+  - ｶｸﾞﾔｻﾏ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - kaguya_total_through
+  - kaguya_reg_through
+  - kaguya_cz_through
+blocked_fields:
+  - chance_count
+  - lcd_time_band
+
+ceiling:
+  zone_g: 130
+  zone_yame_g: 167
+  note: チャンス目等の条件で130+αが当たりやすい。130ゾーン抜け/CZ非当選167Gで基本ヤメ
+
+yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+
+visual_rules:
+  - id: kaguya_z130_chance15
+    status: visual
+    priority: high
+    when:
+      final_game_gte: 100
+      final_game_lte: 167
+    payout_pct: 110
+    discord_label: 【S】着いたらチャンス目≥15＆130帯か
+    reason: "チャンス目15回なら130ゾーン~110%。抜けたら打たない"
+    yame: CZ非当選167Gヤメ / CZ当選後は失敗・REG・BIG後1G
+    manual_check:
+      - 液晶左下のチャンス目が15回以上か
+      - 130+α到達〜167Gの間のみ
+
+  - id: kaguya_z130_t1_c10_any
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      kaguya_total_through_gte: 1
+      kaguya_total_through_lte: 1
+      final_game_gte: 100
+      final_game_lte: 167
+    payout_pct: 105
+    discord_label: 【A】かぐや 130ゾーン 合計1スルー×チャンス10回〜（105%over）
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶チャンス目10回以上
+
+  - id: kaguya_z130_t0_c10_night
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: false
+      kaguya_total_through_lte: 0
+      final_game_gte: 115
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 0スルー×チャンス10回 夜115G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶10回以上・夜帯（昼120G/朝125Gはツール確認）
+
+  - id: kaguya_z130_t0_c10_evening
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: false
+      kaguya_total_through_lte: 0
+      final_game_gte: 120
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 0スルー×チャンス10回 夕120G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶10回以上・夕帯
+
+  - id: kaguya_z130_t0_c10_morning
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: false
+      kaguya_total_through_lte: 0
+      final_game_gte: 125
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 0スルー×チャンス10回 朝125G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶10回以上・朝帯
+
+  - id: kaguya_z130_t1_c5_reset_night
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: true
+      kaguya_total_through_gte: 1
+      kaguya_total_through_lte: 1
+      final_game_gte: 125
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【B】かぐや 130ゾーン 1スルー×チャンス5回 リセ夜125G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶5回以上・夜帯のみ（他時間帯は狙えない）
+
+  - id: kaguya_z130_t2_c5_nr_night
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: false
+      kaguya_total_through_gte: 2
+      kaguya_total_through_lte: 2
+      final_game_gte: 115
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 2スルー×チャンス5回 夜115G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶5回以上
+
+  - id: kaguya_z130_t2_c5_nr_evening
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: false
+      kaguya_total_through_gte: 2
+      kaguya_total_through_lte: 2
+      final_game_gte: 120
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 2スルー×チャンス5回 夕120G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶5回以上
+
+  - id: kaguya_z130_t2_c5_nr_morning
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: false
+      kaguya_total_through_gte: 2
+      kaguya_total_through_lte: 2
+      final_game_gte: 125
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 2スルー×チャンス5回 朝125G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶5回以上
+
+  - id: kaguya_z130_t2_c5_rs_night
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: true
+      kaguya_total_through_gte: 2
+      kaguya_total_through_lte: 2
+      final_game_gte: 110
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 2スルー×チャンス5回 リセ夜110G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶5回以上
+
+  - id: kaguya_z130_t2_c5_rs_evening
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: true
+      kaguya_total_through_gte: 2
+      kaguya_total_through_lte: 2
+      final_game_gte: 115
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 2スルー×チャンス5回 リセ夕115G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶5回以上
+
+  - id: kaguya_z130_t2_c5_rs_morning
+    status: visual
+    priority: high
+    requires: [kaguya_total_through]
+    when:
+      is_reset: true
+      kaguya_total_through_gte: 2
+      kaguya_total_through_lte: 2
+      final_game_gte: 120
+      final_game_lte: 167
+    payout_pct: 104
+    discord_label: 【D】かぐや 130ゾーン 2スルー×チャンス5回 リセ朝120G〜
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - 液晶5回以上
+
+  - id: kaguya_z130_near_130
+    status: visual
+    priority: high
+    when:
+      final_game_gte: 100
+      final_game_lte: 140
+    discord_label: 【要目視】かぐや 130G付近 → ゾーン/チャンス目確認
+    yame: CZ非当選167Gヤメ / CZ当選後はCZ失敗・REG・BIG後1G
+    manual_check:
+      - ボーナス後100G以内チャンス目成立→130G+α前兆
+      - チャンス目回数とスルー履歴を表と照合
+
+notify_rules: []
+partial_rules: []
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  note: 0スルー×5回・1スルー×5回非リセは狙えない（記事）

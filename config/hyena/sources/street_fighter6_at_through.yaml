@@ -1,0 +1,309 @@
+# スマスロ ストリートファイター６ — スルー回数（AT間）天井狙い期待値（ヲ猿 2026-08-06・500万G）
+# PDF: data/hyena/pdfs/street_fighter6_at_through_wasaru.pdf
+# 天井: FB間1000G+α（実G平均470G・リセ900G）/ FB3スルーで4回目勝利濃厚
+# 上位後: 0〜5G（大抵2G）のRB履歴＋朝一から差枚2000超
+# ヤメ: AT当選後のFB敗北→通常転落1Gヤメ
+article_id: street_fighter6_at_through
+title: スルー回数（ＡＴ間）天井狙い期待値
+machine: street_fighter6
+cd_kisyu: "99120385"
+cd_kisyu_any:
+  - "99120385"
+  - "226060014"
+strategy: at_through_104
+status: curated
+
+match_name_any:
+  - ストリートファイター6
+  - ストリートファイター６
+  - ｽﾄﾘｰﾄﾌｧｲﾀｰ6
+  - ｽﾄﾘｰﾄﾌｧｲﾀｰ６
+  - スト6
+  - ｽﾄ6
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - prev_at_zone_g_proxy
+  - day_peak_diff_coins
+  - diff_coins
+blocked_fields:
+  - lcd_upper_confirm   # 0〜5G RBは上位後のHist近似。液晶確定ではない
+
+ceiling:
+  fb_gap_lcd_g: 1000
+  fb_gap_lcd_reset_g: 900
+  fb_gap_real_avg_g: 470
+  fb_through_ceiling: 3
+  note: FB間1000G+α（リセ900液晶）。FB3スルーで次回4回目勝利濃厚FB
+
+yame: |
+  AT当選後のFB敗北→通常転落で1Gヤメ
+
+notify_rules:
+  # FB2スルー AT天井（ヲ猿ツール表・等価）
+  # 150G≈89% / 200G≈106% / 400G≈105% / 500G≈111% / 1000G≈127%
+  - id: sf6_at_fb2thru_ceil_200
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 200
+    payout_pct: 106
+    discord_label: 【A】スト6 FB2スルー AT天井 200G〜（~106%）
+    reason: "FB2スルーAT天井表: 200G等価106.25%（150Gは~90%で非推奨）"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - AT天井狙い（CZ経由なし）の表。浅Gは別表と混同注意
+      - FBスルーはHist RB連続の代理
+
+  - id: sf6_at_fb2thru_ceil_500
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 500
+    payout_pct: 111
+    discord_label: 【S】スト6 FB2スルー AT天井 500G〜（~111%）
+    reason: "FB2スルーAT天井表: 500G等価111.57%（400Gは~105%で谷）"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - FBスルーはHist RB連続の代理
+
+  - id: sf6_at_fb2thru_ceil_600
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 600
+    payout_pct: 114
+    discord_label: 【S】スト6 FB2スルー AT天井 600G〜（~114%）
+    reason: "FB2スルーAT天井表: 600G等価114.34%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - FBスルーはHist RB連続の代理
+
+  - id: sf6_at_fb2thru_ceil_1000
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 1000
+    payout_pct: 127
+    discord_label: 【S】スト6 FB2スルー AT天井 1000G〜（~127%・天井接近）
+    reason: "FB2スルーAT天井表: 1000G等価126.92%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - FBスルーはHist RB連続の代理
+
+  # FB2スルー AT間一般（CZ経由含む・ヲ猿ツール表）
+  # 50/106≈103% / 100/213≈107% / 150/319≈108%
+  - id: sf6_at_fb2thru_100
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 100
+    payout_pct: 107
+    discord_label: 【S】スト6 FB2スルー 100G〜（液晶~213G・~107%）
+    reason: "FB2スルー表: データ機100G≒液晶平均213Gで等価107.31%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - CZ経由含むAT間表。AT天井狙いは200G〜別表（150Gは~90%）
+      - FBスルーはHist RB連続の代理。初回FB消化中はG止まり
+      - 50G/~106Gは~103%で弱い
+
+  - id: sf6_at_fb2thru_150
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 2
+      reg_through_lte: 2
+      final_game_gte: 150
+    payout_pct: 108
+    discord_label: 【S】スト6 FB2スルー 150G〜（液晶~319G・~108%）
+    reason: "FB2スルー表: データ機150G≒液晶平均319Gで等価108.50%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - CZ経由含むAT間表。AT天井狙いは200G〜別表
+      - FBスルーはHist RB連続の代理
+      - 3スルー天井（4回目濃厚）と混同しない
+
+  # FB1スルー AT天井（ヲ猿ツール表・等価）
+  # 300G≈99% / 400G≈104% / 600G≈106% / 750G≈111% / 1000G≈117%
+  - id: sf6_at_fb1thru_ceil_400
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 400
+    payout_pct: 104
+    discord_label: 【A】スト6 FB1スルー AT天井 400G〜（~104%）
+    reason: "FB1スルーAT天井表: 400G等価104.02%（350Gは~101%）"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - AT天井狙い（CZ経由なし）の表
+      - FBスルーはHist RB連続の代理
+
+  - id: sf6_at_fb1thru_ceil_600
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 600
+    payout_pct: 106
+    discord_label: 【A】スト6 FB1スルー AT天井 600G〜（~106%）
+    reason: "FB1スルーAT天井表: 600G等価106.19%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - 800〜900G帯は表上やや落ちる（750Gピーク付近）
+      - FBスルーはHist RB連続の代理
+
+  - id: sf6_at_fb1thru_ceil_750
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 750
+    payout_pct: 111
+    discord_label: 【S】スト6 FB1スルー AT天井 750G〜（~111%）
+    reason: "FB1スルーAT天井表: 750G等価111.26%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - FBスルーはHist RB連続の代理
+
+  - id: sf6_at_fb1thru_ceil_1000
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 1000
+    payout_pct: 117
+    discord_label: 【S】スト6 FB1スルー AT天井 1000G〜（~117%・天井接近）
+    reason: "FB1スルーAT天井表: 1000G等価117.50%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - FBスルーはHist RB連続の代理
+
+  # FB1スルー AT間一般（CZ経由含む・ヲ猿ツール表）
+  # 250/532≈106% / 300/638≈108%
+  - id: sf6_at_fb1thru_250
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 250
+    payout_pct: 106
+    discord_label: 【A】スト6 FB1スルー 250G〜（液晶~532G・~106%）
+    reason: "FB1スルー表: データ機250G≒液晶平均532Gで等価106.08%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - CZ経由含むAT間表。AT天井狙いは400G〜別表（350G以下は天井表で104%割れ）
+      - FBスルーはHist RB連続の代理
+      - 200G/~426Gは~102%で弱い
+
+  - id: sf6_at_fb1thru_300
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 300
+    payout_pct: 108
+    discord_label: 【S】スト6 FB1スルー 300G〜（液晶~638G・~108%）
+    reason: "FB1スルー表: データ機300G≒液晶平均638Gで等価108.43%"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - FBスルーはHist RB連続の代理
+
+  # 手堅い: FB1スルー 970G〜ATまで
+  - id: sf6_at_fb1thru_970
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      final_game_gte: 970
+    payout_pct: 104
+    discord_label: 【A】スト6 FB1スルー 970G〜（手堅い104%・ATまで）
+    reason: "ほぼ全条件で104%を割らない（ヲ猿簡易・AT間）"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - FBスルーはHist RB連続の代理
+
+  - id: sf6_at_upper_fb0_60
+    status: ready
+    priority: high
+    requires: [reg_through_count, prev_at_zone_g_proxy]
+    when:
+      reg_through_lte: 0
+      prev_at_zone_g_proxy_min: 0
+      prev_at_zone_g_proxy_max: 5
+      day_peak_diff_gte: 2000
+      final_game_gte: 60
+    payout_pct: 104
+    discord_label: 【S】スト6 上位後×FB0 60G〜（ピーク2000+・極少）
+    reason: "上位後×FB0スルー60G〜は甘いが極少サンプル。0〜5G RB＋当日ピーク差枚2000超で近似"
+    yame: AT後FB敗北1Gヤメ
+    manual_check:
+      - Histの直近RBが0〜5G（大抵2G）か
+      - 朝一からの差枚ピーク2000超か（監視開始前のピークは見えない）
+      - 液晶で上位後か確認
+
+partial_rules: []
+
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  note: 条件別期待値表はヲ猿ツール版（500万G）。プレビューは104%まとめのみ
+
+discord_nerai: |
+  スト6 狙い目（ヲ猿104%ライン）
+
+  AT天井（FBスルー別・等価）
+  FB2スルー: 200G〜106% / 500G〜111% / 600G〜114% / 1000G〜127%
+  FB1スルー: 400G〜104% / 600G〜106% / 750G〜111% / 1000G〜117%
+
+  AT間一般（CZ経由含む）
+  FB2スルー: 100/~213〜107% / 150/~319〜108%
+  FB1スルー: 250/~532〜106% / 300/~638〜108%
+  FB1手堅い: 970G〜
+  上位後×FB0スルー: 60G〜（ピーク2000+・Hist近似）
+
+  FB間天井（1000G+α / リセ900）
+  FB2スルー: 100G〜
+  FB3スルー: G不問〜
+  330G〜: 手堅い104%
+  上位後×FB0スルー: 120G〜（ピーク2000+・Hist近似）
+
+  ヤメ
+  AT後: FB敗北1G
+  FB狙い: FB敗北1G
+
+  ※スルーはHist RB代理。AT天井と一般表は別。

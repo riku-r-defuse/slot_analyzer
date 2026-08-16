@@ -1,0 +1,15 @@
+cd_kisyu: '225020001'
+name: L少女☆歌劇 レヴュースタァライト -The SLOT-
+min_games: 2000
+theoretical:
+  1:
+    combined: 330.0
+    toku_max: 330.0
+  6:
+    combined: 300.0
+    toku_max: 300
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob

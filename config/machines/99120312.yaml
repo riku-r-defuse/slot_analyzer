@@ -1,0 +1,18 @@
+cd_kisyu: '99120312'
+name: ネオアイムジャグラーEX
+machine_type: bb_rb
+indicators:
+- combined_prob
+- bb_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    bb: 364.0
+    combined: 202.0
+    reg: 455.0
+    toku_max: 69.0
+  6:
+    bb: 229.0
+    combined: 127.0
+    reg: 268.0

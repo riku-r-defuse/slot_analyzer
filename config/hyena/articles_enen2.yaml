@@ -1,0 +1,31 @@
+# 炎炎ノ消防隊2 — 設置・運用メモ（ヲ猿記事なし・店内ルール）
+notes:
+  shops_with_data:
+    - super_dome_shinhorikawa
+    - amuse_kawaramachi_marutamachi
+    - entertainment_omega_teramachi
+    - f1_kyoto_kawaramachi
+    - king_kawaramachi
+  cd_kisyu: "225120000"
+  cd_kisyu_any:
+    - "225120000"
+    - "99120349"
+  source: 店内ルール（公開解析の期待値表を参考。ヲ猿noteなし）
+  yame: 伝導者の罠or潜伏終了後・引き戻し確認して即ヤメ
+  auto_policy: |
+    自動: ボーナス間600G【D】 / リセ400G【B】
+    部分: RB/罠スルー4〜5【S】、3×1200【A】、2×1300【B】、AT/ループ1500【C】
+    Hist REG≈罠スルー近似。ループ間は最終Gとズレる
+
+articles:
+  - id: enen2_bonus_ceiling
+    title: ボーナス間天井（店内ルール）
+    source: config/hyena/sources/enen2_bonus_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: enen2_rb_at_ceiling
+    title: RBスルー・AT間天井（店内ルール）
+    source: config/hyena/sources/enen2_rb_at_ceiling.yaml
+    status: curated
+    notify_v1: partial

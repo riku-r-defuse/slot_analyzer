@@ -1,0 +1,59 @@
+# SAO2（ソードアート・オンラインⅡ）note 取り込み台帳 — 2本
+workflow:
+  pdf_dir: data/hyena/pdfs/sao2
+  extract_dir: data/hyena/extracted
+  sources_dir: config/hyena/sources
+  output: config/hyena_rules.yaml
+  machine_key: sao2_online2
+  cd_kisyu: "226050001"
+  discord_channel: live
+  commands:
+    ingest: python scripts/ingest_note_pdf.py --dir data/hyena/pdfs/sao2
+    merge: python scripts/merge_hyena_rules.py
+    watch: python scripts/watch_hyena_ptown.py --machine sao2_online2 --channel hyena --once
+    fetch_details: python scripts/fetch_hyena_god_details.py --machine sao2_online2
+
+articles:
+  - id: sao2_article_1
+    title: CZ&AT間天井期待値
+    source: config/hyena/sources/sao2_article_1.yaml
+    pdf: data/hyena/pdfs/sao2/sao2_cz_at_tenjo.pdf
+    status: curated
+    notify_v1: ready
+
+  - id: sao2_article_2
+    title: 引き戻し狙い期待値
+    source: config/hyena/sources/sao2_article_2.yaml
+    pdf: data/hyena/pdfs/sao2/sao2_hikikaeshi.pdf
+    status: curated
+    notify_v1: partial
+
+  - id: sao2_cz_ceiling
+    title: CZ間天井（Webツール表）
+    source: config/hyena/sources/sao2_cz_ceiling.yaml
+    tool: https://wosaru.github.io/SAO2_CZ_JgM3Wcrt6pP7hZBn_20260716/
+    status: curated
+    notify_v1: ready
+
+  - id: sao2_at_ceiling
+    title: AT間天井（Webツール表）
+    source: config/hyena/sources/sao2_at_ceiling.yaml
+    tool: https://wosaru.github.io/SAO2_AT_PtWZ2H2MGEp9ciZe_20260716/
+    status: curated
+    notify_v1: ready
+
+notes:
+  machine_name_db: "スロット ソードアート・オンラインⅡ"
+  cd_kisyu_papimo: "226050001"
+  full_understanding: data/probes/sao2_articles_full_understanding.md
+  excluded:
+    - title: バレットカウンター狙い期待値
+      pdf: data/hyena/pdfs/sao2/sao2_bullet_counter.pdf
+      reason: 記事「簡易狙い目」=狙えない（7個前兆中でも101.59%）
+      equal_ev_at_7_zencho: { ev_yen: 85, payout_pct: 101.59 }
+  shops_with_data:
+    - amuse_kawaramachi_marutamachi
+    - entertainment_omega_teramachi
+  shops_not_yet:
+    - super_dome_shinhorikawa
+    - f1_kyoto_kawaramachi

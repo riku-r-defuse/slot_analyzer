@@ -1,0 +1,13 @@
+cd_kisyu: '99120122'
+name: Lｽﾏｽﾛ北斗
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    toku_max: 111.0
+  6:
+    toku_max: 85

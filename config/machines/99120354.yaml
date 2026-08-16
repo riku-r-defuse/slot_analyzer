@@ -1,0 +1,17 @@
+cd_kisyu: '99120354'
+name: L甲鉄城のｶﾊﾞﾈﾘ海門決戦
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 254.0
+    reg: 423.0
+    toku_max: 123.0
+  6:
+    combined: 195.0
+    reg: 319.0
+    toku_max: 94

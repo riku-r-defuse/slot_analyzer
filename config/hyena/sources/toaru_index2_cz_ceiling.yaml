@@ -1,0 +1,114 @@
+# スマスロ とある魔術の禁書目録２ — ＣＺ間天井期待値（ヲ猿 2026-08-04・1050万G）
+# PDF: data/hyena/pdfs/toaru_index2_cz_ceiling_wasaru.pdf
+# 天井: 液晶800G+αでCZ（リセ時液晶200G）。液晶G上乗せ特化あり（実践平均+1.69G/実G）
+# ヤメ: CZ失敗orAT後、通常転落で1Gヤメ
+# 注意: CZ間は液晶G依存。データ機G≠液晶G。290Gはデータ機基準の手堅い104%
+article_id: toaru_index2_cz_ceiling
+title: ＣＺ間天井期待値
+machine: toaru_index2
+cd_kisyu: "99120381"
+cd_kisyu_any:
+  - "99120381"
+  - "226060012"
+strategy: cz_ceiling_104
+status: curated
+
+match_name_any:
+  - とある魔術の禁書目録2
+  - とある魔術の禁書目録２
+  - Lとある魔術の禁書目録2
+  - Lとある魔術の禁書目録２
+  - 禁書目録2
+  - 禁書目録２
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - prev_at_payout_proxy
+blocked_fields:
+  - lcd_game          # 液晶Gはネット未取得（CZ天井の本体）
+  - heaven_mode_flag  # 天国は出玉帯からの推定のみ
+
+ceiling:
+  cz_lcd_g: 800
+  cz_lcd_reset_g: 200
+  at_gap_g: 1200
+  at_gap_reset_g: 777
+  note: |
+    CZ間=液晶800G+α（リセ200）。AT間=実ゲーム1200G+α（リセ777）。
+    液晶G上乗せ特化あり。AT当選時の余剰液晶Gは次回持ち越し。
+
+yame: |
+  CZ失敗後/AT後、通常時転落で1Gヤメ
+
+notify_rules:
+  # 天国濃厚推定: 前回AT出玉1401-1700 × 0スルー → 1G〜100G+α（150%over）
+  # ※窓が浅い。100G超えたらこの【S】は外れる（天国狙いの短い窓）
+  - id: toaru_heaven_payout1401_1700_0thru
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy, reg_through_count]
+    when:
+      prev_at_payout_proxy_min: 1401
+      prev_at_payout_proxy_max: 1700
+      reg_through_lte: 0
+      final_game_gte: 1
+      final_game_lte: 100
+    payout_pct: 150
+    discord_label: 【S】とある2 前回1401-1700枚×0スルー 1〜100G（天国濃厚）
+    reason: "ヲ猿: 1401-1700枚後は天国以内49/50。0スルー1〜100G+αは150%over"
+    yame: CZ失敗orAT後1Gヤメ
+    manual_check:
+      - エンディング後も天国確定（解析）
+      - Hist出玉は代理。液晶メニューと照合推奨
+
+  # 手堅い: 履歴不問 データ機290G〜CZまで
+  # 0スルー表では250G≒液晶422 / 300G≒液晶506。290は履歴不問の安全側
+  - id: toaru_cz_datamachine_290
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 290
+    payout_pct: 104
+    discord_label: 【B】とある2 CZ間 290G〜（データ機・手堅い104%）
+    reason: "ほぼ全条件で104%を割らない（ヲ猿簡易）。CZ天井は液晶800G+α"
+    yame: CZ失敗orAT後1Gヤメ
+    manual_check:
+      - 液晶右下を確認（0スルー平均: 250G≒422 / 300G≒506）
+      - データ機≠液晶。CZ天井は液晶800G+α
+
+partial_rules: []
+
+blocked_rules:
+  - id: toaru_cz_lcd_reset_200
+    status: blocked
+    note: リセ時CZ天井は液晶200G。ネットでは液晶Gが取れないため現場確認
+    manual_check:
+      - リセ濃厚か
+      - 液晶Gが200手前か
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/toaru_index2_cz
+  note: 条件別期待値表・液晶平均Gはヲ猿ツール版。プレビューは104%まとめのみ
+
+discord_nerai: |
+  とある2 CZ間（ヲ猿104%ライン）
+
+  天国
+  前回1401-1700枚×0スルー: 1〜100G（150%）
+
+  手堅い（スルー不問）
+  データ機290G〜（液晶800+α天井）
+
+  スルー別（液晶参考）
+  0スルー: 250/~422〜108% / 300/~506〜113%
+  1スルー: 250/~422〜108% / 300/~506〜112%
+  2スルー: 200/~337〜107% / 250/~422〜113%
+
+  ヤメ
+  CZ失敗/AT後1G
+
+  ※データ機≠液晶。CZ天井液晶800G+α。

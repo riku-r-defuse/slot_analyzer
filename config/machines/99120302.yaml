@@ -1,0 +1,15 @@
+cd_kisyu: '99120302'
+name: Lいざ!番長
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 280.0
+    toku_max: 95.0
+  6:
+    combined: 230.0
+    toku_max: 78

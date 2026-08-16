@@ -1,0 +1,60 @@
+# スマスロ 戦国乙女5 — AT間天井（ヲ猿・104%ライン）
+article_id: otome5_at_ceiling
+title: ＡＴ間天井期待値
+machine: sengoku_otome5
+cd_kisyu: "226050000"
+cd_kisyu_any:
+  - "226050000"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - 戦国乙女5
+  - L戦国乙女5
+  - 業火を穿つ宿焔
+  - 宿焔の双刃
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - diff_coins
+blocked_fields:
+  - cycle_count
+  - lcd_cycle_g
+
+ceiling:
+  at_interval_g: 999
+  at_reset_short_g: 650
+  cycle_through: 6
+  cycle_through_reset: 4
+  note: G数天井999G+α / 設定変更時650G+α。周期スルー6（変後4）
+
+notify_rules:
+  - id: otome5_at_hamari_650
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 650
+    payout_pct: 104
+    discord_label: 【A】着いたらAT間天井か（650G〜）
+    reason: "AT間天井寄りの深ハマり。650G〜で履歴不問でも~104%"
+    yame: AT後1Gヤメ
+
+  - id: otome5_at_reset_100
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 100
+    payout_pct: 104
+    discord_label: 【A】着いたらリセ後AT間か（100G〜）
+    reason: "リセット後は天井が短縮されるので100G〜からでも~104%"
+    yame: AT後1Gヤメ
+
+partial_rules: []
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  note: 条件別表はヲ猿AT間天井ツール。PDFは簡易104%まとめ

@@ -1,0 +1,143 @@
+# スマスロ とんでもスキルで異世界放浪メシ — ＳＴ間天井期待値（ヲ猿 2026-08-06・190万G）
+# PDF: data/hyena/pdfs/tondemo_skill_st_ceiling_wasaru.pdf
+# 天井: ST間1000G+α（リセ時650G）。恩恵=ボーナス確定（STも確定）
+# ヤメ: ST後通常転落で1Gヤメ
+# 注意: サンプル190万Gと少なめ。上位=2〜3GのBB/ART履歴
+article_id: tondemo_skill_st_ceiling
+title: ＳＴ間天井期待値
+machine: tondemo_skill
+cd_kisyu: "99120386"
+cd_kisyu_any:
+  - "99120386"
+strategy: st_ceiling_104
+status: curated
+
+match_name_any:
+  - とんでもスキル
+  - とんでもｽｷﾙ
+  - Lとんでもスキル
+  - Lとんでもｽｷﾙ
+  - とんでもスキルで異世界放浪メシ
+  - とんスキ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - prev_at_zone_g_proxy
+  - prev_at_payout_proxy
+  - diff_coins
+blocked_fields:
+  - upper_st_flag   # 2〜3G連荘=上位はHistから自動確定しにくい
+  - prev_st_end_diff  # 前回ST終了時差枚はスランプグラフ。ネット差枚は代理
+
+ceiling:
+  st_gap_g: 1000
+  st_gap_reset_g: 650
+  note: ST間1000G+α（リセ650）。恩恵ボーナス確定＋ST確定。ヤメ=ST後1G
+
+yame: |
+  ST後に通常時転落で1Gヤメ
+
+notify_rules:
+  # 甘い: リセ時 0G〜STまで
+  - id: tondemo_reset_0
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+    payout_pct: 110
+    discord_label: 【S】とんスキ リセ台 0G〜（STまで）
+    reason: "ヲ猿簡易: リセット時は0G〜STまで甘い104%超"
+    yame: ST後1Gヤメ
+
+  # 前回ST終了時差枚帯（ユーザー確認・ツール表）
+  # 0〜-1000: 500G〜 ~110%
+  # -2000〜-1000: 500G〜 ~103.9% → 弱め（自動通知しない）
+  # -2000以下: 500G〜 ~110%
+  # ネットは現在差枚を代理。真値はスランプのST終了時点
+  - id: tondemo_diff0_m1000_500
+    status: ready
+    priority: high
+    requires: [diff_coins]
+    when:
+      diff_coins_min: -1000
+      diff_coins_max: 0
+      final_game_gte: 500
+    payout_pct: 110
+    discord_label: 【S】とんスキ 差枚0〜-1000 ×500G〜（~110%）
+    reason: "前回ST終了時差枚0〜-1000で500G〜約110%（ヲ猿ツール）"
+    yame: ST後1Gヤメ
+    manual_check:
+      - スランプで前回ST終了時差枚が0〜-1000か確認（ネット差枚は代理）
+
+  - id: tondemo_diff_lte_m2000_500
+    status: ready
+    priority: high
+    requires: [diff_coins]
+    when:
+      diff_coins_max: -2000
+      final_game_gte: 500
+    payout_pct: 110
+    discord_label: 【S】とんスキ 差枚-2000以下 ×500G〜（~110%）
+    reason: "前回ST終了時差枚-2000以下で500G〜約110%（ヲ猿ツール）"
+    yame: ST後1Gヤメ
+    manual_check:
+      - スランプで前回ST終了時差枚が-2000以下か確認（ネット差枚は代理）
+      - -2000〜-1000帯は~103.9%で弱いので除外
+
+  # 手堅い: 履歴不問 510G〜STまで
+  - id: tondemo_st_510
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 510
+    payout_pct: 104
+    discord_label: 【A】とんスキ ST間 510G〜（手堅い104%）
+    reason: "ほぼ全条件で104%を割らない（ヲ猿簡易）。天井1000G+α"
+    yame: ST後1Gヤメ
+
+  # 天井接近（簡易表外・仕様からの補間）
+  - id: tondemo_st_800
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 800
+    payout_pct: 110
+    discord_label: 【S】とんスキ ST間 800G〜（1000天井接近）
+    reason: "残り200G以内でボーナス/ST確定。簡易表外の安全側補間"
+    yame: ST後1Gヤメ
+
+partial_rules: []
+
+blocked_rules:
+  - id: tondemo_upper_after
+    status: blocked
+    note: 上位後（2〜3GのBB/ART連荘）は別表。ネット自動は未対応
+    manual_check:
+      - Histに2〜3GのBB/ARTがあるか
+      - 上位後以外の表か確認
+
+tool_only:
+  enabled: true
+  note: 条件別期待値表はヲ猿ツール版（190万G）。プレビューは104%まとめのみ
+
+discord_nerai: |
+  とんスキ 狙い目（ヲ猿104%ライン）
+
+  リセ
+  0G〜STまで
+
+  差枚ゾーン（前回ST終了時×500G〜）
+  0〜-1000枚: ~110%
+  -2000〜-1000枚: ~103.9%（弱め・非推奨）
+  -2000枚以下: ~110%
+
+  ST間天井（1000G+α / リセ650）
+  510G〜: 手堅い104%
+  800G〜: 天井接近
+
+  ヤメ
+  ST後1G
+
+  ※差枚はグラフ優先。サンプル190万G。

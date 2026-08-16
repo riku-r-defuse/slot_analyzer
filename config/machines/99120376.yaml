@@ -1,0 +1,15 @@
+cd_kisyu: '99120376'
+name: 戦国コレクション6
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 240.0
+    toku_max: 55.0
+  6:
+    combined: 200.0
+    toku_max: 46

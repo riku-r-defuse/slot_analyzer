@@ -1,0 +1,15 @@
+cd_kisyu: '99120230'
+name: Lｺﾞｯﾄﾞｲｰﾀｰ ﾘｻﾞﾚｸｼｮﾝ
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 260.0
+    toku_max: 131.0
+  6:
+    combined: 220.0
+    toku_max: 111

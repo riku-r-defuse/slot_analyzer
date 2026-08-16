@@ -1,0 +1,128 @@
+# 海門決戦 — 黒煙ポイント（ヲ猿・104%簡易狙い目）
+# 当日履歴で吸収回数を正確に算出（ぱちタウンHist / PAPIMO大当り履歴）
+# ※オメガ等・履歴非公開店は kokuen_absorb_count が取れず通知されない
+# cd_kisyu: F-1等ぱちタウン=99120354 / PAPIMO=226020000
+article_id: kabaneri_kokuen_pt
+title: 黒煙ポイント狙い期待値
+machine: kabaneri_kaimon
+cd_kisyu: "99120354"
+cd_kisyu_any:
+  - "99120354"
+  - "226020000"
+strategy: kokuen_pt_104
+status: curated
+
+match_name_any:
+  - 甲鉄城のカバネリ
+  - 海門決戦
+  - カバネリ 海門
+
+required_fields:
+  - final_game
+optional_fields:
+  - reg_through_count
+  - diff_coins
+  - kokuen_absorb_count
+  - is_shortened_proxy
+  - prev_at_kakenuke_flag
+blocked_fields: []
+
+ceiling:
+  note: |
+    吸収=RB単発+駆け抜け(カウント1&マイナス)+997G/短縮597G以降当選
+    当日履歴で正確。オメガ等は履歴非公開のため自動対象外
+
+notify_rules: []
+
+partial_rules:
+  - id: kabaneri_kokuen_absorb_14
+    status: partial
+    priority: high
+    requires: [kokuen_absorb_count]
+    when:
+      kokuen_absorb_gte: 14
+      kokuen_absorb_lte: 14
+      reg_through_lte: 0
+      is_shortened: false
+      final_game_gte: 70
+    payout_pct: 104
+    discord_label: カバネリ 黒煙14回 0スルー 非短縮 70G〜（104%超）
+    yame: 2周期抜け後は天井600G〜まで / それ以外はSTまで
+    manual_check:
+      - 300ゾーンなら90G〜も可
+      - 2周期抜け後は天井600G〜
+
+  - id: kabaneri_kokuen_absorb_19_20
+    status: partial
+    priority: high
+    requires: [kokuen_absorb_count]
+    when:
+      kokuen_absorb_gte: 19
+      kokuen_absorb_lte: 20
+      reg_through_lte: 0
+      final_game_gte: 0
+    payout_pct: 109
+    discord_label: カバネリ 黒煙19-20回 0スルー 0G〜（109-112%）
+    yame: STまで。ゾーン狙いなら150/300帯で判断
+    manual_check:
+      - 150ゾーン100G/300ゾーン190G〜も可
+
+  - id: kabaneri_kokuen_absorb_11_17
+    status: partial
+    priority: medium
+    requires: [kokuen_absorb_count]
+    when:
+      kokuen_absorb_gte: 11
+      kokuen_absorb_lte: 17
+      reg_through_lte: 0
+      is_shortened: false
+      final_game_gte: 210
+    payout_pct: 104
+    discord_label: カバネリ 黒煙11-17回 0スルー 非短縮 210G〜（104%ライン）
+    yame: 2周期抜け後は天井380G〜 / STまで
+    manual_check:
+      - 2周期抜け後天井380G〜
+
+  - id: kabaneri_kokuen_absorb_18_23
+    status: partial
+    priority: medium
+    requires: [kokuen_absorb_count]
+    when:
+      kokuen_absorb_gte: 18
+      kokuen_absorb_lte: 23
+      reg_through_lte: 0
+      final_game_gte: 0
+    payout_pct: 104
+    discord_label: カバネリ 黒煙18-23回 0スルー 0G〜（104%ライン）
+    yame: 2周期抜け後は天井580G〜 / STまで
+    manual_check:
+      - 300ゾーン220G〜も可 / 2周期抜け後天井580G〜
+
+  - id: kabaneri_kokuen_absorb_6_8
+    status: partial
+    priority: medium
+    requires: [kokuen_absorb_count]
+    when:
+      kokuen_absorb_gte: 6
+      kokuen_absorb_lte: 8
+      reg_through_lte: 0
+      is_shortened: false
+      final_game_gte: 520
+    payout_pct: 104
+    discord_label: カバネリ 黒煙6-8回 0スルー 非短縮 520G〜（104%ライン）
+    yame: 520G未満は見送り / STまで
+    manual_check:
+      - 300ゾーン210G〜も可
+
+blocked_rules:
+  - id: kabaneri_kokuen_after_kakenuke_short
+    status: blocked
+    reason: 駆け抜け後短縮帯は全体的に平均以下
+    discord_label: カバネリ 黒煙 駆け抜け後短縮（見送り）
+    when:
+      is_shortened: true
+      prev_at_kakenuke_flag: true
+
+tool_only:
+  enabled: true
+  note: 吸収回数×スルー別詳細表はヲ猿黒煙/ST間ツール

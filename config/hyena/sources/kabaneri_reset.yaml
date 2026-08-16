@@ -1,0 +1,21 @@
+# 海門決戦 — リセット狙い（104%未満のためねらい目外）
+article_id: kabaneri_reset
+title: リセット狙い期待値
+machine: kabaneri_kaimon
+cd_kisyu: "99120354"
+cd_kisyu_any:
+  - "99120354"
+  - "226020000"
+strategy: reset_hybrid
+status: excluded
+role: excluded
+
+match_name_any:
+  - 甲鉄城のカバネリ
+  - 海門決戦
+
+note: 打ち分け込みでも102.88%。104%超ではないためDiscord自動ねらい目対象外
+
+notify_rules: []
+partial_rules: []
+blocked_rules: []

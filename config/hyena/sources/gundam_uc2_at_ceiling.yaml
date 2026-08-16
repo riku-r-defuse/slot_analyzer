@@ -1,0 +1,166 @@
+# スマスロ ガンダムユニコーン 覚醒DRIVE — AT間天井（104%超のみ）
+article_id: gundam_uc2_at_ceiling
+title: AT間天井期待値
+machine: gundam_unicorn_kakusei_drive
+cd_kisyu: null
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - ガンダムユニコーン
+  - ｶﾞﾝﾀﾞﾑﾕﾆｺｰﾝ
+  - ユニコーン
+  - 覚醒DRIVE
+  - 覚醒ﾄﾞﾗｲﾌﾞ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - diff_coins
+  - prev_at_payout_proxy
+  - prev_at_zone_g_proxy
+  - reg_through_count
+blocked_fields:
+  - lcd_final_game
+
+ceiling:
+  at_interval_g: 1400
+  at_reset_short_g: 1000
+  note: AT間=液晶G+α / 設定変更時1000Gへ短縮
+
+notify_rules:
+  # ツール表で明確に104%超（520帯は境目のため除外）
+  - id: uc2_at_hamari_550
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 550
+    payout_pct: 104
+    discord_label: UC2 AT間ハマり 550G〜（104%超）
+    reason: "AT間ハマり550G〜が明確に104%超（520帯は境目で除外）"
+
+  - id: uc2_at_through_6
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 6
+      final_game_gte: 450
+    payout_pct: 110
+    discord_label: UC2 ATスルー6 450G〜（超強）
+    reason: "Webツール: AT6スルー450G〜113%+（600G帯140%級）"
+
+  - id: uc2_at_reset_200
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 200
+    payout_pct: 105
+    discord_label: UC2 リセット後 AT間 200G〜（104%超）
+    reason: "Webツール: リセ後200G〜106%+"
+
+partial_rules:
+  - id: uc2_at_reset_170
+    status: partial
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 170
+    payout_pct: 104
+    discord_label: UC2 リセット後 AT間 170G〜（104%超）
+    manual_check:
+      - 据置でないか（リセット短縮1000G前提）
+
+  - id: uc2_at_prev_payout_1001_1400
+    status: partial
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 1001
+      prev_at_payout_proxy_max: 1400
+      final_game_gte: 310
+    payout_pct: 104
+    discord_label: UC2 前回出玉1001-1400 → 310G〜（104%超）
+
+  - id: uc2_at_prev_zone_1301_1500
+    status: partial
+    priority: high
+    requires: [prev_at_zone_g_proxy]
+    when:
+      prev_at_zone_g_proxy_min: 1301
+      prev_at_zone_g_proxy_max: 1500
+      final_game_gte: 410
+    payout_pct: 104
+    discord_label: UC2 前回ゾーン1301-1500 → 410G〜（104%超）
+
+  - id: uc2_at_diff_band_104
+    status: partial
+    priority: high
+    requires: [diff_coins]
+    payout_pct: 104
+    discord_label: UC2 差枚帯104%超
+    bands:
+      - { diff_min: -3500, diff_max: -3001, final_game_gte: 340 }
+      - { diff_min: -4500, diff_max: -4001, final_game_gte: 410 }
+      - { diff_min: -4000, diff_max: -3501, final_game_gte: 450 }
+
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  url: https://wosaru.github.io/unicornkakusei_AT_UNebTWMXcwWWUuTw_20260605/
+  extracted_dir: data/hyena/extracted/uc2_at_tool
+  note: 条件別表はメン限ツール。PDFは簡易104%まとめ
+
+discord_nerai: |
+  ユニコーン覚醒 AT間 狙い目（ヲ猿 104%ライン）
+
+  超強（ATスルー6）
+  450G〜: ~113%
+  500G〜: ~115%
+  600G〜: ~140%（要目視・サンプル少）
+
+  超強（ATスルー5）
+  400G〜: ~110%
+  450G〜: ~152%（要目視）
+  700G〜: ~108%
+
+  リセット後（履歴不問）
+  200G〜: ~106%
+  250G〜: ~110%
+  300G〜: ~115%
+
+  前回出玉1001-1400
+  350G〜: ~107%
+  550G〜: ~115%
+  650G〜: ~123%
+
+  前回ゾーン1301-1500
+  450G〜: ~106%
+  500G〜: ~109%
+  600G〜: ~113%
+
+  差枚-4501〜-4000
+  450G〜: ~109%
+  550G〜: ~111%
+
+  差枚-3501〜-3000
+  350G〜: ~105%
+  650G〜: ~115%
+
+  着いたら（0スルー・履歴不問）
+  550G〜: ~105%
+  650G〜: ~112%
+  700G〜: ~116%
+
+  104%簡易（既存notify）
+  ハマり550G〜
+  前回出玉1001-1400→310G〜
+  前回ゾーン1301-1500→410G〜
+
+  ヤメ
+  引き戻し抜け後即ヤメ（上位後リプレイ＋αフォロー）
+
+  ※設定混合等価。詳細はWebツール側。

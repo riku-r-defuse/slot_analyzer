@@ -1,0 +1,109 @@
+﻿# 海門決戦 — 150&300ゾーン（ヲ猿・104%ライン・非短縮0スルー中心）
+article_id: kabaneri_zone_150_300
+title: 150&300ゾーン狙い期待値
+machine: kabaneri_kaimon
+cd_kisyu: "99120354"
+cd_kisyu_any:
+  - "99120354"
+  - "226020000"
+strategy: zone_150_300_104
+status: curated
+
+match_name_any:
+  - 甲鉄城のカバネリ
+  - 海門決戦
+  - カバネリ 海門
+
+required_fields:
+  - final_game
+optional_fields:
+  - diff_coins
+  - reg_through_count
+  - cycle_1_reached_proxy
+  - cycle_2_reached_proxy
+  - is_shortened_proxy
+blocked_fields:
+  - lcd_sub_background
+
+ceiling:
+  zone_150_g: 150
+  zone_300_g: 300
+  note: 表は下限値。周期未到達proxy（強制G+通常区間REG）に絞る
+
+notify_rules: []
+
+partial_rules:
+  - id: kabaneri_zone300_0through_104
+    status: partial
+    priority: high
+    requires: [diff_coins, cycle_2_reached_proxy, is_shortened_proxy]
+    when:
+      reg_through_lte: 0
+      cycle_2_reached: false
+      is_shortened: false
+    payout_pct: 104
+    discord_label: カバネリ 300ゾーン 0スルー 104%超
+    yame: 2周期到達済みならヤメ / 短縮ありヤメ / STまで
+    manual_check:
+      - 300G以内に2周期未到達であること
+      - 175-185G RB当選あり1スルーは基本×
+      - 短縮ありは基本×
+    bands:
+      - { diff_min: 1500, diff_max: 1999, final_game_gte: 130 }
+      - { diff_min: -3500, diff_max: 1499, final_game_gte: 180 }
+      - { diff_min: -4000, diff_max: -3501, final_game_gte: 240 }
+      - { diff_min: -4500, diff_max: -4001, final_game_gte: 210 }
+      - { diff_min: -5000, diff_max: -4501, final_game_gte: 140 }
+      - { diff_min: -9999, diff_max: -5001, final_game_gte: 220 }
+
+  - id: kabaneri_zone300_1through_104
+    status: partial
+    priority: medium
+    requires: [diff_coins, cycle_2_reached_proxy, is_shortened_proxy]
+    when:
+      reg_through_gte: 1
+      reg_through_lte: 1
+      cycle_2_reached: false
+      is_shortened: false
+    payout_pct: 104
+    discord_label: カバネリ 300ゾーン 1スルー 250G前後〜（下限・上振れあり）
+    yame: 2周期到達・175-185当選ありはヤメ
+    manual_check:
+      - 2周期未到達に絞ると甘くなる
+      - 175-185G当選ありは基本狙えない
+    bands:
+      - { diff_min: 1500, diff_max: 1999, final_game_gte: 230 }
+      - { diff_min: 1000, diff_max: 1499, final_game_gte: 250 }
+      - { diff_min: -5000, diff_max: 999, final_game_gte: 250 }
+      - { diff_min: -9999, diff_max: -5001, final_game_gte: 290 }
+
+  - id: kabaneri_zone150_0through_104
+    status: blocked
+    priority: high
+    requires: [diff_coins, cycle_1_reached_proxy, is_shortened_proxy]
+    when:
+      reg_through_lte: 0
+      cycle_1_reached: false
+      is_shortened: false
+    payout_pct: 104
+    discord_label: カバネリ 150ゾーン 0スルー 104%超
+    yame: 1周期到達済みならヤメ / 短縮ありヤメ
+    manual_check:
+      - 150G以内に1周期未到達であること
+      - 短縮ありは基本×
+    bands:
+      - { diff_min: -3500, diff_max: 1999, final_game_gte: 90 }
+      - { diff_min: -4000, diff_max: -3501, final_game_gte: 30 }
+      - { diff_min: -4500, diff_max: -4001, final_game_gte: 130 }
+      - { diff_min: -5000, diff_max: -4501, final_game_gte: 100 }
+      - { diff_min: -9999, diff_max: -5001, final_game_gte: 30 }
+
+blocked_rules:
+  - id: kabaneri_zone_shortened
+    status: blocked
+    reason: 短縮ありの150/300ゾーンは基本狙えない（記事結論）
+    discord_label: カバネリ 150/300ゾーン 短縮あり（見送り）
+
+tool_only:
+  enabled: true
+  note: 条件別G表はヲ猿150/300ゾーンツール

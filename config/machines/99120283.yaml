@@ -1,0 +1,15 @@
+cd_kisyu: '99120283'
+name: Lﾏｷﾞｱﾚｺｰﾄﾞ
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    combined: 300.0
+    toku_max: 156.0
+  6:
+    combined: 250.0
+    toku_max: 130

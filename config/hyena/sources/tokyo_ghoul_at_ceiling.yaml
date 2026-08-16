@@ -1,0 +1,66 @@
+# 東京グール — AT間天井狙い
+# ボーダー出典（ヲ猿記事に無し → 公開実践値からおすすめ採用）:
+#   slobase 650 / DMM 650 / たられば 700 / ぽこすろっと 750 / なな徹 550
+# → 手堅いおすすめ: 等価104%寄り 700G〜（最終G=データ機AT間想定）
+article_id: tokyo_ghoul_at_ceiling
+title: AT間天井狙い期待値
+machine: tokyo_ghoul
+cd_kisyu: "99120279"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - 東京喰種
+  - 東京グール
+  - L東京喰種
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - diff_coins
+blocked_fields:
+  - through_count
+  - kuu_pt_absorb_count
+  - lcd_cz_g
+  - menu_at_g
+
+ceiling:
+  at_interval_g: 1200
+  cz_lcd_g: 600
+  cz_reset_g: 200
+  border_equiv_g: 700
+  border_sources: "slobase650/DMM650/tarareba700/pokoslot750 → pick 700"
+
+notify_rules:
+  - id: tokyo_ghoul_at_ceiling_850
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 850
+    payout_pct: 108
+    discord_label: 【A】グール AT間天井 850G〜（深い・優先）
+    reason: "AT間の深い天井帯。優先して拾う"
+
+  - id: tokyo_ghoul_at_ceiling_700
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 700
+      final_game_lt: 850
+    payout_pct: 104
+    discord_label: 【A】グール AT間天井 700G〜（等価おすすめ）
+    reason: "AT間のおすすめライン700G〜"
+
+partial_rules: []
+
+blocked_rules:
+  - id: tokyo_ghoul_at_kakenuke_adjust
+    status: blocked
+    reason: 駆け抜け後のボーダー下げは喰pt解放期待度次第（ヲ猿）。ネットでは判別不可
+    when:
+      note: AT駆け抜け後は解放期待度で±調整
+    discord_label: グール AT間（駆け抜け後調整）
+    manual_check:
+      - 前回駆け抜けか
+      - 前回解放orリセからの蓄積契機回数

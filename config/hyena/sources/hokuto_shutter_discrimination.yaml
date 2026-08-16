@@ -1,0 +1,177 @@
+# ヲ猿 note: シャッター判別打法期待値
+# 換算: 液晶あべし = データ機最終G × 2
+# 判別演出の有無は液晶目視必須 → ネット単体では ready 不可
+article_id: hokuto_shutter_discrimination
+title: シャッター判別打法期待値
+machine: hokuto_tenseisyo2
+cd_kisyu: "99120343"
+strategy: shutter_discrimination_104
+status: curated
+ocr: done
+ocr_pages: [2, 3, 4, 5, 6, 16, 17]
+pdf: data/hyena/pdfs/hokuto_shutter_discrimination.pdf
+note_url: https://note.com/preview/nbb81fe159707
+full_understanding: data/probes/hokuto_articles_full_understanding.md
+
+match_name_any:
+  - 転生の章2
+  - 北斗 転生の章
+
+required_fields: [final_game]
+optional_fields: [diff_coins, is_reset]
+blocked_fields:
+  - shutter_present          # 判別演出あり/なし
+  - carryover_abeshi         # 持ち越しあべし
+  - tengeki_after            # 天撃後
+  - trophy_rate_hall         # ホール金トロ率
+  - tenba_exit_abeshi
+
+abeshi_conversion:
+  lcd_abeshi_per_data_g: 2
+
+shutter_zones_lcd:
+  - { lo: 36, hi: 48 }
+  - { lo: 164, hi: 176 }
+  - { lo: 292, hi: 304 }
+  - { lo: 420, hi: 432 }
+  - { lo: 484, hi: 496 }
+
+# --- 画像表起こし（閾値の正本は簡易104%） ---
+overall_stats:  # p2 トロフィー込み
+  normal_g: 162032
+  at_g: 74217
+  total_g: 236249
+  days: 43
+  first_hit_g: "1/341.06"
+  first_hit_abeshi: "1/667.98"
+  at_expected_coins: 614.65
+
+trophy_days:  # p3
+  none: { days: 34, pct: 79.1 }
+  copper: { days: 5, pct: 11.6 }
+  silver: { days: 1, pct: 2.3 }
+  gold: { days: 1, pct: 2.3 }
+  kirin: { days: 2, pct: 4.7 }
+  rainbow: { days: 0, pct: 0.0 }
+
+shutter_effect_with_trophy:  # p3
+  yes: { n: 187, within_896: 183, after_897: 4, first_hit: "1/268.56", at_coins: 567.73 }
+  no: { n: 130, within_896: 45, after_897: 85, first_hit: "1/450.62", at_coins: 516.22 }
+
+shutter_effect_no_trophy:  # p4
+  yes: { n: 134, within_896: 131, after_897: 3, first_hit: "1/273.24", at_coins: 564.41 }
+  no: { n: 98, within_896: 30, after_897: 68, first_hit: "1/455.61", at_coins: 500.36 }
+
+zone_ratio_with_trophy:  # p4 %
+  # intervals: ~48 / ~176 / ~304 / ~432 / ~496
+  yes: [39.4, 32.7, 28.4, 23.7, 25.0]
+  no: [26.9, 22.2, 24.7, 25.9, 23.9]
+  unknown: [31.9, 41.2, 42.1, 50.0, 51.1]
+
+tenba_by_shutter:  # p5-6
+  pattern_a:
+    yes: { first_hits: 166, tenba_n: 355, rate: "1/114.01", avg_sets: 1.15, avg_abeshi: 109.09 }
+    no: { first_hits: 106, tenba_n: 585, rate: "1/82.2", avg_sets: 1.21, avg_abeshi: 117.46 }
+  pattern_a2_exclude_zencho32:
+    yes: "1/101.74"
+    no: "1/79.94"
+  pattern_c_864:
+    yes: "1/98.86"
+    no: "1/90.1"
+
+fake_zencho_rate_avg: 5.34  # p6 %
+
+article_eval:
+  after_at_0_with_follow_pct: 100.1
+  reset_with_follow_pct: 103.2
+  note: 優先度は高くない。設定依存大・ハイエナ派生薄い
+
+# 記事評価: AT後0はフォロー込みで約100.1%、リセも103%前後。ネット自動通知の ready は置かない
+notify_rules: []
+
+partial_rules:
+  # 判別区間付近 → 現場でシャッター確認するトリガー
+  - id: hokuto_shutter_zone_check
+    status: partial
+    priority: medium
+    when_any:
+      - { final_game_gte: 18, final_game_lte: 24 }    # 36-48
+      - { final_game_gte: 82, final_game_lte: 88 }    # 164-176
+      - { final_game_gte: 146, final_game_lte: 152 }  # 292-304
+      - { final_game_gte: 210, final_game_lte: 216 }  # 420-432
+      - { final_game_gte: 242, final_game_lte: 248 }  # 484-496
+    discord_label: "北斗 シャッター判別区間（目視要）"
+    manual_check:
+      - 判別演出あり→ATまで / なし→ヤメ
+      - 天破の刻と被ったら次区間最終まで
+
+  # 持ち越しあべしハイエナ 110/238あべし〜 → 最終G 55/119
+  - id: hokuto_shutter_carryover_hyena
+    status: partial
+    priority: high
+    when_any:
+      - { final_game_gte: 55, final_game_lte: 88 }     # 110〜 → 次判別(164)付近まで
+      - { final_game_gte: 119, final_game_lte: 152 }   # 238〜 → 292付近まで
+    discord_label: "北斗 持ち越しあべしハイエナ候補"
+    manual_check:
+      - 持ち越しあべしがあること（DC/液晶）
+      - 判別なし確認でヤメ / 天破抜け304超でヤメ
+
+  # リセ0あべし〜（トロ率高い店限定の104%ライン）
+  - id: hokuto_shutter_reset0
+    status: partial
+    priority: low
+    when:
+      is_reset: true
+      final_game_lte: 30
+    discord_label: "北斗 シャッターリセ0〜（店トロ率要確認）"
+    manual_check:
+      - トロフィー出現率2割以上かつ金トロが出る店か
+      - 判別なしでヤメ / 天破抜け304超でヤメ
+
+blocked_rules:
+  - id: hokuto_shutter_yes_continue
+    status: blocked
+    reason: 判別演出「あり」の有無は液晶目視のみ。ネット取得不可
+    when:
+      note: あり→ATまで続行
+
+  - id: hokuto_shutter_no_yame
+    status: blocked
+    reason: 判別演出「なし」ヤメは目視必須
+    when:
+      note: なし→ヤメ
+
+  - id: hokuto_tengeki_follow
+    status: blocked
+    reason: 天撃後フォローは現場確認が必要
+    when:
+      note: 天撃後は次回ATまで
+
+  - id: hokuto_shutter_at0_blind
+    status: blocked
+    reason: AT後0あべし無差別打ちは記事上ほぼトントン（100.1%）。自動通知しない
+    when:
+      final_game_gte: 0
+
+tool_only:
+  enabled: true
+  extracted_dir: data/hyena/extracted/hokuto_shutter_discrimination
+  note: 条件別期待値はシャッター判別打法ツール。記事本文は評価・簡易104%まとめ
+
+discord_nerai: |
+  北斗 シャッター判別（ヲ猿104%ライン）
+
+  判別区間（目視）
+  36-48 / 164-176 / 292-304 / 420-432 / 484-496あべし
+
+  持ち越しハイエナ
+  110〜238あべし〜（判別確認）
+
+  リセ0〜（店トロ率2割+要）
+  0〜30G
+
+  ヤメ
+  判別なし→即 / 天破304超→即
+
+  ※判別演出は液晶目視必須。AT後0無差別は打たない。

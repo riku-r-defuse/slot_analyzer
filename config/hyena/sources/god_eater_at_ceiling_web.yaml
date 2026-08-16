@@ -1,0 +1,140 @@
+# スマスロ ゴッドイーター リザレクション — ST間天井狙い（ヲ猿なし・Web複数ソース 2026-08-16）
+# 出典: ツラヌキメソッド（105%ライン） / スロ手帳 / スロベース / スロキエスト
+# 天井: 通常1000G+α → AT「アラガミバースト」。リセ・単発(前回50枚以下)・上位ST後は600G+α短縮
+# ヤメ: ST後即ヤメ。逆鱗ハンニバル敗北は100Gゾーンまでフォロー
+article_id: god_eater_at_ceiling_web
+title: ST間天井狙い（Web調べ）
+machine: god_eater_resurrection
+cd_kisyu: "99120230"
+cd_kisyu_any:
+  - "99120230"
+  - "224060000"
+strategy: at_ceiling_104
+status: curated
+
+match_name_any:
+  - ゴッドイーター
+  - ｺﾞｯﾄﾞｲｰﾀｰ
+  - リザレクション
+  - ﾘｻﾞﾚｸｼｮﾝ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - prev_at_payout_proxy
+blocked_fields:
+  - hannibal_lose       # 逆鱗ハンニバル敗北は液晶／終了画面。出玉970-1050は代理
+  - yuriku_diff         # 有利区間+1700〜2000狙いはスランプグラフ。ネット差枚は代理不可
+
+ceiling:
+  at_gap_g: 1000
+  reset_short_g: 600
+  note: 通常1000G+αアラガミバースト。リセ/単発50枚以下/上位ST後は600G+α
+
+yame: |
+  ST後即ヤメ。ハンニバル敗北は100Gゾーンまでフォロー
+
+notify_rules:
+  # ツラヌキ 105%ライン: 通常590G〜 / リセ180G〜 / 単発50枚以下170G〜
+  - id: ge_gap_590
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 590
+    payout_pct: 105
+    discord_label: 【A】GE 通常天井 590G〜（~105%・1000G+α）
+    reason: "ツラヌキ105%: 前回100-900枚の天井狙い590G〜。スロ手帳非短縮560G〜"
+    yame: ST後即ヤメ。ハンニバル敗北は100Gフォロー
+
+  - id: ge_gap_700
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 700
+    payout_pct: 108
+    discord_label: 【S】GE 通常天井 700G〜（~108%）
+    reason: "1000G天井の残り300G。スロキエスト等価520G〜より深く、即拾い"
+    yame: ST後即ヤメ。ハンニバル敗北は100Gフォロー
+
+  - id: ge_reset_180
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 180
+    payout_pct: 105
+    discord_label: 【S】GE リセ後 180G〜（600G短縮・~105%）
+    reason: "ツラヌキ105%: 朝イチ天井狙い180G〜。スロ手帳短縮時180G〜"
+    yame: ST後即ヤメ
+
+  - id: ge_kakenuke_170
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_max: 50
+      final_game_gte: 170
+    payout_pct: 105
+    discord_label: 【S】GE 単発50枚以下 170G〜（600G短縮・~105%）
+    reason: "ツラヌキ: 前回出玉50枚以下は天井短縮傾向。105%は170G〜"
+    yame: ST後即ヤメ
+    manual_check:
+      - Hist前回出玉50枚以下＝単発/駆け抜けの代理。上位STは別
+
+  - id: ge_prev970_zone100
+    status: ready
+    priority: high
+    requires: [prev_at_payout_proxy]
+    when:
+      prev_at_payout_proxy_min: 970
+      prev_at_payout_proxy_max: 1050
+      final_game_lte: 105
+    payout_pct: 108
+    discord_label: 【S】GE 前回970-1050枚 → 100Gゾーンまで
+    reason: "ツラヌキ: 前回970-1050枚は100Gゾーンが顕著。ハンニバル失敗代理の可能性"
+    yame: 100G+α非当選ならヤメ（ST後即ヤメ原則）
+    manual_check:
+      - 100G非当選なら液晶でハンニバル/前兆を確認してから帰る
+
+partial_rules: []
+
+visual_rules:
+  - id: ge_hannibal_follow_100
+    status: visual
+    priority: high
+    payout_hint: "ハンニバル敗北後は100Gゾーンまで必ずフォロー"
+    discord_label: 【要目視】GE ハンニバル敗北 → 100Gまで
+    manual_check:
+      - 終了画面・ストーリー後スタンバイでハンニバル出現を確認
+    yame: 100G+αまでフォロー。非当選ならST後即ヤメ
+
+blocked_rules:
+  - id: ge_yuriku_1700
+    status: blocked
+    note: 有利区間差枚+1700〜2000は切断恩恵大（ぽこすろっと）。ネット差枚では取れない
+
+tool_only:
+  enabled: false
+  note: ヲ猿なし。条件別表はツラヌキ／スロ手帳
+
+discord_nerai: |
+  ゴッドイーター 狙い目（Web 104%ライン）
+
+  通常天井（1000G+α）
+  590G〜: ~105%
+  700G〜: ~108%
+
+  短縮（リセ/単発50枚以下）
+  リセ: 180G〜
+  単発50枚以下: 170G〜
+
+  ゾーン
+  100G / 300Gが濃い
+  前回970-1050枚: 100Gまでフォロー
+
+  ヤメ
+  ST後即ヤメ
+  ハンニバル敗北は100Gフォロー
+
+  ※ヲ猿なし。ツラヌキ105%＋スロ手帳。

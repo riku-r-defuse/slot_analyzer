@@ -1,0 +1,15 @@
+cd_kisyu: '225060001'
+name: LBパチスロ ヱヴァンゲリヲン ～約束の扉～
+min_games: 2000
+theoretical:
+  1:
+    combined: 340.0
+    toku_max: 340.0
+  6:
+    combined: 310.0
+    toku_max: 310
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob

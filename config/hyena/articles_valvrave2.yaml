@@ -1,0 +1,24 @@
+# 革命機ヴァルヴレイヴ２ — マギウスマーク
+notes:
+  shops_with_data:
+    - super_dome_shinhorikawa
+    - entertainment_omega_teramachi
+    - amuse_kawaramachi_marutamachi
+    - f1_kyoto_kawaramachi
+    - king_kawaramachi
+  cd_kisyu: "225090005"
+  cd_kisyu_any:
+    - "225090005"
+    - "99120336"
+  source: ヲ猿 note マギウスマーク狙い（2026/2/11ver）
+  yame: 次回CZまで。失敗/REG単発/BIG単発は即ヤメ。AT当選は70Gヤメ
+  auto_policy: |
+    マギウスマーク・周期・ptは液晶のみ。Discord自動通知なし。
+    1作目（ｳﾞｧﾙｳﾞﾚｲｳﾞ / 99120103）は対象外。
+
+articles:
+  - id: valvrave2_magius
+    title: マギウスマーク狙い期待値（2026/2/11ver）
+    source: config/hyena/sources/valvrave2_magius.yaml
+    status: curated
+    notify_v1: excluded

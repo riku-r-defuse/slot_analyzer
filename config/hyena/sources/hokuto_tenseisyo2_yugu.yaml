@@ -1,0 +1,37 @@
+# 北斗転生の章2 — v1 最終G優遇帯
+# 記事「モード×内部状態別」簡易104%: A濃厚天井 800あべし〜 ≒ 最終G400〜 と整合
+# 差枚直近1000G・モード示唆は他source / blocked
+article_id: hokuto_tenseisyo2_yugu
+title: 北斗転生 優遇帯（最終G）
+machine: hokuto_tenseisyo2
+cd_kisyu: "99120343"
+strategy: yugu_final_g
+status: curated
+
+match_name_any:
+  - 転生の章2
+  - 北斗 転生の章
+
+required_fields:
+  - final_game
+optional_fields: []
+blocked_fields:
+  - diff_coins_last_1000g
+
+notify_rules:
+  - id: hokuto_final_g_yugu
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 400
+      final_game_lte: 550
+    payout_pct: 110
+    discord_label: 【A】北斗転生 最終G 400-550（A濃厚天井≒800あべし〜）
+    reason: "最終G400-550は優遇帯（あべし換算の目安）"
+
+blocked_rules:
+  - id: hokuto_diff_last_1000g
+    status: blocked
+    reason: 直近1000G差枚はデータ未対応（v2）
+    when:
+      note: "差枚-500以上はスランプ区間解析が必要"

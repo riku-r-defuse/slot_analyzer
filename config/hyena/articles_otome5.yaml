@@ -1,0 +1,31 @@
+# スマスロ 戦国乙女5 業火を穿つ宿焔の双刃 — 設置・記事メモ
+notes:
+  shops_with_data:
+    - amuse_kawaramachi_marutamachi
+    - entertainment_omega_teramachi
+    - f1_kyoto_kawaramachi
+    - king_kawaramachi
+  cd_kisyu: "226050000"
+  source: ヲ猿 note（1周期 / AT間天井 / 巫女カウンター）
+  yame: AT後1Gヤメ（1周期は周期抜けヤメも可）
+  skip:
+    - 巫女カウンター単独（残り10ptのみ・ネット不可・実質不可）
+
+articles:
+  - id: otome5_cycle1
+    title: １周期狙い期待値
+    source: config/hyena/sources/otome5_cycle1.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: otome5_at_ceiling
+    title: ＡＴ間天井期待値
+    source: config/hyena/sources/otome5_at_ceiling.yaml
+    status: curated
+    notify_v1: ready
+
+  - id: otome5_miko_counter
+    title: 巫女カウンター狙い期待値
+    source: config/hyena/sources/otome5_miko_counter.yaml
+    status: curated
+    notify_v1: excluded

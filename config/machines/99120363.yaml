@@ -1,0 +1,13 @@
+cd_kisyu: '99120363'
+name: 真打 吉宗
+machine_type: at
+indicators:
+- toku_ratio
+- combined_prob
+- reg_prob
+min_games: 2000
+theoretical:
+  1:
+    toku_max: 152.0
+  6:
+    toku_max: 117.0

@@ -1,0 +1,197 @@
+# スマスロ アズールレーン THE ANIMATION — 甘い狙い目
+# 主: ヲ猿「明石チャンス狙い期待値」（PDF）
+# 補: スロベース / ちょんぼり等の公開天井・スルー表（等価104〜108%寄りに丸め）
+article_id: azur_lane_sweet_targets
+title: アズールレーン 甘い狙い目（明石＋天井＋スルー）
+machine: azur_lane
+cd_kisyu: "99120318"
+cd_kisyu_any:
+  - "99120318"
+  - "225070003"
+strategy: sweet_ceiling_akashi
+status: curated
+
+match_name_any:
+  - アズールレーン
+  - ｱｽﾞｰﾙﾚｰﾝ
+  - Lアズールレーン
+  - Lｱｽﾞｰﾙﾚｰﾝ
+
+required_fields:
+  - final_game
+optional_fields:
+  - is_reset
+  - reg_through_count
+  - last_nmk_status
+  - diff_coins
+blocked_fields:
+  - akashi_lamp_count
+  - helmet_state
+  - flame_state
+
+ceiling:
+  bonus_g: 350
+  bonus_g_reset: 320
+  at_g: 2000
+  bonus_through_max: 9
+  bonus_through_reset_max: 6
+  note: |
+    三重天井:
+    - ボーナス間 350G+α → 海戦ボーナス（AT非確定）
+    - ボーナススルー最大9 → 10回目でAT確定（リセ時最大6→7回目）
+    - AT間 2000G+α → AT確定
+    明石チャンス: 「明石商店」4文字点灯で3G CZ。ボーナス25%前後。
+
+yame: |
+  天井/スルー狙い: AT当選後1Gヤメ（上位フォローは現場判断）。
+  明石狙い: 明石チャンス失敗 or ボーナス当選でヤメ
+  （自力ボーナス→ATスルーで明石状態持ち越しならフォロー可）。
+
+# --- 自動通知（ネットで取れる帯） ---
+# 運用B: 【A】は108%以上、【S】は104%以上で通知
+notify_rules:
+  # G数天井（ボーナス間350G+α）— 等価甘めを300G/深めを320G
+  - id: azur_bonus_ceiling_300
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 300
+    payout_pct: 108
+    discord_label: 【A】アズレン ボーナス天井 300G〜
+    reason: "ボーナス間350G+αの等価甘め（公開表）"
+    yame: AT後1Gヤメ
+    manual_check:
+      - 明石商店/ヘルメット炎があれば明石狙いを優先検討
+
+  - id: azur_bonus_ceiling_320
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 320
+    payout_pct: 110
+    discord_label: 【S】アズレン ボーナス天井 320G〜
+    reason: "天井手前の厚い帯"
+    yame: AT後1Gヤメ
+
+  - id: azur_reset_200
+    status: ready
+    priority: high
+    when:
+      is_reset: true
+      final_game_gte: 200
+    payout_pct: 108
+    discord_label: 【A】アズレン リセ後 200G〜
+    reason: "リセ時天井短縮〜320G+α / スルー天井も短縮"
+    yame: AT後1Gヤメ
+
+  # AT間天井 2000G+α
+  - id: azur_at_ceiling_1200
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 1200
+    payout_pct: 108
+    discord_label: 【A】アズレン AT間天井 1200G〜
+    reason: "AT間2000G+αの拾い狙い（公開表）"
+    yame: AT後1Gヤメ
+
+  - id: azur_at_ceiling_1250
+    status: ready
+    priority: high
+    when:
+      final_game_gte: 1250
+    payout_pct: 110
+    discord_label: 【S】アズレン AT間深天井 1250G〜
+    reason: "AT間天井の厚い帯"
+    yame: AT後1Gヤメ
+
+  # ボーナススルー天井（Hist REG連続を代理。ズレたらカウンタ優先）
+  - id: azur_through_6
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 6
+    payout_pct: 110
+    discord_label: 【S】アズレン ボーナス6スルー〜（ATまで）
+    reason: "スルー天井射程。Hist REG連続≈スルー代理"
+    yame: AT当選まで / 出たら1Gヤメ
+    manual_check:
+      - データカウンタのボーナススルーと照合（ズレたらカウンタ優先）
+
+  - id: azur_through_7
+    status: ready
+    priority: high
+    requires: [reg_through_count]
+    when:
+      reg_through_gte: 7
+    payout_pct: 115
+    discord_label: 【S】アズレン ボーナス7スルー〜（AT濃厚）
+    reason: "規定10回目圏。リセ時は7回目が天井"
+    yame: AT当選まで / 出たら1Gヤメ
+    manual_check:
+      - データカウンタのボーナススルーと照合
+
+partial_rules: []
+
+# 明石チャンスは液晶必須 → 自動通知しない（Discordまとめ＋着いたら確認）
+visual_rules: []
+
+blocked_rules:
+  - id: azur_akashi_helmet_flame
+    status: blocked
+    reason: ヘルメット＋炎は液晶のみ
+    discord_label: 【要目視S】アズレン ヘルメット＋炎 → 明石チャンスまで（スルー不問）
+    manual_check:
+      - ヲ左「明石商店」点灯とキャラ（ヘルメット＋炎）
+      - ヤメ: 明石失敗 or ボーナス当選（持ち越しフォロー可）
+
+  - id: azur_akashi_akashi_sho
+    status: blocked
+    reason: 明石商3文字点灯は液晶のみ
+    discord_label: 【要目視A】アズレン 明石商まで点灯 → 0/2/6/7スルーなら明石まで
+    manual_check:
+      - 残りリプレイは内部1〜4もあり実際は表より甘め
+      - ヘルメットのみは狙えない（ヲ猿）
+
+  - id: azur_akashi_helmet_only
+    status: blocked
+    reason: ヘルメットのみは104%未満（ヲ猿）
+    discord_label: アズレン ヘルメットのみ → 狙えない
+
+tool_only:
+  enabled: true
+  note: |
+    ヲ猿PDFは明石チャンス期待値表（ヘルメット / 炎 / 明石商×スルー）。
+    数値表は画像のため本YAMLは104%ライン要約のみ。
+
+discord_nerai: |
+  アズールレーン 狙い目（ヲ猿104%ライン＋甘めゾーン）
+
+  明石チャンス（液晶・要目視）
+  ヘルメット＋炎: スルー不問で明石まで
+  明石商まで点灯: 0/2/6/7スルーで明石まで
+  ヘルメットのみ: 狙えない
+
+  ゾーン狙い（スルー×G・甘め）
+  0/2/4スルー: 200G〜（等価）/ 250G〜（5.6枚）
+  1/3/5スルー: 240G〜（等価）/ 250G〜（5.6枚）
+  カウンタでスルー確認。Histは代理
+
+  ボーナス間天井（350G+α）
+  等価300G〜
+  リセ時200G〜（天井短縮320G+α）
+
+  ボーナススルー天井
+  6スルー〜: AT当選まで
+  7スルー〜: 濃厚（リセ時7回目=天井）
+  通常10回目 / リセ最大7回目
+
+  AT間天井（2000G+α）
+  1200G〜
+
+  ヤメ
+  天井・スルー: AT後1G
+  明石: 失敗orボーナス当選（持ち越しフォロー可）
+
+  ※G天井は海戦ボーナス確定（ATは別抽選）。詳細はWebツール側。

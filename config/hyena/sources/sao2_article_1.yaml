@@ -1,0 +1,76 @@
+article_id: sao2_article_1
+title: CZ&AT間天井期待値
+machine: sao2_online2
+cd_kisyu: "226050001"
+cd_kisyu_any:
+  - "226050001"
+  - "99120371"
+strategy: cz_at_ceiling_104
+status: curated
+
+# 履歴注意（ユーザー確認 2026-08-09）:
+#   - BB/BIG = CZ（汎用では BIG を AT切れ目にしがち → SAO2専用でCZ側に数える）
+#   - AT/ART のみが AT
+#   - ATは150枚スタート → 出玉枚数の記事帯照合は自動補正しない（要注意）
+#   - 液晶メニューのスルーは REG/BB 連続とは別（through_count blocked）
+
+match_name_any:
+  - "ソードアート"
+  - "オンラインⅡ"
+  - "オンラインII"
+  - "ｿｰﾄﾞｱｰﾄ"
+  - "ｵﾝﾗｲﾝII"
+
+required_fields: [final_game]
+optional_fields:
+  - diff_coins
+  - is_reset
+  - reg_through_count
+  - last_nmk_status
+blocked_fields:
+  - prev_lcd_hit_g
+  - prev_hit_type
+  - through_count
+  - upper_at_flag
+  - prev_at_trigger
+
+ceiling:
+  cz_data_machine_g: 499
+  cz_lcd_g: 800
+  at_interval_g: 1200
+  reset_short_cz_g: 256
+  lcd_to_actual_ratio: 1.44
+  seat_exclude_g: 30
+  at_ev_payout: 581.15
+  upper_at_entry_rate: 0.063
+  at_ev_upper: 3000
+  at_ev_non_upper: 418.39
+
+# 画像表（液晶ヒスト）は期待値計算の裏付け。閾値の正本はツール表+簡易104%。
+# 詳細: data/probes/sao2_articles_full_understanding.md
+image_tables:
+  - { id: reset_0_through, page: 5, n: 743, avg_atty: 354.9 }
+  - { id: reset_1_through, page: 5, n: 302, avg_atty: 298.4 }
+  - { id: after_at_0_through, page: 6, n: 9621, avg_atty: 362.6 }
+  - { id: after_at_1_through_lt700, page: 6, n: 2534, avg_atty: 305.5 }
+  - { id: upper_no_zekken_0, page: 7, n: 517, avg_atty: 311.2 }
+  - { id: upper_with_zekken_0, page: 7, n: 583, avg_atty: 500.5 }
+  - { id: shooting_charge, page: 8, n: 319, avg_gain_g: 48.7 }
+
+# 通知ルールはツール表YAMLへ移行:
+#   sao2_cz_ceiling.yaml / sao2_at_ceiling.yaml
+notify_rules: []
+partial_rules: []
+blocked_rules: []
+
+tool_only:
+  enabled: true
+  cz_tool: https://wosaru.github.io/SAO2_CZ_JgM3Wcrt6pP7hZBn_20260716/
+  at_tool: https://wosaru.github.io/SAO2_AT_PtWZ2H2MGEp9ciZe_20260716/
+  png_dir:
+    cz: data/hyena/extracted/sao2_cz_tool
+    at: data/hyena/extracted/sao2_at_tool
+  fetch: python scripts/fetch_sao2_tool_tables.py
+  note: >
+    条件別期待値表を取り込み済み。CZ系は液晶G/実G換算1.44。
+    上位後・絶剣は自動判定不可（blocked）。

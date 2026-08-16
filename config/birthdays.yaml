@@ -1,0 +1,187 @@
+# 機種・キャラ誕生日（毎年繰り返し MM-DD）
+# machine_keywords または cd_kisyu で対象機種を絞る
+# cd_kisyu と machine_keywords を両方指定した場合は AND 条件
+#
+# 北斗の拳: 原作キャラに公式誕生日設定なし → 未登録
+# 戦国乙女: 史実武将の誕生日（スロ業界でイベント日として使われることが多い）
+
+birthdays:
+  # --- 革命機ヴァルヴレイヴ ---
+  - id: valvrave_lieselotte
+    character: リーゼロッテ・W・ドルシア
+    month_day: "07-11"
+    cd_kisyu: ["99120336"]
+    machine_keywords: ["革命機", "ヴァルヴレイヴ", "VVV", "ｳﾞｧﾙｳﾞﾚｲｳﾞ"]
+    tags: [character_birthday, valvrave]
+    note: "リーゼロッテ誕生日（革命機ヴァルヴレイヴ2）"
+
+  # --- Re:ゼロ（店舗導入時に自動マッチ） ---
+  - id: rezero_rem_ram
+    character: レム / ラム
+    month_day: "02-02"
+    machine_keywords: ["Re:ゼロ", "リゼロ", "りぜろ"]
+    tags: [character_birthday, rezero]
+    note: "レム・ラム誕生日"
+
+  - id: rezero_emilia
+    character: エミリア
+    month_day: "09-23"
+    machine_keywords: ["Re:ゼロ", "リゼロ", "りぜろ"]
+    tags: [character_birthday, rezero]
+    note: "エミリア誕生日"
+
+  - id: rezero_subaru
+    character: ナツキ・スバル
+    month_day: "04-01"
+    machine_keywords: ["Re:ゼロ", "リゼロ", "りぜろ"]
+    tags: [character_birthday, rezero]
+    note: "スバル誕生日"
+
+  - id: rezero_kurush
+    character: クルシュ・カルステン
+    month_day: "04-04"
+    machine_keywords: ["Re:ゼロ", "リゼロ", "りぜろ"]
+    tags: [character_birthday, rezero]
+    note: "クルシュ誕生日"
+
+  # --- 東京喰種 ---
+  - id: tokyo_ghoul_kaneki
+    character: 金木研
+    month_day: "12-20"
+    cd_kisyu: ["99120279"]
+    machine_keywords: ["東京喰種", "喰種"]
+    tags: [character_birthday, tokyo_ghoul]
+    note: "金木研誕生日"
+
+  - id: tokyo_ghoul_rize
+    character: 神代利世
+    month_day: "10-08"
+    cd_kisyu: ["99120279"]
+    machine_keywords: ["東京喰種", "喰種"]
+    tags: [character_birthday, tokyo_ghoul]
+    note: "神代利世誕生日"
+
+  # --- 化物語 ---
+  - id: monogatari_hitagi
+    character: 戦場ヶ原ひたぎ
+    month_day: "07-07"
+    cd_kisyu: ["99120339"]
+    machine_keywords: ["化物語"]
+    tags: [character_birthday, monogatari]
+    note: "戦場ヶ原ひたぎ誕生日"
+
+  - id: monogatari_suruga
+    character: 神原駿河
+    month_day: "05-09"
+    cd_kisyu: ["99120339"]
+    machine_keywords: ["化物語"]
+    tags: [character_birthday, monogatari]
+    note: "神原駿河誕生日"
+
+  - id: monogatari_sengoku
+    character: 千石撫子
+    month_day: "06-03"
+    cd_kisyu: ["99120339"]
+    machine_keywords: ["化物語"]
+    tags: [character_birthday, monogatari]
+    note: "千石撫子誕生日"
+
+  # --- 甲鉄城のカバネリ ---
+  - id: kabaneri_mumei
+    character: 無名
+    month_day: "10-20"
+    cd_kisyu: ["99120354"]
+    machine_keywords: ["カバネリ", "ｶﾊﾞﾈﾘ", "甲鉄城"]
+    tags: [character_birthday, kabaneri]
+    note: "無名誕生日"
+
+  - id: kabaneri_biba
+    character: 天鳥美馬
+    month_day: "12-06"
+    cd_kisyu: ["99120354"]
+    machine_keywords: ["カバネリ", "ｶﾊﾞﾈﾘ", "甲鉄城"]
+    tags: [character_birthday, kabaneri]
+    note: "美馬誕生日"
+
+  - id: kabaneri_ikoma
+    character: 生駒
+    month_day: "02-28"
+    cd_kisyu: ["99120354"]
+    machine_keywords: ["カバネリ", "ｶﾊﾞﾈﾘ", "甲鉄城"]
+    tags: [character_birthday, kabaneri]
+    note: "生駒誕生日"
+
+  # --- ゴッドイーター ---
+  - id: god_eater_lenka
+    character: 空木レンカ
+    month_day: "11-03"
+    cd_kisyu: ["99120230"]
+    machine_keywords: ["ゴッドイーター", "ｺﾞｯﾄﾞｲｰﾀｰ", "GOD EATER"]
+    tags: [character_birthday, god_eater]
+    note: "空木レンカ誕生日"
+
+  # --- ソードアート・オンライン ---
+  - id: sao_kirito
+    character: キリト
+    month_day: "10-07"
+    cd_kisyu: ["99120371"]
+    machine_keywords: ["ソードアート", "ｿｰﾄﾞｱｰﾄ", "SAO"]
+    tags: [character_birthday, sao]
+    note: "キリト誕生日"
+
+  - id: sao_asuna
+    character: アスナ
+    month_day: "09-30"
+    cd_kisyu: ["99120371"]
+    machine_keywords: ["ソードアート", "ｿｰﾄﾞｱｰﾄ", "SAO"]
+    tags: [character_birthday, sao]
+    note: "アスナ誕生日"
+
+  # --- 戦国乙女5（史実武将の誕生日） ---
+  - id: sengoku_otome_nobunaga
+    character: 織田ノブナガ
+    month_day: "05-12"
+    cd_kisyu: ["99120373"]
+    machine_keywords: ["戦国乙女"]
+    tags: [character_birthday, sengoku_otome, historical]
+    note: "織田信長誕生日（史実・5/12）"
+
+  - id: sengoku_otome_ieyasu
+    character: 徳川イエヤス
+    month_day: "01-31"
+    cd_kisyu: ["99120373"]
+    machine_keywords: ["戦国乙女"]
+    tags: [character_birthday, sengoku_otome, historical]
+    note: "徳川家康誕生日（史実・1/31）"
+
+  - id: sengoku_otome_masamune
+    character: 伊達マサムネ
+    month_day: "08-03"
+    cd_kisyu: ["99120373"]
+    machine_keywords: ["戦国乙女"]
+    tags: [character_birthday, sengoku_otome, historical]
+    note: "伊達政宗誕生日（史実・8/3）"
+
+  - id: sengoku_otome_shingen
+    character: 武田シンゲン
+    month_day: "11-03"
+    cd_kisyu: ["99120373"]
+    machine_keywords: ["戦国乙女"]
+    tags: [character_birthday, sengoku_otome, historical]
+    note: "武田信玄誕生日（史実・11/3）"
+
+  - id: sengoku_otome_mitsuhide
+    character: 明智ミツヒデ
+    month_day: "03-10"
+    cd_kisyu: ["99120373"]
+    machine_keywords: ["戦国乙女"]
+    tags: [character_birthday, sengoku_otome, historical]
+    note: "明智光秀誕生日（史実・3/10）"
+
+  - id: sengoku_otome_hideyoshi
+    character: 豊臣ヒデヨシ
+    month_day: "02-06"
+    cd_kisyu: ["99120373"]
+    machine_keywords: ["戦国乙女"]
+    tags: [character_birthday, sengoku_otome, historical]
+    note: "豊臣秀吉誕生日（史実・2/6）"
