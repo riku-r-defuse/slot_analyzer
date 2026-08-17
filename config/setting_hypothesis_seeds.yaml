@@ -8,8 +8,9 @@ hypotheses:
     priority: 15
     note: 「出た台は翌日も」はデータで弱いことが多い、という一般論
     falsify:
-      - 両店で探索期間改善
+      - 主店（新堀川）で探索期間改善
       - ホールドアウトでも改善
+      - 他店悪化だけでは棄却しない
     alt_explanations:
       - 機種入れ替えの見え方
       - イベント日の交絡
@@ -20,8 +21,9 @@ hypotheses:
     priority: 25
     note: 記事でよく見る島ローテ。機種厚とのトレードオフとして実装
     falsify:
-      - 両店でリフト改善
+      - 主店（新堀川）でリフト改善
       - ホールドアウトでも改善
+      - 他店は反証記録
     alt_explanations:
       - 機種配置の固定効果
       - 告知来店の交絡
@@ -32,7 +34,7 @@ hypotheses:
     priority: 22
     note: イベント日は来店交絡で厚く見えやすい
     falsify:
-      - 両店改善
+      - 主店（新堀川）で改善
       - ホールドアウト改善
 
   - id: weaken_machine
@@ -41,7 +43,7 @@ hypotheses:
     priority: 22
     note: 新台・入れ替え直後の機種厚はノイズになりやすい
     falsify:
-      - 両店改善
+      - 主店（新堀川）で改善
       - ホールドアウト改善
 
   - id: soften_prev_diff_penalty
@@ -50,7 +52,7 @@ hypotheses:
     priority: 28
     note: 差枚が大きい台でも据え置き・再設定がありうる
     falsify:
-      - 両店改善
+      - 主店（新堀川）で改善
 
   - id: metric_exclude_collapsed
     title: 潰れ機種を当たり判定から外す
@@ -90,8 +92,9 @@ hypotheses:
       - theory_identifiable
       - machine_thickness_reproducible
     falsify:
-      - 両店でリフト改善
+      - 主店（新堀川）でリフト改善
       - ホールドアウトでも改善
+      - 他店は反証記録
 
   - id: feature_spec_payout_pct
     title: "研究候補: 機械割を出典付きでスペック化"

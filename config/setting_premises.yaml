@@ -50,5 +50,5 @@ premises:
     check: prev_assist_holdout
     depends_features: [前日補助, 前日高設定ボーナス]
     falsify:
-      - 両店ホールドアウトで据え置き寄与が負
+      - 主店ホールドアウトで据え置き寄与が負
     status: untested

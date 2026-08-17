@@ -193,13 +193,14 @@ def critique_research_payload(payload: dict[str, Any]) -> dict[str, Any]:
     for key, vals in by_phase.items():
         gap = max(vals) - min(vals)
         if gap >= SHOP_GAP_WARN:
-            if trust == "trust":
-                trust = "provisional"
             findings.append(
                 {
-                    "severity": "high",
+                    "severity": "low",
                     "code": "shop_gap",
-                    "msg": f"店間精度差が大きい: {key} gap={gap:.0%}（店別ラベル定義のズレ疑い）",
+                    "msg": (
+                        f"店間精度差が大きい: {key} gap={gap:.0%}"
+                        "（店癖の可能性。合否は主店で判断。他店悪化だけでは棄却しない）"
+                    ),
                 }
             )
             break
@@ -293,7 +294,7 @@ def critique_research_payload(payload: dict[str, Any]) -> dict[str, Any]:
         "allowed_next": [
             "自動キューに従い翌日 research が消化する（人が選ばない）",
             "止めたいときだけキューを空にする / SkipResearch",
-            "本番の重み採用だけは両店+ホールドアウト通過後の因果ゲート",
+            "本番の重み採用だけは主店+ホールドアウト通過後の因果ゲート。他店は反証記録",
         ],
         "research_phase": payload.get("phase"),
         "label_gate_status": status,
@@ -524,7 +525,7 @@ def propose_auto_actions(critique: dict[str, Any]) -> list[dict[str, Any]]:
             reason="label_provisional_auto_continue",
         )
 
-    if "shop_gap" in codes or "suspicious_precision" in codes:
+    if "suspicious_precision" in codes:
         _add(
             kind="try_hypothesis",
             plain="高設定ラベルを厳しくして、うますぎ精度を抑える",
@@ -541,9 +542,16 @@ def propose_auto_actions(critique: dict[str, Any]) -> list[dict[str, Any]]:
         )
         _add(
             kind="distrust_headline",
-            plain="店ごとの当たり率の差が大きいので、うまい数字は無視して仮説検証だけ続ける",
+            plain="うますぎ精度の店はラベル疑い。見出し％は無視して仮説検証だけ続ける",
             priority=5,
             reason="suspicious_metrics",
+        )
+    elif "shop_gap" in codes:
+        _add(
+            kind="observe",
+            plain="店ごとの当たり率の差は店癖の候補。主店（新堀川）のリフトで判断する",
+            priority=6,
+            reason="shop_habit_observe",
         )
 
     # 何も積めなければデフォルト消化
@@ -645,7 +653,7 @@ _FINDING_JA = {
     "factor_discovery_clear": "新しい要因も調べたが、再現候補はまだない",
     "factor_needs_source": "メーカー記念日などは出典・データ待ち",
     "suspicious_precision": "当たり率の数字がうますぎる（盛り・偏りの疑い）",
-    "shop_gap": "店によって当たり率の差が大きすぎる",
+    "shop_gap": "店によって当たり率の差がある（店癖の候補。主店で判断）",
     "validator_soft": "検査（でたらめ変更）が通ってしまった",
     "spurious": "前半だけ良くて、後半では怪しい",
     "supported_not_settled": "一度うまく見えても、確定にはまだ早い",

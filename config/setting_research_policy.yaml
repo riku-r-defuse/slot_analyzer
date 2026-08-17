@@ -1,4 +1,13 @@
 # research / 自動採用の方針
+#
+# 設定狙いは店癖が本体。4店平均で良くなることは目標にしない。
+# 主店（新堀川）で探索+ホールドアウトが支持されたら候補。
+# 他店は「万屋の法則」の反証用。他店で悪化しても主店の店癖仮説は捨てない。
+primary_shop: super_dome_shinhorikawa
+contrast_shops:
+  - entertainment_omega_teramachi
+  - big_dipper_kyoto_ekimae
+  - kyoto_ekimae_lucky
 # 1日あたりの検証枠（blocked/skip は枠を消費しない）
 max_hypotheses_per_day: 8
 # RCAから自動発明する組み合わせ仮説の上限（キュー投入数）
@@ -20,10 +29,13 @@ weight_auto_adopt:
   require_holdout: true
   require_label_not_fail: true
   require_premises_not_fail: true
-  require_metric_health_min: 55
-  require_any_shop_lift_gain: true
+  require_metric_health_min: 40
+  require_primary_ok: true
+  require_primary_lift_gain: true
   require_not_flat: true
-  require_both_shops_ok: true
+  # 全店一致は店癖を消すので使わない
+  require_both_shops_ok: false
+  require_any_shop_lift_gain: false
 # 明示 promote 時に指標更新を許可する。日次 research は adopt=false のため更新しない。
 metric_auto_adopt: true
 # 二重監査: 検証役結論を隠した独立監査と一致したときだけ昇格候補。

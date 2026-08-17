@@ -29,9 +29,11 @@ from slot_analyzer.setting_pred import (
 REPORT_DIR = PROJECT_ROOT / "data" / "reports"
 WEEKDAY_JP = ("月", "火", "水", "木", "金", "土", "日")
 
-# 改善ループの既定対象（新堀川 + オメガ寺町）
+# 設定狙いの主店。合否・採用はこの店の探索+ホールドアウト。
+PRIMARY_SETTING_SHOP = "super_dome_shinhorikawa"
+# 改善ループの既定対象（主店 + 反証用のオメガ）
 DEFAULT_IMPROVE_SHOPS: tuple[str, ...] = (
-    "super_dome_shinhorikawa",
+    PRIMARY_SETTING_SHOP,
     "entertainment_omega_teramachi",
 )
 
@@ -629,11 +631,11 @@ top: {top_n}
 1. `python scripts/run_setting_improve.py rca --start {start} --end {end} {shop_flags} --top {top_n}`
    → 寄与分解・当たり台差分・ラベル健全性・店日難易度まで読む
 2. `python scripts/run_setting_improve.py causal --start {start} --end {end} {shop_flags} --top {top_n}`
-   → 仮説1つ自動選択→両店metrics比較→改善なら config/setting_dai_weights.yaml を更新
+   → 仮説1つ自動選択→主店metricsで合否、他店は反証記録。主店改善なら config/setting_dai_weights.yaml を更新
 3. status=blocked（ラベル問題）なら重み実験せず、欠損/相対スコア定義を先に直す
 4. status=reject なら別仮説を1つだけ（同じ仮説の再試行禁止）
 
-成功条件: 両店とも精度・リフトが現状以上で adopt
+成功条件: 主店（新堀川）の精度・リフトが現状以上で adopt。他店悪化だけでは棄却しない
 停止: 仮説2つまで。ダメなら報告
 報告: 主因 / 仮説 / 店ごとの前後精度・リフト / adopt|reject|blocked
 """

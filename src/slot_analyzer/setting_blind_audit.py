@@ -15,7 +15,7 @@ from typing import Any
 
 import yaml
 
-from slot_analyzer.setting_improve import REPORT_DIR
+from slot_analyzer.setting_improve import PRIMARY_SETTING_SHOP, REPORT_DIR
 
 AUDIT_FACTS_LATEST = REPORT_DIR / "setting_audit_facts_latest.yaml"
 BLIND_AUDIT_LATEST = REPORT_DIR / "setting_blind_audit_latest.yaml"
@@ -227,9 +227,15 @@ def _precision_pairs(rows: list[dict[str, Any]]) -> list[tuple[str, float, float
     return out
 
 
+def _decision_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """合否は主店。主店キーが無い旧データは全行を同等扱い。"""
+    tagged = [r for r in rows if r.get("shop_key") == PRIMARY_SETTING_SHOP]
+    return tagged if tagged else list(rows)
+
+
 def _phase_gain(rows: list[dict[str, Any]]) -> tuple[bool, bool, float]:
-    """非悪化 & いずれか改善, 最大改善幅。"""
-    pairs = _precision_pairs(rows)
+    """主店の非悪化 & 改善, 最大改善幅。"""
+    pairs = _precision_pairs(_decision_rows(rows))
     if not pairs:
         return False, False, 0.0
     all_ok = True
@@ -297,13 +303,13 @@ def _judge_hypothesis(hyp: dict[str, Any], *, label_status: str) -> dict[str, An
             "holdout_max_gain": h_max,
         }
     if e_ok and e_gain and h_ok and h_gain:
-        shops_e = {p[0] for p in _precision_pairs(e_rows)}
-        shops_h = {p[0] for p in _precision_pairs(h_rows)}
-        if len(shops_e) < 2 or len(shops_h) < 2:
+        shops_e = {p[0] for p in _precision_pairs(_decision_rows(e_rows))}
+        shops_h = {p[0] for p in _precision_pairs(_decision_rows(h_rows))}
+        if not shops_e or not shops_h:
             return {
                 "id": hyp.get("id"),
                 "verdict": "hold",
-                "reason": "改善はあるが両店データ不足",
+                "reason": "改善はあるが主店データ不足",
                 "explore_max_gain": e_max,
                 "holdout_max_gain": h_max,
             }
@@ -423,13 +429,14 @@ def blind_audit_from_facts(facts: dict[str, Any]) -> dict[str, Any]:
                 if gap >= _AUDITOR_SHOP_GAP:
                     findings.append(
                         {
-                            "severity": "high",
+                            "severity": "low",
                             "code": "shop_gap",
-                            "msg": f"{hyp.get('id')}/{phase} 店間精度差={gap:.0%}",
+                            "msg": (
+                                f"{hyp.get('id')}/{phase} 店間精度差={gap:.0%}"
+                                "（店癖の可能性。合否は主店）"
+                            ),
                         }
                     )
-                    if trust == "trust":
-                        trust = "provisional"
 
     hyp_judgments = [
         _judge_hypothesis(h, label_status=label_status)
@@ -614,7 +621,7 @@ hypothesis_verdicts:
 ## 判定目安
 - label_gate fail → do_not_trust、仮説は原則 reject
 - 探索のみ改善 → hold
-- 探索+ホールドアウトで両店改善、かつ label pass → credit 候補
+- 探索+ホールドアウトで主店改善、かつ label pass → credit 候補。他店悪化だけでは棄却しない
 - credit でも本番採用は書かない
 """
 

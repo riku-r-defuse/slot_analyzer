@@ -25,7 +25,11 @@ from slot_analyzer.setting_dai_pred import (
     save_eval_metrics,
     save_score_weights,
 )
-from slot_analyzer.setting_improve import DEFAULT_IMPROVE_SHOPS, REPORT_DIR
+from slot_analyzer.setting_improve import (
+    DEFAULT_IMPROVE_SHOPS,
+    PRIMARY_SETTING_SHOP,
+    REPORT_DIR,
+)
 from slot_analyzer.setting_metric_hypotheses import (
     METRIC_HYPOTHESIS_BANK,
     apply_metric_hypothesis,
@@ -83,15 +87,23 @@ def load_research_policy() -> dict[str, Any]:
         "hyp_cooldown_days": 3,
         "critique_auto_cooldown_days": 2,
         "period_rotate": True,
+        "primary_shop": PRIMARY_SETTING_SHOP,
+        "contrast_shops": [
+            "entertainment_omega_teramachi",
+            "big_dipper_kyoto_ekimae",
+            "kyoto_ekimae_lucky",
+        ],
         "weight_auto_adopt": {
             "require_supported": True,
             "require_holdout": True,
             "require_label_not_fail": True,
             "require_premises_not_fail": True,
-            "require_metric_health_min": 55,
-            "require_any_shop_lift_gain": True,
+            "require_metric_health_min": 40,
+            "require_primary_ok": True,
+            "require_primary_lift_gain": True,
             "require_not_flat": True,
-            "require_both_shops_ok": True,
+            "require_both_shops_ok": False,
+            "require_any_shop_lift_gain": False,
         },
         "metric_auto_adopt": True,
     }
@@ -185,6 +197,28 @@ def _rows_flat(rows: list[dict[str, Any]]) -> bool:
     return saw
 
 
+def decision_shops(
+    shops: tuple[str, ...],
+    *,
+    policy: dict[str, Any] | None = None,
+) -> tuple[str, ...]:
+    """合否を決める店。主店が含まれていれば主店のみ。"""
+    pol = policy or load_research_policy()
+    primary = str(pol.get("primary_shop") or PRIMARY_SETTING_SHOP)
+    if primary in shops:
+        return (primary,)
+    return shops
+
+
+def _rows_for_primary(
+    rows: list[dict[str, Any]],
+    *,
+    primary: str,
+) -> list[dict[str, Any]]:
+    tagged = [r for r in rows if r.get("shop_key") == primary]
+    return tagged if tagged else list(rows)
+
+
 def weight_auto_adopt_allowed(
     *,
     status: str,
@@ -197,8 +231,10 @@ def weight_auto_adopt_allowed(
     policy: dict[str, Any] | None = None,
     premises_status: str | None = None,
 ) -> tuple[bool, str]:
-    """重み自動採用ゲート。全部満たせば True。"""
-    pol = (policy or load_research_policy()).get("weight_auto_adopt") or {}
+    """重み自動採用ゲート。主店の探索+ホールドアウトが本体。"""
+    full = policy or load_research_policy()
+    pol = full.get("weight_auto_adopt") or {}
+    primary = str(full.get("primary_shop") or PRIMARY_SETTING_SHOP)
     if pol.get("require_supported", True) and status != "supported":
         return False, "supported ではない"
     if pol.get("require_holdout", True) and not passed_holdout:
@@ -212,13 +248,24 @@ def weight_auto_adopt_allowed(
     min_h = float(pol.get("require_metric_health_min") or 0)
     if metric_health is not None and metric_health < min_h:
         return False, f"指標健全度不足 ({metric_health:.1f}<{min_h})"
-    if pol.get("require_both_shops_ok", True):
+    if pol.get("require_both_shops_ok", False):
         for row in list(rows_e) + list(rows_h):
             if row.get("ok") is False:
                 return False, "店別 ok=False あり"
-    if pol.get("require_any_shop_lift_gain", True):
+    primary_rows = _rows_for_primary(list(rows_e) + list(rows_h), primary=primary)
+    if pol.get("require_primary_ok", True):
+        if any(row.get("ok") is False for row in primary_rows):
+            return False, f"主店 {primary} ok=False"
+    if pol.get("require_primary_lift_gain", True) or pol.get(
+        "require_any_shop_lift_gain", False
+    ):
+        pool = (
+            primary_rows
+            if pol.get("require_primary_lift_gain", True)
+            else list(rows_e) + list(rows_h)
+        )
         gained = False
-        for row in list(rows_e) + list(rows_h):
+        for row in pool:
             bl, al = row.get("before_lift"), row.get("after_lift")
             if (
                 isinstance(bl, (int, float))
@@ -228,7 +275,8 @@ def weight_auto_adopt_allowed(
                 gained = True
                 break
         if not gained:
-            return False, "リフト改善がどの店にもない"
+            label = "主店" if pol.get("require_primary_lift_gain", True) else "どの店にも"
+            return False, f"リフト改善が{label}ない"
     return True, "gate_pass"
 
 
@@ -560,7 +608,7 @@ def collect_hypotheses(
                 "note": seed.get("note"),
                 "kind": seed.get("kind"),
                 "falsify": seed.get("falsify")
-                or ["両店改善", "ホールドアウト改善"],
+                or ["主店で改善", "ホールドアウト改善", "他店は反証記録"],
                 "alt_explanations": seed.get("alt_explanations") or [],
                 "manual_only": bool(seed.get("manual_only")),
                 "url": seed.get("url"),
@@ -597,7 +645,7 @@ def collect_hypotheses(
             "priority": 90,
             "runnable": True,
             "control": True,
-            "falsify": ["ノイズ変更で両店が改善したら検証器が甘い"],
+            "falsify": ["ノイズ変更で主店が改善したら検証器が甘い"],
             "alt_explanations": [],
         }
     )
@@ -808,9 +856,10 @@ def verify_hypothesis(
     """主検証 + 反証セット。
 
     通過条件:
-    1. 探索期間で全店非悪化 & いずれか改善
-    2. ホールドアウト期間でも全店非悪化 & いずれか改善
+    1. 探索期間で主店非悪化 & 改善
+    2. ホールドアウト期間でも主店非悪化 & 改善
     3. 対照（ノイズ）ではない
+    他店は反証記録。他店悪化だけでは棄却しない。
     制御仮説 null_control_noise が通ったら検証器警告
 
     指標仮説は精度％ではなく健全度で判定する。
@@ -994,42 +1043,38 @@ def _improved(
     *,
     eval_cfg: EvalMetricConfig | None = None,
 ) -> tuple[bool, bool, list[dict[str, Any]]]:
-    """全店非悪化 & いずれか改善。
+    """主店の非悪化 & 改善。他店は行として残し、合否には使わない。
 
     primary_objective=lift のときはリフトを主、精度は副次。
     """
     primary = (eval_cfg or load_eval_metrics()).primary_objective
+    decide = set(decision_shops(shops))
     rows: list[dict[str, Any]] = []
-    all_ok = True
-    any_gain = False
     for shop in shops:
         b, a = before[shop], after[shop]
         bp, ap = b.get("precision"), a.get("precision")
         bl, al = b.get("lift"), a.get("lift")
         ok = True
+        gain = False
         if primary == "lift":
             if bl is not None and al is not None and al + 1e-9 < bl:
                 ok = False
             # 精度の大幅悪化だけ禁止
             if bp is not None and ap is not None and ap + 0.05 < bp:
                 ok = False
+            if bl is not None and al is not None and al > bl + 1e-9:
+                gain = True
+            elif bp is not None and ap is not None and ap > bp + 1e-9:
+                gain = True
         else:
             if bp is None or ap is None or ap + 1e-9 < bp:
                 ok = False
             if bl is not None and al is not None and al + 1e-9 < bl:
                 ok = False
-        if not ok:
-            all_ok = False
-        if primary == "lift":
-            if bl is not None and al is not None and al > bl + 1e-9:
-                any_gain = True
-            elif bp is not None and ap is not None and ap > bp + 1e-9:
-                any_gain = True
-        else:
             if (bp is not None and ap is not None and ap > bp + 1e-9) or (
                 bl is not None and al is not None and al > bl + 1e-9
             ):
-                any_gain = True
+                gain = True
         rows.append(
             {
                 "shop_key": shop,
@@ -1038,8 +1083,14 @@ def _improved(
                 "before_lift": bl,
                 "after_lift": al,
                 "ok": ok,
+                "gain": gain,
             }
         )
+    primary_rows = [r for r in rows if r["shop_key"] in decide]
+    if not primary_rows:
+        primary_rows = rows
+    all_ok = all(bool(r.get("ok")) for r in primary_rows)
+    any_gain = any(bool(r.get("gain")) for r in primary_rows)
     return all_ok, any_gain, rows
 
 

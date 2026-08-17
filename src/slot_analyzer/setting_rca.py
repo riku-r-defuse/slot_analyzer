@@ -26,6 +26,7 @@ from slot_analyzer.setting_dai_pred import (
     day_data_quality,
     evaluate_range_metrics,
     load_enriched,
+    load_eval_metrics,
     load_score_weights,
     machine_high_label_config,
     predict_all_scored,
@@ -34,7 +35,7 @@ from slot_analyzer.setting_dai_pred import (
     save_score_weights,
     verify_picks,
 )
-from slot_analyzer.setting_improve import DEFAULT_IMPROVE_SHOPS, REPORT_DIR
+from slot_analyzer.setting_improve import DEFAULT_IMPROVE_SHOPS, PRIMARY_SETTING_SHOP, REPORT_DIR
 
 WEEKDAY_JP = ("月", "火", "水", "木", "金", "土", "日")
 EXPERIMENT_LOG = REPORT_DIR / "setting_causal_experiments.yaml"
@@ -703,12 +704,15 @@ def run_causal_experiment(
     adopt: bool = True,
     force: bool = False,
 ) -> dict[str, Any]:
-    """仮説1つを両店で検証し、全店改善なら重みを採用。"""
+    """仮説1つを主店で検証し、主店改善なら重みを採用。他店は反証記録。"""
     shops = shops or DEFAULT_IMPROVE_SHOPS
     base_w = load_score_weights()
 
-    # 代表店（新堀川優先）で仮説選択
-    primary_shop = shops[0]
+    from slot_analyzer.setting_research import _improved, load_research_policy
+
+    pol = load_research_policy()
+    primary_key = str(pol.get("primary_shop") or PRIMARY_SETTING_SHOP)
+    primary_shop = primary_key if primary_key in shops else shops[0]
     rca = root_cause_range(
         start=start, end=end, shop_key=primary_shop, top_n=top_n, weights=base_w
     )
@@ -732,56 +736,36 @@ def run_causal_experiment(
     hyp = HYPOTHESIS_BANK[hyp_id]
     trial_w: ScoreWeights = hyp["apply"](base_w)
 
+    eval_cfg = load_eval_metrics()
     before: dict[str, Any] = {}
     after: dict[str, Any] = {}
     for shop in shops:
         before[shop] = evaluate_range_metrics(
-            start=start, end=end, shop_key=shop, top_n=top_n, weights=base_w
+            start=start,
+            end=end,
+            shop_key=shop,
+            top_n=top_n,
+            weights=base_w,
+            eval_cfg=eval_cfg,
         )
         after[shop] = evaluate_range_metrics(
-            start=start, end=end, shop_key=shop, top_n=top_n, weights=trial_w
+            start=start,
+            end=end,
+            shop_key=shop,
+            top_n=top_n,
+            weights=trial_w,
+            eval_cfg=eval_cfg,
         )
 
-    improved_all = True
-    any_gain = False
-    comparisons: list[dict[str, Any]] = []
-    for shop in shops:
-        b, a = before[shop], after[shop]
-        bp, ap = b.get("precision"), a.get("precision")
-        bl, al = b.get("lift"), a.get("lift")
-        ok = True
-        if bp is None or ap is None or ap + 1e-9 < bp:
-            ok = False
-        if bl is not None and al is not None and al + 1e-9 < bl:
-            ok = False
-        if not ok:
-            improved_all = False
-        if (
-            bp is not None
-            and ap is not None
-            and ap > bp + 1e-9
-        ) or (
-            bl is not None
-            and al is not None
-            and al > bl + 1e-9
-        ):
-            any_gain = True
-        comparisons.append(
-            {
-                "shop_key": shop,
-                "before_precision": bp,
-                "after_precision": ap,
-                "before_lift": bl,
-                "after_lift": al,
-                "ok": ok,
-            }
-        )
+    improved_ok, any_gain, comparisons = _improved(
+        before, after, shops, eval_cfg=eval_cfg
+    )
 
-    if improved_all and any_gain and adopt:
+    if improved_ok and any_gain and adopt:
         decision = "adopt"
-    elif not improved_all:
+    elif not improved_ok:
         decision = "reject"
-    elif improved_all and not any_gain:
+    elif improved_ok and not any_gain:
         decision = "reject"  # 横ばいは不採用
     else:
         decision = "hold"

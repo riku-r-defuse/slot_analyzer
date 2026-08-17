@@ -67,18 +67,10 @@ def apply_metric_hypothesis(hid: str, base: EvalMetricConfig) -> EvalMetricConfi
     return spec["apply"](base)
 
 
-def metric_health_score(
-    metrics_by_shop: dict[str, dict[str, Any]],
-    *,
-    eval_cfg: EvalMetricConfig,
-) -> dict[str, Any]:
-    """指標の健全度。高いほど「信じやすい指標」。
+PRIMARY_HEALTH_SHOP = "super_dome_shinhorikawa"
 
-    - 店間の精度ギャップが小さい
-    - base_high_rate が健全帯に近い
-    - うますぎ店が少ない
-    - lift が極端に壊れない
-    """
+
+def _shop_series(metrics_by_shop: dict[str, dict[str, Any]]) -> tuple[list[float], list[float], list[float]]:
     precs: list[float] = []
     bases: list[float] = []
     lifts: list[float] = []
@@ -92,36 +84,55 @@ def metric_health_score(
             bases.append(float(b))
         if isinstance(lit, (int, float)):
             lifts.append(float(lit))
+    return precs, bases, lifts
 
-    if not precs and not bases:
+
+def metric_health_score(
+    metrics_by_shop: dict[str, dict[str, Any]],
+    *,
+    eval_cfg: EvalMetricConfig,
+    primary_shop: str = PRIMARY_HEALTH_SHOP,
+) -> dict[str, Any]:
+    """指標の健全度。主店のラベル健全が本体。店間ギャップは参考（減点しない）。
+
+    - 主店の base_high_rate が健全帯に近い
+    - 主店がうますぎ設定率でない
+    - 主店の lift が極端に壊れない
+    """
+    all_precs, all_bases, _all_lifts = _shop_series(metrics_by_shop)
+    if not all_precs and not all_bases:
         return {"score": 0.0, "shop_gap": None, "suspicious_shops": 0}
 
-    shop_gap = (max(precs) - min(precs)) if len(precs) >= 2 else 0.0
+    shop_gap = (max(all_precs) - min(all_precs)) if len(all_precs) >= 2 else 0.0
+    suspicious_all = sum(
+        1 for b in all_bases if b >= float(eval_cfg.suspicious_base_rate)
+    )
+
+    focus = (
+        {primary_shop: metrics_by_shop[primary_shop]}
+        if primary_shop in metrics_by_shop
+        else metrics_by_shop
+    )
+    precs, bases, lifts = _shop_series(focus)
     suspicious = sum(1 for b in bases if b >= float(eval_cfg.suspicious_base_rate))
     lo, hi = float(eval_cfg.healthy_base_lo), float(eval_cfg.healthy_base_hi)
-    in_band = 0
-    for b in bases:
-        if lo <= b <= hi:
-            in_band += 1
-        else:
-            # 距離ペナルティは score 側で
-            pass
+    in_band = sum(1 for b in bases if lo <= b <= hi)
     band_rate = (in_band / len(bases)) if bases else 0.0
     avg_lift = (sum(lifts) / len(lifts)) if lifts else 1.0
     lift_term = max(0.0, min(1.5, avg_lift)) / 1.5
 
-    # 0..100 目安
+    # 0..100 目安。店間 gap は店癖なので減点しない
     score = 100.0
-    score -= min(40.0, shop_gap * 100.0)  # gap 0.4 → -40
     score -= suspicious * 18.0
     score -= (1.0 - band_rate) * 25.0
     score += (lift_term - 0.5) * 10.0
     return {
         "score": round(score, 2),
-        "shop_gap": round(shop_gap, 4) if precs else None,
-        "suspicious_shops": suspicious,
+        "shop_gap": round(shop_gap, 4) if all_precs else None,
+        "suspicious_shops": suspicious_all,
         "band_rate": round(band_rate, 3),
         "avg_lift": round(avg_lift, 4) if lifts else None,
+        "scored_shop": next(iter(focus.keys())) if len(focus) == 1 else None,
     }
 
 

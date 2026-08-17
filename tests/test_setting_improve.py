@@ -344,6 +344,30 @@ def test_metric_health_and_exclude_hypothesis_registered() -> None:
     assert "選ぶ必要" in plain2 or "決めなくて" in plain2
 
 
+def test_shop_gap_alone_does_not_queue_stricter_quantile() -> None:
+    from slot_analyzer.setting_critique import propose_auto_actions
+
+    critique = {
+        "trust_level": "trust",
+        "findings": [
+            {
+                "code": "shop_gap",
+                "msg": "店間精度差",
+                "severity": "low",
+            }
+        ],
+        "results": [],
+        "label_gate_status": "pass",
+    }
+    actions = propose_auto_actions(critique)
+    assert "metric_stricter_quantile" not in {
+        a.get("hypothesis_id")
+        for a in actions
+        if a.get("reason") == "suspicious_metrics"
+    }
+    assert any(a.get("reason") == "shop_habit_observe" for a in actions)
+
+
 def test_split_period_and_research_report() -> None:
     from datetime import date
 
@@ -401,3 +425,70 @@ def test_metric_use_identifiability_registered() -> None:
         __import__('slot_analyzer.setting_dai_pred', fromlist=['ScoreWeights']).ScoreWeights()
     )
     assert w.identifiability_machine_trust == 1.0
+
+
+def test_primary_shop_gain_passes_when_contrast_worsens() -> None:
+    """店癖仮説: 主店が良くて他店が悪化しても合否は通る。"""
+    from slot_analyzer.setting_dai_pred import EvalMetricConfig
+    from slot_analyzer.setting_improve import PRIMARY_SETTING_SHOP
+    from slot_analyzer.setting_research import _improved, weight_auto_adopt_allowed
+
+    primary = PRIMARY_SETTING_SHOP
+    contrast = "entertainment_omega_teramachi"
+    shops = (primary, contrast)
+    before = {
+        primary: {"precision": 0.22, "lift": 1.10},
+        contrast: {"precision": 0.70, "lift": 1.20},
+    }
+    after = {
+        primary: {"precision": 0.26, "lift": 1.40},
+        contrast: {"precision": 0.62, "lift": 1.00},
+    }
+    ok, gain, rows = _improved(before, after, shops, eval_cfg=EvalMetricConfig(primary_objective="lift"))
+    assert ok is True
+    assert gain is True
+    by_shop = {r["shop_key"]: r for r in rows}
+    assert by_shop[primary]["ok"] is True
+    assert by_shop[contrast]["ok"] is False
+
+    allowed, reason = weight_auto_adopt_allowed(
+        status="supported",
+        passed_holdout=True,
+        flat=False,
+        rows_e=rows,
+        rows_h=rows,
+        label_status="pass",
+        metric_health=50.0,
+        premises_status="pass",
+    )
+    assert allowed is True, reason
+    assert reason == "gate_pass"
+
+
+def test_metric_health_does_not_punish_shop_gap() -> None:
+    from slot_analyzer.setting_dai_pred import EvalMetricConfig
+    from slot_analyzer.setting_improve import PRIMARY_SETTING_SHOP
+    from slot_analyzer.setting_metric_hypotheses import metric_health_score
+
+    cfg = EvalMetricConfig()
+    primary = {
+        PRIMARY_SETTING_SHOP: {
+            "precision": 0.22,
+            "base_high_rate": 0.14,
+            "lift": 1.5,
+        }
+    }
+    with_gap = {
+        **primary,
+        "entertainment_omega_teramachi": {
+            "precision": 0.82,
+            "base_high_rate": 0.45,
+            "lift": 1.1,
+        },
+    }
+    h0 = metric_health_score(primary, eval_cfg=cfg)
+    h1 = metric_health_score(with_gap, eval_cfg=cfg)
+    assert abs(h0["score"] - h1["score"]) < 1.0
+    assert h1["shop_gap"] is not None and h1["shop_gap"] > 0.5
+    assert h1["suspicious_shops"] >= 1
+    assert h1.get("scored_shop") == PRIMARY_SETTING_SHOP
