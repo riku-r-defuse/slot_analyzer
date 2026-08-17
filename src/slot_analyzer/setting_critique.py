@@ -294,7 +294,7 @@ def critique_research_payload(payload: dict[str, Any]) -> dict[str, Any]:
         "allowed_next": [
             "自動キューに従い翌日 research が消化する（人が選ばない）",
             "止めたいときだけキューを空にする / SkipResearch",
-            "本番の重み採用だけは主店+ホールドアウト通過後の因果ゲート。他店は反証記録",
+            "本番の重み採用は店ごと。その店のホールドアウト通過後の因果ゲート",
         ],
         "research_phase": payload.get("phase"),
         "label_gate_status": status,
@@ -549,7 +549,7 @@ def propose_auto_actions(critique: dict[str, Any]) -> list[dict[str, Any]]:
     elif "shop_gap" in codes:
         _add(
             kind="observe",
-            plain="店ごとの当たり率の差は店癖の候補。主店（新堀川）のリフトで判断する",
+            plain="店ごとの当たり率の差は店癖。店別に本体として判断する",
             priority=6,
             reason="shop_habit_observe",
         )
@@ -653,7 +653,7 @@ _FINDING_JA = {
     "factor_discovery_clear": "新しい要因も調べたが、再現候補はまだない",
     "factor_needs_source": "メーカー記念日などは出典・データ待ち",
     "suspicious_precision": "当たり率の数字がうますぎる（盛り・偏りの疑い）",
-    "shop_gap": "店によって当たり率の差がある（店癖の候補。主店で判断）",
+    "shop_gap": "店によって当たり率の差がある（店別本体。混ぜて判定しない）",
     "validator_soft": "検査（でたらめ変更）が通ってしまった",
     "spurious": "前半だけ良くて、後半では怪しい",
     "supported_not_settled": "一度うまく見えても、確定にはまだ早い",

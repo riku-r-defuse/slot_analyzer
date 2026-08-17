@@ -87,20 +87,16 @@ def load_research_policy() -> dict[str, Any]:
         "hyp_cooldown_days": 3,
         "critique_auto_cooldown_days": 2,
         "period_rotate": True,
-        "primary_shop": PRIMARY_SETTING_SHOP,
-        "contrast_shops": [
-            "entertainment_omega_teramachi",
-            "big_dipper_kyoto_ekimae",
-            "kyoto_ekimae_lucky",
-        ],
+        "per_shop_body": True,
+        "play_shop": PRIMARY_SETTING_SHOP,
         "weight_auto_adopt": {
             "require_supported": True,
             "require_holdout": True,
             "require_label_not_fail": True,
             "require_premises_not_fail": True,
             "require_metric_health_min": 40,
-            "require_primary_ok": True,
-            "require_primary_lift_gain": True,
+            "require_shop_ok": True,
+            "require_shop_lift_gain": True,
             "require_not_flat": True,
             "require_both_shops_ok": False,
             "require_any_shop_lift_gain": False,
@@ -163,13 +159,22 @@ def _split_period(
     return (start, explore_end), (hold_start, end)
 
 
-def _recently_tried(hid: str, *, cooldown_days: int, as_of: date) -> bool:
+def _recently_tried(
+    hid: str,
+    *,
+    cooldown_days: int,
+    as_of: date,
+    shop_key: str | None = None,
+) -> bool:
     if cooldown_days <= 0:
         return False
     log = _load_yaml_list(RESEARCH_LOG)
     cutoff = as_of - timedelta(days=cooldown_days)
     for row in reversed(log):
         if str(row.get("id")) != hid:
+            continue
+        row_shop = str(row.get("shop_key") or "")
+        if shop_key and row_shop and row_shop != shop_key:
             continue
         at = str(row.get("at") or "")[:10]
         try:
@@ -202,11 +207,8 @@ def decision_shops(
     *,
     policy: dict[str, Any] | None = None,
 ) -> tuple[str, ...]:
-    """合否を決める店。主店が含まれていれば主店のみ。"""
-    pol = policy or load_research_policy()
-    primary = str(pol.get("primary_shop") or PRIMARY_SETTING_SHOP)
-    if primary in shops:
-        return (primary,)
+    """合否を決める店。実験に渡した店がそのまま本体。"""
+    _ = policy
     return shops
 
 
@@ -231,10 +233,9 @@ def weight_auto_adopt_allowed(
     policy: dict[str, Any] | None = None,
     premises_status: str | None = None,
 ) -> tuple[bool, str]:
-    """重み自動採用ゲート。主店の探索+ホールドアウトが本体。"""
+    """重み自動採用ゲート。実験対象店の探索+ホールドアウトが本体。"""
     full = policy or load_research_policy()
     pol = full.get("weight_auto_adopt") or {}
-    primary = str(full.get("primary_shop") or PRIMARY_SETTING_SHOP)
     if pol.get("require_supported", True) and status != "supported":
         return False, "supported ではない"
     if pol.get("require_holdout", True) and not passed_holdout:
@@ -252,20 +253,18 @@ def weight_auto_adopt_allowed(
         for row in list(rows_e) + list(rows_h):
             if row.get("ok") is False:
                 return False, "店別 ok=False あり"
-    primary_rows = _rows_for_primary(list(rows_e) + list(rows_h), primary=primary)
-    if pol.get("require_primary_ok", True):
-        if any(row.get("ok") is False for row in primary_rows):
-            return False, f"主店 {primary} ok=False"
-    if pol.get("require_primary_lift_gain", True) or pol.get(
-        "require_any_shop_lift_gain", False
-    ):
-        pool = (
-            primary_rows
-            if pol.get("require_primary_lift_gain", True)
-            else list(rows_e) + list(rows_h)
-        )
+    target_rows = list(rows_e) + list(rows_h)
+    require_shop_ok = pol.get("require_shop_ok", pol.get("require_primary_ok", True))
+    if require_shop_ok:
+        if any(row.get("ok") is False for row in target_rows):
+            return False, "対象店 ok=False"
+    require_lift = pol.get(
+        "require_shop_lift_gain",
+        pol.get("require_primary_lift_gain", True),
+    ) or pol.get("require_any_shop_lift_gain", False)
+    if require_lift:
         gained = False
-        for row in pool:
+        for row in target_rows:
             bl, al = row.get("before_lift"), row.get("after_lift")
             if (
                 isinstance(bl, (int, float))
@@ -275,8 +274,7 @@ def weight_auto_adopt_allowed(
                 gained = True
                 break
         if not gained:
-            label = "主店" if pol.get("require_primary_lift_gain", True) else "どの店にも"
-            return False, f"リフト改善が{label}ない"
+            return False, "対象店にリフト改善がない"
     return True, "gate_pass"
 
 
@@ -529,7 +527,7 @@ def collect_hypotheses(
                         "source": f"rca_overdrive:{shop}",
                         "priority": 10,
                         "falsify": [
-                            "他店でも改善すること",
+                            "対象店の探索期間で改善すること",
                             "後半ホールドアウトでも改善すること",
                             "逆方向の変更より良いこと",
                         ],
@@ -555,7 +553,7 @@ def collect_hypotheses(
                         "source": f"rca_underdrive:{shop}",
                         "priority": 20,
                         "falsify": [
-                            "他店でも改善すること",
+                            "対象店の探索期間で改善すること",
                             "後半ホールドアウトでも改善すること",
                         ],
                         "alt_explanations": [
@@ -608,7 +606,7 @@ def collect_hypotheses(
                 "note": seed.get("note"),
                 "kind": seed.get("kind"),
                 "falsify": seed.get("falsify")
-                or ["主店で改善", "ホールドアウト改善", "他店は反証記録"],
+                or ["対象店で改善", "ホールドアウト改善"],
                 "alt_explanations": seed.get("alt_explanations") or [],
                 "manual_only": bool(seed.get("manual_only")),
                 "url": seed.get("url"),
@@ -711,7 +709,7 @@ def verify_metric_hypothesis(
             "kind": "metric",
         }
 
-    weights = load_score_weights()
+    weights = load_score_weights(shop_key=shops[0] if shops else None)
     policy = load_research_policy()
     (e_start, e_end), (h_start, h_end) = _split_period(
         start, end, rotate=bool(policy.get("period_rotate", True))
@@ -793,6 +791,7 @@ def verify_metric_hypothesis(
     result = {
         "at": _now(),
         "id": hid,
+        "shop_key": shops[0] if shops else None,
         "title": hypothesis.get("title") or METRIC_HYPOTHESIS_BANK.get(hid, {}).get("title"),
         "source": hypothesis.get("source"),
         "kind": "metric",
@@ -856,10 +855,10 @@ def verify_hypothesis(
     """主検証 + 反証セット。
 
     通過条件:
-    1. 探索期間で主店非悪化 & 改善
-    2. ホールドアウト期間でも主店非悪化 & 改善
+    1. 対象店の探索期間で非悪化 & 改善
+    2. 対象店のホールドアウト期間でも非悪化 & 改善
     3. 対照（ノイズ）ではない
-    他店は反証記録。他店悪化だけでは棄却しない。
+    店は1店舗が1本体。他店の数字は合否に使わない。
     制御仮説 null_control_noise が通ったら検証器警告
 
     指標仮説は精度％ではなく健全度で判定する。
@@ -911,7 +910,8 @@ def verify_hypothesis(
             adopt=adopt,
         )
 
-    base = load_score_weights()
+    body = shops[0] if shops else None
+    base = load_score_weights(shop_key=body)
     trial = _apply_hypothesis(hid, base, hypothesis=hypothesis)
     if trial is None:
         return {
@@ -980,13 +980,14 @@ def verify_hypothesis(
     # 採用は「明示要求」かつ全ゲート通過時だけ。日次 research は adopt=False。
     if status == "supported" and bool(adopt) and gate_ok:
         decision = "adopt"
-        save_score_weights(trial)
+        save_score_weights(trial, shop_key=body)
     elif status == "supported":
         decision = "candidate"
 
     result = {
         "at": _now(),
         "id": hid,
+        "shop_key": body,
         "title": hypothesis.get("title"),
         "source": hypothesis.get("source"),
         "kind": "weight",
@@ -1043,7 +1044,7 @@ def _improved(
     *,
     eval_cfg: EvalMetricConfig | None = None,
 ) -> tuple[bool, bool, list[dict[str, Any]]]:
-    """主店の非悪化 & 改善。他店は行として残し、合否には使わない。
+    """対象店の非悪化 & 改善。実験に渡した店だけが本体。
 
     primary_objective=lift のときはリフトを主、精度は副次。
     """
@@ -1120,6 +1121,144 @@ def _interpret(status: str, hypothesis: dict[str, Any]) -> str:
     return "判断保留。追加データか別仮説へ。"
 
 
+def _shop_hyp_budget(n_shops: int, total: int) -> list[int]:
+    n = max(1, n_shops)
+    total = max(0, int(total))
+    if total >= n:
+        base, rem = divmod(total, n)
+        return [base + (1 if i < rem else 0) for i in range(n)]
+    return [1 if i < total else 0 for i in range(n)]
+
+
+def _merge_label_gates(gates: list[dict[str, Any]]) -> dict[str, Any]:
+    if not gates:
+        return {"ok": False, "status": "fail"}
+    statuses = [str(g.get("status") or "") for g in gates]
+    if all(s == "fail" for s in statuses):
+        status = "fail"
+    elif any(s == "fail" for s in statuses) or any(s == "provisional" for s in statuses):
+        status = "provisional"
+    else:
+        status = "pass"
+    return {
+        "ok": status == "pass",
+        "status": status,
+        "allow_research": any(bool(g.get("allow_research")) for g in gates),
+        "metrics_provisional": any(bool(g.get("metrics_provisional")) for g in gates),
+        "claim": "店ごとにラベル健全を見る（1店舗が1本体）",
+        "next": "店別ゲートを見る",
+        "per_shop": gates,
+        "issues": [i for g in gates for i in (g.get("issues") or [])],
+        "top_collapsed": [x for g in gates for x in (g.get("top_collapsed") or [])][:8],
+    }
+
+
+def _run_research_loop_per_shop(
+    *,
+    start: date,
+    end: date,
+    shops: tuple[str, ...],
+    top_n: int,
+    max_hypotheses: int,
+    adopt: bool,
+    skip_label_gate: bool,
+    policy: dict[str, Any],
+) -> dict[str, Any]:
+    discovery_days = max(28, int(policy.get("factor_discovery_days") or 90))
+    discovery_start = end - timedelta(days=discovery_days - 1)
+    factor_catalog = discover_setting_factors(
+        shops=shops,
+        start=discovery_start,
+        end=end,
+        write=True,
+    )
+    max_factor_queue = max(1, int(policy.get("max_factor_candidates_in_queue") or 8))
+    factor_candidates = factor_queue_candidates(
+        factor_catalog,
+        max_screen_candidates=max_factor_queue,
+    )
+    reuse = {
+        "factor_catalog": factor_catalog,
+        "factor_candidates": factor_candidates,
+    }
+    budgets = _shop_hyp_budget(len(shops), max_hypotheses)
+    parts: list[dict[str, Any]] = []
+    for shop, budget in zip(shops, budgets):
+        if budget <= 0:
+            continue
+        parts.append(
+            run_research_loop(
+                start=start,
+                end=end,
+                shops=(shop,),
+                top_n=top_n,
+                max_hypotheses=budget,
+                adopt=adopt,
+                skip_label_gate=skip_label_gate,
+                _reuse=reuse,
+            )
+        )
+    queues: list[dict[str, Any]] = []
+    seen_q: set[str] = set()
+    results: list[dict[str, Any]] = []
+    next_actions: list[str] = []
+    for shop, part in zip(
+        [s for s, b in zip(shops, budgets) if b > 0],
+        parts,
+    ):
+        for h in part.get("hypothesis_queue") or []:
+            key = f"{shop}:{h.get('id')}"
+            if key in seen_q:
+                continue
+            seen_q.add(key)
+            queues.append({**h, "shop_key": shop})
+        results.extend(part.get("results") or [])
+        for a in part.get("next_actions") or []:
+            tagged = f"[{shop}] {a}"
+            if tagged not in next_actions:
+                next_actions.append(tagged)
+    gates = [p.get("label_gate") or {} for p in parts]
+    premises = [p.get("premises_gate") or {} for p in parts]
+    phases = [str(p.get("phase") or "") for p in parts]
+    if any(ph == "label_gate" for ph in phases) and not any(
+        ph.startswith("research") for ph in phases
+    ):
+        phase = "label_gate"
+    elif any("provisional" in ph for ph in phases):
+        phase = "research_provisional"
+    else:
+        phase = "research"
+    merged_pg = premises[0] if premises else {}
+    if any(str(g.get("status")) == "fail" for g in premises):
+        merged_pg = {**merged_pg, "status": "fail"}
+    elif any(str(g.get("status")) in {"provisional", "untested"} for g in premises):
+        merged_pg = {**merged_pg, "status": "provisional"}
+    payload = {
+        "phase": phase,
+        "shops": list(shops),
+        "per_shop_body": True,
+        "label_gate": _merge_label_gates(gates),
+        "premises_gate": {**merged_pg, "per_shop": premises},
+        "factor_discovery": factor_catalog.get("summary") or {},
+        "hypothesis_queue": queues,
+        "results": results,
+        "next_actions": next_actions[:20]
+        or ["店ごとに仮説をためす"],
+        "report_paths": (parts[0].get("report_paths") if parts else {}),
+        "shop_runs": [
+            {
+                "shop_key": s,
+                "phase": p.get("phase"),
+                "label_status": (p.get("label_gate") or {}).get("status"),
+                "n_results": len(p.get("results") or []),
+            }
+            for s, p in zip([s for s, b in zip(shops, budgets) if b > 0], parts)
+        ],
+    }
+    _save_yaml_list(HYPOTHESIS_QUEUE, queues)
+    return payload
+
+
 def run_research_loop(
     *,
     start: date,
@@ -1129,38 +1268,49 @@ def run_research_loop(
     max_hypotheses: int = 0,
     adopt: bool = False,
     skip_label_gate: bool = False,
+    _reuse: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """自律研究の1周。
-
-    1. ラベル・前提ゲート
-    2. 既存ノブ外の要因を発想・相関スクリーニング
-    3. 仮説収集
-    4. runnable な仮説を最大 N 個、検証+反証
-    5. 次アクションを返す
-
-    max_hypotheses<=0 なら policy の max_hypotheses_per_day を使う。
-    """
+    """自律研究の1周。複数店なら店ごとに本体として回す。"""
     shops = shops or DEFAULT_IMPROVE_SHOPS
     policy = load_research_policy()
     if max_hypotheses is None or max_hypotheses <= 0:
         max_hypotheses = int(policy.get("max_hypotheses_per_day") or 4)
+    if (
+        _reuse is None
+        and bool(policy.get("per_shop_body", True))
+        and len(shops) > 1
+    ):
+        return _run_research_loop_per_shop(
+            start=start,
+            end=end,
+            shops=shops,
+            top_n=top_n,
+            max_hypotheses=max_hypotheses,
+            adopt=adopt,
+            skip_label_gate=skip_label_gate,
+            policy=policy,
+        )
     gate = assert_label_health(shops=shops, as_of=end)
     premises_gate = assert_premises(shops=shops)
-    discovery_days = max(28, int(policy.get("factor_discovery_days") or 90))
-    discovery_start = end - timedelta(days=discovery_days - 1)
-    factor_catalog = discover_setting_factors(
-        shops=shops,
-        start=discovery_start,
-        end=end,
-        write=True,
-    )
-    max_factor_queue = max(
-        1, int(policy.get("max_factor_candidates_in_queue") or 8)
-    )
-    factor_candidates = factor_queue_candidates(
-        factor_catalog,
-        max_screen_candidates=max_factor_queue,
-    )
+    if _reuse:
+        factor_catalog = _reuse.get("factor_catalog") or {}
+        factor_candidates = list(_reuse.get("factor_candidates") or [])
+    else:
+        discovery_days = max(28, int(policy.get("factor_discovery_days") or 90))
+        discovery_start = end - timedelta(days=discovery_days - 1)
+        factor_catalog = discover_setting_factors(
+            shops=shops,
+            start=discovery_start,
+            end=end,
+            write=True,
+        )
+        max_factor_queue = max(
+            1, int(policy.get("max_factor_candidates_in_queue") or 8)
+        )
+        factor_candidates = factor_queue_candidates(
+            factor_catalog,
+            max_screen_candidates=max_factor_queue,
+        )
     queue = collect_hypotheses(
         start=start,
         end=end,
@@ -1212,7 +1362,12 @@ def run_research_loop(
         hid = str(hyp.get("id") or "")
         src = str(hyp.get("source") or "")
         cd = critique_cd if src.startswith("critique_auto") else cooldown
-        if hid and _recently_tried(hid, cooldown_days=cd, as_of=end):
+        if hid and _recently_tried(
+            hid,
+            cooldown_days=cd,
+            as_of=end,
+            shop_key=shops[0] if shops else None,
+        ):
             continue
         # 失敗前提依存はスキップ結果として残す
         blocked = premise_blocks_hypothesis(hyp, premises_gate)
@@ -1387,6 +1542,7 @@ def format_research_report(payload: dict[str, Any]) -> str:
     lines = [
         "# 設置狙い 自律研究レポート",
         f"phase: {payload.get('phase')}",
+        f"shops: {', '.join(payload.get('shops') or [])}",
         "",
         "## ラベル健全ゲート（主張の検証）",
     ]
@@ -1438,7 +1594,7 @@ def format_research_report(payload: dict[str, Any]) -> str:
         lines.append("- （未実施）")
     for r in payload.get("results") or []:
         lines.append(
-            f"### {r.get('id')} → {r.get('status')} / decision={r.get('decision')}"
+            f"### {r.get('shop_key') or ''} {r.get('id')} → {r.get('status')} / decision={r.get('decision')}"
         )
         lines.append(f"- {r.get('interpretation')}")
         for row in (r.get("explore") or {}).get("rows") or []:

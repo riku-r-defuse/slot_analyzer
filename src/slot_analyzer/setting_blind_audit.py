@@ -15,7 +15,7 @@ from typing import Any
 
 import yaml
 
-from slot_analyzer.setting_improve import PRIMARY_SETTING_SHOP, REPORT_DIR
+from slot_analyzer.setting_improve import REPORT_DIR
 
 AUDIT_FACTS_LATEST = REPORT_DIR / "setting_audit_facts_latest.yaml"
 BLIND_AUDIT_LATEST = REPORT_DIR / "setting_blind_audit_latest.yaml"
@@ -228,9 +228,8 @@ def _precision_pairs(rows: list[dict[str, Any]]) -> list[tuple[str, float, float
 
 
 def _decision_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """合否は主店。主店キーが無い旧データは全行を同等扱い。"""
-    tagged = [r for r in rows if r.get("shop_key") == PRIMARY_SETTING_SHOP]
-    return tagged if tagged else list(rows)
+    """合否はその仮説に載っている店（1店舗1本体）。"""
+    return list(rows)
 
 
 def _phase_gain(rows: list[dict[str, Any]]) -> tuple[bool, bool, float]:
@@ -621,7 +620,7 @@ hypothesis_verdicts:
 ## 判定目安
 - label_gate fail → do_not_trust、仮説は原則 reject
 - 探索のみ改善 → hold
-- 探索+ホールドアウトで主店改善、かつ label pass → credit 候補。他店悪化だけでは棄却しない
+- 探索+ホールドアウトでその店が改善、かつ label pass → credit 候補。他店と混ぜない
 - credit でも本番採用は書かない
 """
 

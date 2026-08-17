@@ -190,28 +190,19 @@ def test_promote_gate_reads_candidates(tmp_path, monkeypatch):
     assert ok2 is False
 
 
-def test_blind_auditor_credits_primary_when_contrast_worsens():
-    from slot_analyzer.setting_improve import PRIMARY_SETTING_SHOP
-
+def test_blind_auditor_credits_non_shinhorikawa_shop_body():
     rows = [
         {
-            "shop_key": PRIMARY_SETTING_SHOP,
-            "before_precision": 0.22,
-            "after_precision": 0.28,
+            "shop_key": "entertainment_omega_teramachi",
+            "before_precision": 0.40,
+            "after_precision": 0.48,
             "before_lift": 1.1,
             "after_lift": 1.4,
-        },
-        {
-            "shop_key": "entertainment_omega_teramachi",
-            "before_precision": 0.55,
-            "after_precision": 0.40,
-            "before_lift": 1.2,
-            "after_lift": 1.0,
         },
     ]
     payload = {
         "phase": "research",
-        "shops": [PRIMARY_SETTING_SHOP, "entertainment_omega_teramachi"],
+        "shops": ["entertainment_omega_teramachi"],
         "days": 14,
         "label_gate": {"ok": True, "status": "pass", "score": 70},
         "premises_gate": {"status": "pass"},

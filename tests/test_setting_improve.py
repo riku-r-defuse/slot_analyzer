@@ -173,7 +173,7 @@ def test_daily_research_never_mutates_weight_or_metric_configs(monkeypatch) -> N
     saved_weights: list[ScoreWeights] = []
     saved_metrics: list[EvalMetricConfig] = []
 
-    monkeypatch.setattr(research, "load_score_weights", lambda: ScoreWeights())
+    monkeypatch.setattr(research, "load_score_weights", lambda *a, **k: ScoreWeights())
     monkeypatch.setattr(research, "load_eval_metrics", lambda: EvalMetricConfig())
     monkeypatch.setattr(research, "_metrics_block", lambda **kwargs: {"shop": {}})
     monkeypatch.setattr(research, "_improved", lambda *args, **kwargs: (True, True, moved))
@@ -186,7 +186,9 @@ def test_daily_research_never_mutates_weight_or_metric_configs(monkeypatch) -> N
     monkeypatch.setattr(research, "metric_improved", lambda *args, **kwargs: (True, True))
     monkeypatch.setattr(research, "_load_yaml_list", lambda path: [])
     monkeypatch.setattr(research, "_save_yaml_list", lambda path, rows: None)
-    monkeypatch.setattr(research, "save_score_weights", saved_weights.append)
+    monkeypatch.setattr(
+        research, "save_score_weights", lambda w, *a, **k: saved_weights.append(w)
+    )
     monkeypatch.setattr(research, "save_eval_metrics", saved_metrics.append)
 
     common = {
@@ -427,68 +429,148 @@ def test_metric_use_identifiability_registered() -> None:
     assert w.identifiability_machine_trust == 1.0
 
 
-def test_primary_shop_gain_passes_when_contrast_worsens() -> None:
-    """店癖仮説: 主店が良くて他店が悪化しても合否は通る。"""
+def test_each_shop_body_is_independent() -> None:
+    """実験に渡した店だけが本体。他店の悪化は別実験。"""
     from slot_analyzer.setting_dai_pred import EvalMetricConfig
     from slot_analyzer.setting_improve import PRIMARY_SETTING_SHOP
     from slot_analyzer.setting_research import _improved, weight_auto_adopt_allowed
 
-    primary = PRIMARY_SETTING_SHOP
-    contrast = "entertainment_omega_teramachi"
-    shops = (primary, contrast)
+    shin = PRIMARY_SETTING_SHOP
+    omega = "entertainment_omega_teramachi"
     before = {
-        primary: {"precision": 0.22, "lift": 1.10},
-        contrast: {"precision": 0.70, "lift": 1.20},
+        shin: {"precision": 0.22, "lift": 1.10},
+        omega: {"precision": 0.70, "lift": 1.20},
     }
     after = {
-        primary: {"precision": 0.26, "lift": 1.40},
-        contrast: {"precision": 0.62, "lift": 1.00},
+        shin: {"precision": 0.26, "lift": 1.40},
+        omega: {"precision": 0.62, "lift": 1.00},
     }
-    ok, gain, rows = _improved(before, after, shops, eval_cfg=EvalMetricConfig(primary_objective="lift"))
-    assert ok is True
-    assert gain is True
-    by_shop = {r["shop_key"]: r for r in rows}
-    assert by_shop[primary]["ok"] is True
-    assert by_shop[contrast]["ok"] is False
+    cfg = EvalMetricConfig(primary_objective="lift")
+    ok_o, gain_o, rows_o = _improved(before, after, (omega,), eval_cfg=cfg)
+    assert ok_o is False
+    assert gain_o is False
+    ok_s, gain_s, rows_s = _improved(before, after, (shin,), eval_cfg=cfg)
+    assert ok_s is True and gain_s is True
 
     allowed, reason = weight_auto_adopt_allowed(
         status="supported",
         passed_holdout=True,
         flat=False,
-        rows_e=rows,
-        rows_h=rows,
+        rows_e=rows_s,
+        rows_h=rows_s,
         label_status="pass",
         metric_health=50.0,
         premises_status="pass",
     )
     assert allowed is True, reason
-    assert reason == "gate_pass"
 
 
-def test_metric_health_does_not_punish_shop_gap() -> None:
+def test_metric_health_scores_passed_shops_only() -> None:
     from slot_analyzer.setting_dai_pred import EvalMetricConfig
     from slot_analyzer.setting_improve import PRIMARY_SETTING_SHOP
     from slot_analyzer.setting_metric_hypotheses import metric_health_score
 
     cfg = EvalMetricConfig()
-    primary = {
+    shin = {
         PRIMARY_SETTING_SHOP: {
             "precision": 0.22,
             "base_high_rate": 0.14,
             "lift": 1.5,
         }
     }
-    with_gap = {
-        **primary,
+    omega = {
         "entertainment_omega_teramachi": {
             "precision": 0.82,
             "base_high_rate": 0.45,
             "lift": 1.1,
-        },
+        }
     }
-    h0 = metric_health_score(primary, eval_cfg=cfg)
-    h1 = metric_health_score(with_gap, eval_cfg=cfg)
-    assert abs(h0["score"] - h1["score"]) < 1.0
-    assert h1["shop_gap"] is not None and h1["shop_gap"] > 0.5
-    assert h1["suspicious_shops"] >= 1
-    assert h1.get("scored_shop") == PRIMARY_SETTING_SHOP
+    h_s = metric_health_score(shin, eval_cfg=cfg)
+    h_o = metric_health_score(omega, eval_cfg=cfg)
+    mixed = metric_health_score({**shin, **omega}, eval_cfg=cfg)
+    assert h_s.get("scored_shop") == PRIMARY_SETTING_SHOP
+    assert h_o.get("scored_shop") == "entertainment_omega_teramachi"
+    assert mixed["shop_gap"] is not None and mixed["shop_gap"] > 0.5
+    assert h_s["score"] != h_o["score"]
+
+
+def test_shop_weights_are_separate(tmp_path, monkeypatch) -> None:
+    from slot_analyzer.setting_dai_pred import (
+        ScoreWeights,
+        load_score_weights,
+        save_score_weights,
+        shop_weights_path,
+    )
+    import slot_analyzer.setting_dai_pred as pred
+
+    monkeypatch.setattr(pred, "SHOP_WEIGHTS_DIR", tmp_path)
+    monkeypatch.setattr(pred, "WEIGHTS_PATH", tmp_path / "shared.yaml")
+    save_score_weights(ScoreWeights(island_mult=9.0), shop_key="shop_a")
+    save_score_weights(ScoreWeights(island_mult=0.5), shop_key="shop_b")
+    a = load_score_weights(shop_key="shop_a")
+    b = load_score_weights(shop_key="shop_b")
+    assert a.island_mult == 9.0
+    assert b.island_mult == 0.5
+    assert shop_weights_path("shop_a").name == "shop_a.yaml"
+
+
+def test_research_loop_calls_each_shop_separately(monkeypatch) -> None:
+    from datetime import date
+
+    import slot_analyzer.setting_research as research
+
+    seen: list[tuple[str, ...]] = []
+
+    monkeypatch.setattr(
+        research,
+        "assert_label_health",
+        lambda **k: {"ok": True, "status": "pass", "allow_research": True},
+    )
+    monkeypatch.setattr(research, "assert_premises", lambda **k: {"status": "pass"})
+    monkeypatch.setattr(
+        research,
+        "discover_setting_factors",
+        lambda **k: {"summary": {"screened": 0, "interesting": 0}},
+    )
+    monkeypatch.setattr(research, "factor_queue_candidates", lambda *a, **k: [])
+    monkeypatch.setattr(
+        research,
+        "collect_hypotheses",
+        lambda **k: [
+            {
+                "id": "weaken_island",
+                "title": "島",
+                "runnable": True,
+                "priority": 1,
+            }
+        ],
+    )
+    monkeypatch.setattr(research, "invent_premise_test_candidates", lambda g: [])
+    monkeypatch.setattr(research, "_save_yaml_list", lambda *a, **k: None)
+    monkeypatch.setattr(research, "_next_actions", lambda *a, **k: [])
+    monkeypatch.setattr(research, "_recently_tried", lambda *a, **k: False)
+    monkeypatch.setattr(research, "premise_blocks_hypothesis", lambda *a, **k: None)
+    monkeypatch.setattr(research, "mark_auto_actions_tried", lambda *a, **k: None)
+
+    def fake_verify(**kwargs):
+        seen.append(kwargs["shops"])
+        return {
+            "id": "weaken_island",
+            "shop_key": kwargs["shops"][0],
+            "status": "rejected",
+            "decision": "reject",
+        }
+
+    monkeypatch.setattr(research, "verify_hypothesis", fake_verify)
+    payload = research.run_research_loop(
+        start=date(2026, 7, 1),
+        end=date(2026, 7, 14),
+        shops=("shop_a", "shop_b"),
+        max_hypotheses=2,
+        adopt=False,
+        skip_label_gate=True,
+    )
+    assert payload.get("per_shop_body") is True
+    assert seen.count(("shop_a",)) >= 1
+    assert seen.count(("shop_b",)) >= 1
+    assert ("shop_a", "shop_b") not in seen

@@ -18,6 +18,7 @@ from slot_analyzer.config import PROJECT_ROOT, load_config
 CSV_DIR = PROJECT_ROOT / "data" / "csv"
 PRED_DIR = PROJECT_ROOT / "data" / "setting_dai_preds"
 WEIGHTS_PATH = PROJECT_ROOT / "config" / "setting_dai_weights.yaml"
+SHOP_WEIGHTS_DIR = PROJECT_ROOT / "config" / "setting_dai_weights_shops"
 EVAL_METRICS_PATH = PROJECT_ROOT / "config" / "setting_eval_metrics.yaml"
 WEEKDAY_JP = ("月", "火", "水", "木", "金", "土", "日")
 
@@ -97,8 +98,25 @@ def default_score_weights() -> ScoreWeights:
     return ScoreWeights()
 
 
-def load_score_weights(path: Path | None = None) -> ScoreWeights:
-    p = path or WEIGHTS_PATH
+def shop_weights_path(shop_key: str) -> Path:
+    return SHOP_WEIGHTS_DIR / f"{shop_key}.yaml"
+
+
+def resolve_weights_path(shop_key: str | None = None) -> Path:
+    """店専用ファイルがあればそれ。なければ共有デフォルト。"""
+    if shop_key:
+        shop_path = shop_weights_path(shop_key)
+        if shop_path.exists():
+            return shop_path
+    return WEIGHTS_PATH
+
+
+def load_score_weights(
+    path: Path | None = None,
+    *,
+    shop_key: str | None = None,
+) -> ScoreWeights:
+    p = path or resolve_weights_path(shop_key)
     base = default_score_weights()
     if not p.exists():
         return base
@@ -111,13 +129,21 @@ def load_score_weights(path: Path | None = None) -> ScoreWeights:
     return replace(base, **kwargs)
 
 
-def save_score_weights(weights: ScoreWeights, path: Path | None = None) -> Path:
-    p = path or WEIGHTS_PATH
+def save_score_weights(
+    weights: ScoreWeights,
+    path: Path | None = None,
+    *,
+    shop_key: str | None = None,
+) -> Path:
+    if path is None and shop_key:
+        p = shop_weights_path(shop_key)
+    else:
+        p = path or WEIGHTS_PATH
     p.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "_doc": "台別予測スコア重み。setting_improve causal が改善時に更新する。",
-        **asdict(weights),
-    }
+    doc = "台別予測スコア重み。setting_improve causal が改善時に更新する。"
+    if shop_key:
+        doc = f"店専用の台別予測スコア重み（{shop_key}）。他店と共有しない。"
+    payload = {"_doc": doc, **asdict(weights)}
     with p.open("w", encoding="utf-8") as handle:
         yaml.safe_dump(payload, handle, allow_unicode=True, sort_keys=False)
     return p
@@ -854,7 +880,7 @@ def predict_shop_dais(
     eval_cfg: EvalMetricConfig | None = None,
 ) -> list[DaiPick]:
     """営業日前日までのデータで、当日の高設定候補台を順位付け。"""
-    w = weights or load_score_weights()
+    w = weights or load_score_weights(shop_key=shop_key)
     ctx = build_prior_context(shop_key, business_date, weights=w, eval_cfg=eval_cfg)
     if ctx is None:
         return []
@@ -955,7 +981,7 @@ def predict_all_scored(
     weights: ScoreWeights | None = None,
 ) -> list[DaiPick]:
     """フィルタ前の全台スコア（取りこぼし比較用）。"""
-    w = weights or load_score_weights()
+    w = weights or load_score_weights(shop_key=shop_key)
     # top_n を大きくして実質全件。MIN/構造フィルタは predict 内にあるので
     # ここでは内部ロジックを再利用するため一時的に広い top を取る。
     # ただし filtered されるので、別経路で全件を返す。
@@ -1048,7 +1074,7 @@ def evaluate_range_metrics(
     skip_damaged_days: bool = True,
 ) -> dict[str, Any]:
     """ファイルを汚さず精度・リフトを計算（因果実験用）。"""
-    w = weights or load_score_weights()
+    w = weights or load_score_weights(shop_key=shop_key)
     ev = eval_cfg or load_eval_metrics()
     precs: list[float] = []
     hits_list: list[int] = []

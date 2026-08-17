@@ -20,7 +20,6 @@ import yaml
 from slot_analyzer.config import load_config
 from slot_analyzer.setting_dai_pred import (
     HIGH_SCORE,
-    WEIGHTS_PATH,
     ScoreWeights,
     apply_machine_is_high,
     day_data_quality,
@@ -33,9 +32,10 @@ from slot_analyzer.setting_dai_pred import (
     predict_shop_dais,
     resolve_label_signal,
     save_score_weights,
+    shop_weights_path,
     verify_picks,
 )
-from slot_analyzer.setting_improve import DEFAULT_IMPROVE_SHOPS, PRIMARY_SETTING_SHOP, REPORT_DIR
+from slot_analyzer.setting_improve import DEFAULT_IMPROVE_SHOPS, REPORT_DIR
 
 WEEKDAY_JP = ("月", "火", "水", "木", "金", "土", "日")
 EXPERIMENT_LOG = REPORT_DIR / "setting_causal_experiments.yaml"
@@ -260,7 +260,7 @@ def root_cause_miss(
     weights: ScoreWeights | None = None,
 ) -> dict[str, Any]:
     """1日分の原因追求。"""
-    w = weights or load_score_weights()
+    w = weights or load_score_weights(shop_key=shop_key)
     picks = predict_shop_dais(shop_key, business_date, top_n=top_n, weights=w)
     all_scored = predict_all_scored(shop_key, business_date, weights=w)
     by_dai = {p.dai: p for p in all_scored}
@@ -704,58 +704,85 @@ def run_causal_experiment(
     adopt: bool = True,
     force: bool = False,
 ) -> dict[str, Any]:
-    """仮説1つを主店で検証し、主店改善なら重みを採用。他店は反証記録。"""
+    """仮説1つを対象店で検証し、その店が改善ならその店の重みだけ採用。"""
     shops = shops or DEFAULT_IMPROVE_SHOPS
-    base_w = load_score_weights()
+    from slot_analyzer.setting_research import _improved
 
-    from slot_analyzer.setting_research import _improved, load_research_policy
+    if len(shops) > 1:
+        bodies = [
+            run_causal_experiment(
+                start=start,
+                end=end,
+                shops=(shop,),
+                top_n=top_n,
+                hypothesis_id=hypothesis_id,
+                adopt=adopt,
+                force=force,
+            )
+            for shop in shops
+        ]
+        statuses = {str(b.get("status")) for b in bodies}
+        status = "multi"
+        if statuses == {"adopt"}:
+            status = "adopt"
+        elif statuses <= {"reject", "skipped", "blocked"}:
+            status = next(iter(statuses)) if len(statuses) == 1 else "reject"
+        return {
+            "status": status,
+            "per_shop": bodies,
+            "comparisons": [c for b in bodies for c in (b.get("comparisons") or [])],
+            "hypothesis_id": hypothesis_id or (bodies[0].get("hypothesis_id") if bodies else None),
+            "title": bodies[0].get("title") if bodies else None,
+        }
 
-    pol = load_research_policy()
-    primary_key = str(pol.get("primary_shop") or PRIMARY_SETTING_SHOP)
-    primary_shop = primary_key if primary_key in shops else shops[0]
+    body = shops[0]
+    base_w = load_score_weights(shop_key=body)
     rca = root_cause_range(
-        start=start, end=end, shop_key=primary_shop, top_n=top_n, weights=base_w
+        start=start, end=end, shop_key=body, top_n=top_n, weights=base_w
     )
     hyp_id = hypothesis_id or choose_hypothesis(rca)
     if hyp_id is None:
         return {
             "status": "blocked",
             "reason": "ラベル問題が主因。重み実験よりデータ/定義修正が先",
+            "shop_key": body,
             "rca_primary": rca.get("primary_causes"),
         }
     if hyp_id not in HYPOTHESIS_BANK:
-        return {"status": "error", "reason": f"未知の仮説: {hyp_id}"}
+        return {"status": "error", "reason": f"未知の仮説: {hyp_id}", "shop_key": body}
 
-    if not force and already_tried(hyp_id, primary_shop, start, end):
+    if not force and already_tried(hyp_id, body, start, end):
         return {
             "status": "skipped",
             "reason": "同じ仮説・期間は再試行禁止（--force で上書き可）",
             "hypothesis_id": hyp_id,
+            "shop_key": body,
         }
 
     hyp = HYPOTHESIS_BANK[hyp_id]
     trial_w: ScoreWeights = hyp["apply"](base_w)
 
     eval_cfg = load_eval_metrics()
-    before: dict[str, Any] = {}
-    after: dict[str, Any] = {}
-    for shop in shops:
-        before[shop] = evaluate_range_metrics(
+    before = {
+        body: evaluate_range_metrics(
             start=start,
             end=end,
-            shop_key=shop,
+            shop_key=body,
             top_n=top_n,
             weights=base_w,
             eval_cfg=eval_cfg,
         )
-        after[shop] = evaluate_range_metrics(
+    }
+    after = {
+        body: evaluate_range_metrics(
             start=start,
             end=end,
-            shop_key=shop,
+            shop_key=body,
             top_n=top_n,
             weights=trial_w,
             eval_cfg=eval_cfg,
         )
+    }
 
     improved_ok, any_gain, comparisons = _improved(
         before, after, shops, eval_cfg=eval_cfg
@@ -766,14 +793,15 @@ def run_causal_experiment(
     elif not improved_ok:
         decision = "reject"
     elif improved_ok and not any_gain:
-        decision = "reject"  # 横ばいは不採用
+        decision = "reject"
     else:
         decision = "hold"
+    weights_path = None
     if decision == "adopt":
-        save_score_weights(trial_w)
+        weights_path = str(save_score_weights(trial_w, shop_key=body))
 
     row = {
-        "key": f"{hyp_id}:{primary_shop}:{start}:{end}",
+        "key": f"{hyp_id}:{body}:{start}:{end}",
         "at": datetime.now().replace(microsecond=0).isoformat(timespec="seconds"),
         "hypothesis_id": hyp_id,
         "title": hyp["title"],
@@ -781,6 +809,7 @@ def run_causal_experiment(
         "end": end.isoformat(),
         "top_n": top_n,
         "shops": list(shops),
+        "shop_key": body,
         "decision": decision,
         "comparisons": comparisons,
         "rca_primary": rca.get("primary_causes"),
@@ -792,11 +821,14 @@ def run_causal_experiment(
 
     return {
         "status": decision,
+        "shop_key": body,
         "hypothesis_id": hyp_id,
         "title": hyp["title"],
         "comparisons": comparisons,
         "rca_primary": rca.get("primary_causes"),
-        "weights_path": str(WEIGHTS_PATH) if decision == "adopt" else None,
+        "weights_path": weights_path or (
+            str(shop_weights_path(body)) if decision == "adopt" else None
+        ),
         "experiment_log": str(EXPERIMENT_LOG),
     }
 
@@ -870,10 +902,15 @@ def format_rca_report(rca: dict[str, Any], *, max_miss_days: int = 5) -> str:
 
 
 def format_causal_result(result: dict[str, Any]) -> str:
+    if result.get("per_shop"):
+        chunks = [format_causal_result(row) for row in result["per_shop"]]
+        return "\n".join(chunks)
     lines = [
         "# 因果実験結果",
         f"status: {result.get('status')}",
     ]
+    if result.get("shop_key"):
+        lines.append(f"店: {result.get('shop_key')}")
     if result.get("title"):
         lines.append(f"仮説: {result.get('hypothesis_id')} / {result.get('title')}")
     if result.get("reason"):

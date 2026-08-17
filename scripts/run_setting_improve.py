@@ -232,18 +232,16 @@ def main() -> int:
         if not args.hypothesis:
             parser.error("promote には --hypothesis が必要です")
         hid = str(args.hypothesis)
-        spec = METRIC_HYPOTHESIS_BANK.get(hid) or HYPOTHESIS_BANK.get(hid)
         if spec is None:
             parser.error("promote は登録済みの重み/指標仮説のみ対応します")
         from slot_analyzer.setting_blind_audit import promote_allowed_by_dual_audit
         from slot_analyzer.setting_research import load_research_policy
+        import yaml
 
         dual_pol = (load_research_policy().get("dual_audit") or {})
         if bool(dual_pol.get("require_for_promote", True)):
             ok, reason = promote_allowed_by_dual_audit(hid)
             if not ok:
-                import yaml
-
                 print(
                     yaml.safe_dump(
                         {
@@ -257,32 +255,36 @@ def main() -> int:
                     )
                 )
                 return 2
-        label_gate = assert_label_health(shops=shops, as_of=end)
-        premises_gate = assert_premises(shops=shops)
-        hypothesis = {
-            "id": hid,
-            "title": spec.get("title") or hid,
-            "kind": spec.get("kind") or (
-                "metric" if hid in METRIC_HYPOTHESIS_BANK else "weight"
-            ),
-            "source": "explicit_promotion",
-            "depends_premises": list(spec.get("depends_premises") or []),
-            "label_status": label_gate.get("status"),
-            "premises_status": premises_gate.get("status"),
-            "premises_gate": premises_gate,
-        }
-        result = verify_hypothesis(
-            hypothesis=hypothesis,
-            start=start,
-            end=end,
-            shops=shops,
-            top_n=args.top,
-            adopt=True,
-        )
-        import yaml
-
-        print(yaml.safe_dump(result, allow_unicode=True, sort_keys=False))
-        return 0 if result.get("decision") == "adopt" else 1
+        is_metric = hid in METRIC_HYPOTHESIS_BANK
+        target_shops = shops if not is_metric else (shops[0],)
+        results: list[dict] = []
+        for shop in target_shops:
+            label_gate = assert_label_health(shops=(shop,), as_of=end)
+            premises_gate = assert_premises(shops=(shop,))
+            hypothesis = {
+                "id": hid,
+                "title": spec.get("title") or hid,
+                "kind": spec.get("kind") or (
+                    "metric" if is_metric else "weight"
+                ),
+                "source": "explicit_promotion",
+                "depends_premises": list(spec.get("depends_premises") or []),
+                "label_status": label_gate.get("status"),
+                "premises_status": premises_gate.get("status"),
+                "premises_gate": premises_gate,
+            }
+            results.append(
+                verify_hypothesis(
+                    hypothesis=hypothesis,
+                    start=start,
+                    end=end,
+                    shops=(shop,),
+                    top_n=args.top,
+                    adopt=True,
+                )
+            )
+        print(yaml.safe_dump(results if len(results) > 1 else results[0], allow_unicode=True, sort_keys=False))
+        return 0 if any(r.get("decision") == "adopt" for r in results) else 1
 
     if args.mode == "critique":
         # 最新 research レポートがあればそれに対する批判だけ再生成
@@ -342,7 +344,7 @@ def main() -> int:
     out.write_text(text, encoding="utf-8")
     print(out)
     print(text)
-    return 0 if result.get("status") in {"adopt", "reject", "hold", "blocked", "skipped"} else 1
+    return 0 if result.get("status") in {"adopt", "reject", "hold", "blocked", "skipped", "multi"} else 1
 
 
 if __name__ == "__main__":

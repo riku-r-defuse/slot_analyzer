@@ -91,9 +91,9 @@ def metric_health_score(
     metrics_by_shop: dict[str, dict[str, Any]],
     *,
     eval_cfg: EvalMetricConfig,
-    primary_shop: str = PRIMARY_HEALTH_SHOP,
+    primary_shop: str | None = None,
 ) -> dict[str, Any]:
-    """指標の健全度。主店のラベル健全が本体。店間ギャップは参考（減点しない）。
+    """指標の健全度。渡された店だけを見る。店間ギャップは減点しない。
 
     - 主店の base_high_rate が健全帯に近い
     - 主店がうますぎ設定率でない
@@ -110,7 +110,7 @@ def metric_health_score(
 
     focus = (
         {primary_shop: metrics_by_shop[primary_shop]}
-        if primary_shop in metrics_by_shop
+        if primary_shop and primary_shop in metrics_by_shop
         else metrics_by_shop
     )
     precs, bases, lifts = _shop_series(focus)

@@ -396,7 +396,7 @@ def invent_gap_candidates(gap_payload: dict[str, Any] | None = None) -> list[dic
                         "machine_thickness_reproducible",
                     ],
                     "falsify": [
-                        "主店で改善しない",
+                        "対象店で改善しない",
                         "ホールドアウトで消える",
                     ],
                     "provenance": {
