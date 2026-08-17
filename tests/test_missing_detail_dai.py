@@ -33,6 +33,7 @@ def test_load_missing_detail_dai_for_recent_days() -> None:
           ('shop', '2026-07-12', '0603', NULL, NULL, NULL, NULL);
         """
     )
+    conn.close()
     # SqliteStore expects full schema; use minimal wrapper by patching only what we need.
     store = SqliteStore.__new__(SqliteStore)
     store._db_path = db_path
@@ -45,8 +46,23 @@ def test_load_missing_detail_dai_for_recent_days() -> None:
         "0601",
         "0602",
     ]
+    # skip-today 相当: 今日(12)が空でも、昨日以前が埋まっている台は対象外
+    assert store.load_incomplete_detail_dai_for_dates(
+        "shop",
+        ["2026-07-10", "2026-07-11"],
+        table_numbers=["0601", "0602", "0603"],
+    ) == ["0602", "0603"]
+    assert store.load_incomplete_detail_dai_for_dates(
+        "shop",
+        ["2026-07-11", "2026-07-12"],
+        table_numbers=["0601", "0602", "0603"],
+    ) == ["0601", "0602", "0603"]
 
-    db_path.unlink()
+    if db_path.exists():
+        try:
+            db_path.unlink()
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":

@@ -42,6 +42,8 @@ Set-Location $ProjectRoot
 $env:PYTHONPATH = "src"
 $env:PYTHONUNBUFFERED = "1"
 $env:PYTHONIOENCODING = "utf-8"
+$env:SLOT_ANALYZER_BROWSER_ROLE = "hyena"
+Remove-Item Env:PSCUBE_CDP_URL -ErrorAction SilentlyContinue
 
 # 既存のハイエナ監視を止めてから起動（Chrome profile 二重起動防止）
 Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |

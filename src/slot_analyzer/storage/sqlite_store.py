@@ -814,6 +814,53 @@ class SqliteStore:
             ).fetchall()
         return [str(row["cd_dai"]) for row in rows]
 
+    def load_incomplete_detail_dai_for_dates(
+        self,
+        shop_key: str,
+        dates: list[str],
+        table_numbers: list[str] | None = None,
+    ) -> list[str]:
+        """指定日のいずれかで total_g が無い台番（一覧行が無い日も含む）。"""
+        dates = [str(d) for d in dates if d]
+        if not dates:
+            return []
+        with self._connect() as conn:
+            if table_numbers:
+                known = [str(d) for d in table_numbers if str(d).strip()]
+            else:
+                known = [
+                    str(row["cd_dai"])
+                    for row in conn.execute(
+                        """
+                        SELECT DISTINCT cd_dai
+                        FROM ptown_machine_daily
+                        WHERE shop_key = ?
+                        ORDER BY CAST(cd_dai AS INTEGER) ASC
+                        """,
+                        (shop_key,),
+                    ).fetchall()
+                ]
+            if not known:
+                return []
+            complete: set[str] = set()
+            date_placeholders = ",".join("?" for _ in dates)
+            dai_placeholders = ",".join("?" for _ in known)
+            rows = conn.execute(
+                f"""
+                SELECT cd_dai
+                FROM ptown_machine_daily
+                WHERE shop_key = ?
+                  AND date IN ({date_placeholders})
+                  AND cd_dai IN ({dai_placeholders})
+                  AND total_g IS NOT NULL
+                GROUP BY cd_dai
+                HAVING COUNT(DISTINCT date) = ?
+                """,
+                (shop_key, *dates, *known, len(dates)),
+            ).fetchall()
+            complete = {str(row["cd_dai"]) for row in rows}
+        return [dai for dai in known if dai not in complete]
+
     def load_hist_proxy_fill_stats(
         self,
         shop_key: str,

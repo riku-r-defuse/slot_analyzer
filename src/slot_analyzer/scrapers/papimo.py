@@ -237,27 +237,37 @@ class PapimoScraper:
         reference_date: date | None = None
 
         for cd_dai in table_numbers:
-            if reference_date is None:
-                anchor_html = self._get(self._view_url(cd_dai))
-                reference_date = parse_reference_date(anchor_html, fallback=date.today())
+            try:
+                if reference_date is None:
+                    anchor_html = self._get(self._view_url(cd_dai))
+                    reference_date = parse_reference_date(
+                        anchor_html, fallback=date.today()
+                    )
 
-            table_records: list[MachineDetailRecord] = []
-            for offset in offsets:
-                business_date = reference_date - timedelta(days=offset)
-                html = self._get(self._view_url(cd_dai, business_date))
-                record = parse_dai_detail_record_for_date(
-                    html,
-                    shop_key=self._shop.key,
-                    cd_dai=cd_dai,
-                    bai=default_bai,
-                    business_date=business_date,
-                )
-                if record is not None:
-                    table_records.append(record)
+                table_records: list[MachineDetailRecord] = []
+                for offset in offsets:
+                    business_date = reference_date - timedelta(days=offset)
+                    html = self._get(self._view_url(cd_dai, business_date))
+                    record = parse_dai_detail_record_for_date(
+                        html,
+                        shop_key=self._shop.key,
+                        cd_dai=cd_dai,
+                        bai=default_bai,
+                        business_date=business_date,
+                    )
+                    if record is not None and (
+                        record.total_g is not None
+                        or record.bb_count is not None
+                        or record.reg_count is not None
+                    ):
+                        table_records.append(record)
 
-            records.extend(table_records)
-            if on_table is not None and table_records:
-                on_table(table_records)
+                records.extend(table_records)
+                if on_table is not None and table_records:
+                    on_table(table_records)
+            except Exception as exc:
+                print(f"  dai={cd_dai} ERROR {exc} (continue)", flush=True)
+                continue
 
         records.sort(key=lambda item: (item.business_date, item.cd_dai), reverse=True)
         return records

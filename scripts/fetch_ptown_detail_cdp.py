@@ -13,6 +13,10 @@ SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 from playwright.sync_api import sync_playwright
 
 from slot_analyzer.browser.pscube_browser import build_v06_url
@@ -173,7 +177,7 @@ def main() -> int:
     failed = 0
 
     with sync_playwright() as p:
-        browser = p.chromium.connect_over_cdp(args.cdp)
+        browser = p.chromium.connect_over_cdp(args.cdp, timeout=45_000)
         page = None
         for ctx in browser.contexts:
             page = pick_ready_pscube_page(ctx, pt.pscube_uid)

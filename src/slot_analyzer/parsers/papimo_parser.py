@@ -349,6 +349,13 @@ def parse_dai_detail_record_for_date(
                 bonus_count=bonus_count,
             ),
         )
+        # 空の「本日」行をその日付の詳細として保存しない（未公開なら後で取り直す）
+        if (
+            record.total_g is None
+            and record.bb_count is None
+            and record.reg_count is None
+        ):
+            return None
         if row_label == "本日":
             return _with_reg_through(record, html)
         return record

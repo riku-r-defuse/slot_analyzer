@@ -12,6 +12,7 @@ from typing import Any
 from playwright.sync_api import sync_playwright
 
 from slot_analyzer.config import AppConfig, ShopConfig
+from slot_analyzer.browser_profiles import playwright_profile_dir
 from slot_analyzer.parsers.ptown_parser import (
     MachineDailyRecord,
     MachineModel,
@@ -406,7 +407,7 @@ def fetch_listing_via_browser(
 
     pt = shop.ptown
     urls = build_pscube_urls(pt.pscube_uid)
-    profile = profile_dir or (config.storage.data_dir / "playwright_profile")
+    profile = profile_dir or playwright_profile_dir()
     cdp_url = cdp_url or os.environ.get("PSCUBE_CDP_URL") or None
 
     # 無人日次向け: CDP なら長すぎる手動待ちを避け、通っているタブを優先する

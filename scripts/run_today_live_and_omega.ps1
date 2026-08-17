@@ -9,6 +9,8 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $LogDir = Join-Path $ProjectRoot "data\probes"
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 Set-Location $ProjectRoot
+$env:SLOT_ANALYZER_BROWSER_ROLE = "hyena"
+Remove-Item Env:PSCUBE_CDP_URL -ErrorAction SilentlyContinue
 
 Write-Host "Today batch: live_watch(shinhorikawa) + cadence(omega)" -ForegroundColor Cyan
 Write-Host "  start=$Start end=$End interval=${IntervalMinutes}m"

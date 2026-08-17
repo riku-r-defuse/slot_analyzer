@@ -9,6 +9,8 @@ param(
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
 $env:PYTHONPATH = "src"
+$env:SLOT_ANALYZER_BROWSER_ROLE = "hyena"
+Remove-Item Env:PSCUBE_CDP_URL -ErrorAction SilentlyContinue
 
 $unlockScript = Join-Path $PSScriptRoot "unlock_playwright_profile.py"
 if (Test-Path $unlockScript) {

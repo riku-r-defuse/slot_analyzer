@@ -16,6 +16,11 @@ SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+os.environ["SLOT_ANALYZER_BROWSER_ROLE"] = "hyena"
+from slot_analyzer.browser_profiles import isolate_hyena_from_daily_cdp
+
+isolate_hyena_from_daily_cdp()
+
 _WATCH_LOCK_FH = None
 
 

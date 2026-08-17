@@ -17,6 +17,7 @@ $ErrorActionPreference = "Continue"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
 $env:PYTHONPATH = Join-Path $ProjectRoot "src"
+$env:SLOT_ANALYZER_BROWSER_ROLE = "daily"
 $LogDir = Join-Path $ProjectRoot "data\logs"
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $LogFile = Join-Path $LogDir ("dai_pred_after_fetch_{0:yyyyMMdd_HHmmss}.log" -f (Get-Date))

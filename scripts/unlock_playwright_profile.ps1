@@ -1,20 +1,20 @@
-# Unlock Playwright profile by stopping only Chrome processes using playwright_profile.
+# Unlock the Playwright Chrome profile for the current browser role.
+# Default: SLOT_ANALYZER_BROWSER_ROLE (daily -> playwright_profile_daily, else playwright_profile).
 param(
-    [string]$ProfileDir = (Join-Path (Split-Path -Parent $PSScriptRoot) "data\playwright_profile")
+    [string]$ProfileDir = ""
 )
 
-$procs = Get-CimInstance Win32_Process -Filter "name='chrome.exe'" |
-    Where-Object { $_.CommandLine -like "*$ProfileDir*" }
-
-if (-not $procs) {
-    Write-Host "No Chrome process is locking: $ProfileDir"
-    exit 0
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$unlock = Join-Path $PSScriptRoot "unlock_playwright_profile.py"
+if (-not (Test-Path $unlock)) {
+    Write-Error "Missing: $unlock"
+    exit 1
 }
 
-Write-Host "Stopping $($procs.Count) Chrome process(es) using playwright profile..."
-foreach ($p in $procs) {
-    Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
-    Write-Host "  stopped pid $($p.ProcessId)"
+$pyArgs = @($unlock)
+if ($ProfileDir) {
+    $pyArgs += @("--profile", $ProfileDir)
 }
-Start-Sleep -Seconds 2
-Write-Host "Done."
+
+& python @pyArgs
+exit $LASTEXITCODE

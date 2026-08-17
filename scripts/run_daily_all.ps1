@@ -132,6 +132,7 @@ function Send-DiscordSummary([string]$Content) {
 }
 
 Set-Location $ProjectRoot
+$env:SLOT_ANALYZER_BROWSER_ROLE = "daily"
 $startedAt = Get-Date
 Remove-Item Env:PLAYWRIGHT_BROWSERS_PATH -ErrorAction SilentlyContinue
 
@@ -214,10 +215,17 @@ function Invoke-ShopFetch([string]$ShopKey) {
         $invokeArgs["IncludeToday"] = $true
     }
 
-    & $RunDaily @invokeArgs 2>&1 | Tee-Object -FilePath $LogFile -Append
-    $shopExit = $LASTEXITCODE
-    if ($null -eq $shopExit) { $shopExit = 0 }
-    return [int]$shopExit
+    try {
+        & $RunDaily @invokeArgs 2>&1 | Tee-Object -FilePath $LogFile -Append
+        $shopExit = $LASTEXITCODE
+        if ($null -eq $shopExit) { $shopExit = 0 }
+        return [int]$shopExit
+    }
+    catch {
+        "Shop fetch exception ${ShopKey}: $_" | Tee-Object -FilePath $LogFile -Append
+        Write-Host "Shop fetch exception ${ShopKey}: $_" -ForegroundColor Yellow
+        return 1
+    }
 }
 
 $unlockScript = Join-Path $PSScriptRoot "unlock_playwright_profile.py"

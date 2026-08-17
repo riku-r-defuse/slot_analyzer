@@ -210,7 +210,10 @@ class PscubeBrowser:
             import subprocess
             import sys
 
-            subprocess.run([sys.executable, str(unlock)], check=False)
+            subprocess.run(
+                [sys.executable, str(unlock), "--profile", str(self._profile_dir)],
+                check=False,
+            )
         except Exception:
             pass
 

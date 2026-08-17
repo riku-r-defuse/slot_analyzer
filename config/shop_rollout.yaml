@@ -5,16 +5,16 @@
 
 daily_fetch:
 - super_dome_shinhorikawa
-- entertainment_omega_teramachi
 - kyoto_ekimae_lucky
+- entertainment_omega_teramachi
 - big_dipper_kyoto_ekimae
 next_machine_data: []
 setting_improve:
 - super_dome_shinhorikawa
 - entertainment_omega_teramachi
 - big_dipper_kyoto_ekimae
-setting_improve_candidates:
 - kyoto_ekimae_lucky
+setting_improve_candidates: []
 setting_improve_auto:
   min_enriched_days: 14
   lookback_days: 7

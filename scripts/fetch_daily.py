@@ -6,14 +6,20 @@ import os
 import subprocess
 import sys
 import time
+import traceback
 from datetime import date, timedelta
 from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 PYTHON = sys.executable
+os.environ["SLOT_ANALYZER_BROWSER_ROLE"] = "daily"
 
 from slot_analyzer.config import load_config
 from slot_analyzer.storage.sqlite_store import SqliteStore
@@ -57,6 +63,19 @@ def run_step(label: str, args: list[str]) -> int:
     if completed.returncode != 0:
         print(f"{label} failed with exit code {completed.returncode}", file=sys.stderr)
     return completed.returncode
+
+
+def run_aux_step(label: str, args: list[str]) -> int:
+    """レポート・来店・予測など。失敗しても台データ取得は止めない。"""
+    try:
+        code = run_step(label, args)
+        if code != 0:
+            print(f"{label}: 失敗しましたが台データ取得は継続 (exit={code})", flush=True)
+        return code
+    except Exception as exc:
+        print(f"{label}: 例外を無視して継続: {exc}", flush=True)
+        traceback.print_exc()
+        return 1
 
 
 def unlock_profile() -> None:
@@ -165,7 +184,7 @@ def backfill_missing_detail_dates(
 
 def main() -> int:
     args = build_parser().parse_args()
-    exit_code = 0
+    machine_exit = 0
     config = load_config()
     shop = config.shops.get(args.shop)
     if shop is None:
@@ -175,118 +194,119 @@ def main() -> int:
     is_papimo = shop.machine_data_backend == "papimo"
 
     if not args.skip_minrepo:
-        minrepo_rc = run_step(
+        run_aux_step(
             "みんレポ取得",
             [PYTHON, "scripts/fetch_minrepo.py", "--shop", args.shop],
         )
-        if minrepo_rc != 0:
-            # みんレポは外部障害(500等)があり、台データ本体とは独立。
-            # 朝定時を全体失敗にしない（警告のみ）。
-            print(
-                "みんレポ取得は失敗しましたが、台データ取得は継続します "
-                f"(exit={minrepo_rc})",
-                flush=True,
+
+    # 台別データ本線。ここが落ちても後続店のため例外は外へ出さない。
+    try:
+        if is_papimo and not (args.skip_ptown and args.skip_detail):
+            papimo_args = [
+                PYTHON,
+                "scripts/fetch_amuse_full.py",
+                "--shop",
+                args.shop,
+                "--days",
+                str(args.days),
+                "--skip-schedule",
+                "--skip-enrich",
+            ]
+            if args.skip_today:
+                papimo_args.append("--skip-today")
+            if args.skip_ptown:
+                papimo_args.append("--skip-listing")
+            if args.skip_detail:
+                papimo_args.append("--skip-detail")
+                papimo_args.append("--skip-slump")
+            machine_exit = max(
+                machine_exit,
+                run_step("PAPIMO台データ取得", papimo_args),
             )
+        else:
+            if not args.skip_ptown:
+                if has_machine_data:
+                    unlock_profile()
+                    ptown_args = [
+                        PYTHON,
+                        "scripts/fetch_ptown.py",
+                        "--shop",
+                        args.shop,
+                        "--days",
+                        str(args.days),
+                    ]
+                    if args.skip_today:
+                        ptown_args.append("--skip-today")
+                    if args.headless:
+                        ptown_args.append("--headless")
+                    if args.browser_listing:
+                        ptown_args.append("--browser-listing")
+                    machine_exit = max(
+                        machine_exit,
+                        run_step("ぱちタウン一覧取得", ptown_args),
+                    )
+                else:
+                    print("\n=== ぱちタウン一覧取得 ===", flush=True)
+                    print("台データバックエンド未設定のためスキップ", flush=True)
 
-    # PAPIMO店舗は cookie warm + 貸率ID解決付きの専用パイプラインを使う。
-    if is_papimo and not (args.skip_ptown and args.skip_detail):
-        papimo_args = [
-            PYTHON,
-            "scripts/fetch_amuse_full.py",
-            "--shop",
-            args.shop,
-            "--days",
-            str(args.days),
-            "--skip-schedule",
-            "--skip-enrich",
-        ]
-        if args.skip_today:
-            papimo_args.append("--skip-today")
-        if args.skip_ptown:
-            papimo_args.append("--skip-listing")
-        if args.skip_detail:
-            papimo_args.append("--skip-detail")
-            papimo_args.append("--skip-slump")
-        exit_code = max(exit_code, run_step("PAPIMO台データ取得", papimo_args))
-    else:
-        if not args.skip_ptown:
-            if has_machine_data:
-                # CF対策: 有頭が基本。headless時も curl 失敗後は browser fallback。
-                unlock_profile()
-                ptown_args = [
-                    PYTHON,
-                    "scripts/fetch_ptown.py",
-                    "--shop",
-                    args.shop,
-                    "--days",
-                    str(args.days),
-                ]
-                if args.skip_today:
-                    ptown_args.append("--skip-today")
-                if args.headless:
-                    ptown_args.append("--headless")
-                if args.browser_listing:
-                    ptown_args.append("--browser-listing")
-                exit_code = max(
-                    exit_code,
-                    run_step("ぱちタウン一覧取得", ptown_args),
-                )
-            else:
-                print("\n=== ぱちタウン一覧取得 ===", flush=True)
-                print("台データバックエンド未設定のためスキップ", flush=True)
-
-        if not args.skip_detail:
-            if has_machine_data:
-                exit_code = max(
-                    exit_code,
-                    run_ptown_detail(
-                        shop_key=args.shop,
-                        workers=args.workers,
-                        days=args.days,
-                        headless=args.headless,
-                    ),
-                )
-                # 早朝は「当日」詳細がまだ揃わないことがあるので、日付単位で再チェック。
-                exit_code = max(
-                    exit_code,
-                    backfill_missing_detail_dates(
-                        shop_key=args.shop,
-                        days=args.days,
-                        workers=args.workers,
-                        headless=args.headless,
-                        skip_today=args.skip_today,
-                    ),
-                )
-            else:
+            if not args.skip_detail and has_machine_data:
+                try:
+                    machine_exit = max(
+                        machine_exit,
+                        run_ptown_detail(
+                            shop_key=args.shop,
+                            workers=args.workers,
+                            days=args.days,
+                            headless=args.headless,
+                        ),
+                    )
+                except Exception as exc:
+                    print(f"詳細取得で例外。欠け埋めは継続: {exc}", flush=True)
+                    traceback.print_exc()
+                    machine_exit = max(machine_exit, 1)
+                try:
+                    machine_exit = max(
+                        machine_exit,
+                        backfill_missing_detail_dates(
+                            shop_key=args.shop,
+                            days=args.days,
+                            workers=args.workers,
+                            headless=args.headless,
+                            skip_today=args.skip_today,
+                        ),
+                    )
+                except Exception as exc:
+                    print(f"詳細バックフィルで例外。保存済みは残す: {exc}", flush=True)
+                    traceback.print_exc()
+                    machine_exit = max(machine_exit, 1)
+            elif not args.skip_detail and not has_machine_data:
                 print("\n=== ぱちタウン詳細取得 ===", flush=True)
                 print("台データバックエンド未設定のためスキップ", flush=True)
+    except Exception as exc:
+        print(f"台データ取得で例外。保存済みは残して後続へ: {exc}", flush=True)
+        traceback.print_exc()
+        machine_exit = max(machine_exit, 1)
 
     if not args.skip_schedule:
         if not shop.has_visit_source:
             print("\n=== 来店情報 ===", flush=True)
             print("ptown / twitter 未設定のためスキップ", flush=True)
         else:
-            exit_code = max(
-                exit_code,
-                run_step(
-                    "来店情報（ぱちタウン/X）",
-                    [PYTHON, "scripts/fetch_visit_events.py", "--shop", args.shop],
-                ),
+            run_aux_step(
+                "来店情報（ぱちタウン/X）",
+                [PYTHON, "scripts/fetch_visit_events.py", "--shop", args.shop],
             )
 
     if not args.skip_enrich:
-        exit_code = max(
-            exit_code,
-            run_step(
-                "派生項目・CSV出力",
-                [
-                    PYTHON,
-                    "scripts/enrich_data.py",
-                    "--shop",
-                    args.shop,
-                    "--enriched",
-                ],
-            ),
+        run_aux_step(
+            "派生項目・CSV出力",
+            [
+                PYTHON,
+                "scripts/enrich_data.py",
+                "--shop",
+                args.shop,
+                "--enriched",
+            ],
         )
 
     # 営業日（昨日）の詳細充足を最終チェック。薄い場合は非0で上位に再試行させる
@@ -299,43 +319,36 @@ def main() -> int:
                 f"営業日 {business} の詳細不足: {len(missing)} 台 → exit=1 で再試行候補",
                 flush=True,
             )
-            exit_code = max(exit_code, 1)
+            machine_exit = max(machine_exit, 1)
 
-    exit_code = max(
-        exit_code,
-        run_step(
-            "要因検証レポート",
-            [
-                PYTHON,
-                "scripts/analyze_factors.py",
-                "--shop",
-                args.shop,
-                "--output",
-                f"data/reports/{args.shop}_factor_report.md",
-            ],
-        ),
+    run_aux_step(
+        "要因検証レポート",
+        [
+            PYTHON,
+            "scripts/analyze_factors.py",
+            "--shop",
+            args.shop,
+            "--output",
+            f"data/reports/{args.shop}_factor_report.md",
+        ],
     )
 
-    # 設定予測対象店なら、取得後に自動採点（通知なし。通知は定時タスク）
     if args.shop in {
         "super_dome_shinhorikawa",
         "entertainment_omega_teramachi",
         "amuse_kawaramachi_marutamachi",
     }:
-        exit_code = max(
-            exit_code,
-            run_step(
-                "設定予測 自動採点",
-                [
-                    PYTHON,
-                    "scripts/run_setting_pred_daily.py",
-                    "evening",
-                    "--no-notify",
-                ],
-            ),
+        run_aux_step(
+            "設定予測 自動採点",
+            [
+                PYTHON,
+                "scripts/run_setting_pred_daily.py",
+                "evening",
+                "--no-notify",
+            ],
         )
 
-    return exit_code
+    return machine_exit
 
 
 if __name__ == "__main__":

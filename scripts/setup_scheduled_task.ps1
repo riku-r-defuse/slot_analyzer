@@ -77,7 +77,7 @@ $settings = New-ScheduledTaskSettingsSet `
     -DontStopIfGoingOnBatteries `
     -StartWhenAvailable `
     -WakeToRun `
-    -ExecutionTimeLimit (New-TimeSpan -Hours 6)
+    -ExecutionTimeLimit (New-TimeSpan -Hours 12)
 
 $principal = New-ScheduledTaskPrincipal `
     -UserId $env:USERNAME `
@@ -101,6 +101,7 @@ if ($AllShops) {
     Write-Host "  Shop : $Shop"
 }
 Write-Host "  Days : $Days | Workers: $Workers | Pause: ${PauseSeconds}s"
+Write-Host "  Limit: 12h (4店の詳細が長引いても途中切断しない)"
 Write-Host "  Run  : $RunScript"
 Write-Host ""
 Write-Host "Notes:"
@@ -117,6 +118,7 @@ Write-Host "  - Shops: config/shop_rollout.yaml の daily_fetch"
 Write-Host "  - After fetch: dai predict → setting research (新堀川+オメガ)"
 Write-Host "  - Research report: data/reports/setting_research_latest.md"
 Write-Host "  - スリープ中は WakeToRun / 起きてから StartWhenAvailable"
+Write-Host "  - 実行上限は 12 時間（以前は 6 時間で途中終了していた）"
 Write-Host ""
 Write-Host "Test now: .\scripts\run_daily_all.ps1 -NoHeadless -Days 3 -Workers 1"
 Write-Host "Skip research: .\scripts\run_daily_all.ps1 -SkipResearch"

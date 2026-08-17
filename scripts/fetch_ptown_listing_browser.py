@@ -16,6 +16,7 @@ SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+from slot_analyzer.browser_profiles import playwright_profile_dir
 from slot_analyzer.config import load_config
 from slot_analyzer.pscube_warm import fetch_listing_via_browser
 from slot_analyzer.storage.sqlite_store import SqliteStore
@@ -57,7 +58,7 @@ def main() -> int:
         day_offsets=day_offsets,
         max_machines=args.max_machines,
         headless=args.headless,
-        profile_dir=config.storage.data_dir / "playwright_profile",
+        profile_dir=playwright_profile_dir(),
     )
     _safe_print(f"Fetched {len(result.records)} machine-day records")
     if args.no_save:

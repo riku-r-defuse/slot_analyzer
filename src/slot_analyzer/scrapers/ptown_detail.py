@@ -5,6 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from slot_analyzer.browser.pscube_browser import PscubeBrowser, _console_print
+from slot_analyzer.browser_profiles import playwright_profile_dir
 from slot_analyzer.config import AppConfig, ShopConfig
 from slot_analyzer.parsers.ptown_detail_parser import MachineDetailRecord, parse_m06_detail
 from slot_analyzer.scrapers.ptown import PtownScraper
@@ -27,7 +28,7 @@ class PtownDetailScraper:
         self._config = config
         self._shop = shop
         self._ptown = shop.ptown
-        self._profile_dir = profile_dir or (config.storage.data_dir / "playwright_profile")
+        self._profile_dir = profile_dir or playwright_profile_dir()
         self._headless = headless
         self._workers = max(1, workers)
         self._index_scraper = PtownScraper(config, shop)

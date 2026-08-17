@@ -96,6 +96,28 @@ def test_parse_dai_detail_records() -> None:
     assert today.bb_count is not None or today.reg_count is not None
 
 
+def test_parse_dai_detail_record_skips_empty_today_row() -> None:
+    html = """
+    <table class="data">
+      <thead><tr>
+        <th></th><th>BB回数</th><th>RB回数</th><th>総スタート</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>本日</td><td>-</td><td>-</td><td>-</td></tr>
+        <tr><td>1日前</td><td>10</td><td>2</td><td>1500</td></tr>
+      </tbody>
+    </table>
+    """
+    record = parse_dai_detail_record_for_date(
+        html,
+        shop_key="entertainment_omega_teramachi",
+        cd_dai="1041",
+        bai=21.73,
+        business_date=date(2026, 8, 16),
+    )
+    assert record is None
+
+
 def test_parse_dai_detail_record_for_date() -> None:
     html = (PROBE_DIR / "papimo_dai_1041.html").read_text(encoding="utf-8")
     record = parse_dai_detail_record_for_date(

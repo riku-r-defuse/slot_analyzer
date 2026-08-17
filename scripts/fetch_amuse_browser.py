@@ -20,6 +20,7 @@ if str(SRC_ROOT) not in sys.path:
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 PYTHON = sys.executable
 
+from slot_analyzer.browser_profiles import playwright_profile_dir
 from slot_analyzer.config import load_config
 from slot_analyzer.parsers.papimo_parser import (
     parse_dai_detail_record_for_date,
@@ -50,7 +51,7 @@ class BrowserPapimoClient:
             self._playwright.stop()
 
     def _open_context(self) -> None:
-        profile = PROJECT_ROOT / "data" / "playwright_profile"
+        profile = playwright_profile_dir()
         self._context = self._playwright.chromium.launch_persistent_context(
             user_data_dir=str(profile),
             channel="chrome",

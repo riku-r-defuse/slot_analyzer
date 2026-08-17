@@ -12,6 +12,7 @@ if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
 from slot_analyzer.config import ShopConfig, load_config
+from slot_analyzer.browser_profiles import playwright_profile_dir
 from slot_analyzer.pscube_client import WarmupBlockedError
 from slot_analyzer.pscube_warm import (
     apply_saved_cookies,
@@ -96,7 +97,7 @@ def _fetch_ptown_with_resilience(
     allow_browser_fallback: bool,
     headless: bool,
 ):
-    profile = config.storage.data_dir / "playwright_profile"
+    profile = playwright_profile_dir()
 
     if browser_listing:
         print("listing_mode=browser (forced)", flush=True)

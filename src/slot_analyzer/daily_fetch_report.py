@@ -82,12 +82,15 @@ def _assess_status(
     list_ok: bool,
     detail_ok: bool,
 ) -> str:
-    if exit_code != 0:
+    # 台別データ（一覧/詳細）を本線にする。レポートやみんレポ失敗では NG にしない。
+    if has_machine_data and not list_ok:
         return "ng"
-    if not minrepo_ok:
-        return "ng"
-    if has_machine_data and (not list_ok or not detail_ok):
+    if has_machine_data and not detail_ok:
         return "warn"
+    if not minrepo_ok:
+        return "warn"
+    if exit_code != 0 and has_machine_data and (not list_ok or not detail_ok):
+        return "ng"
     return "ok"
 
 
@@ -293,16 +296,12 @@ def summarize_shops(
 
 
 def shops_needing_retry(summaries: list[ShopFetchSummary]) -> list[str]:
-    """取得不足で再実行すべき店キー（exit失敗・一覧/詳細不足）。"""
+    """台一覧/詳細が足りない店だけ再実行する（みんレポやレポート失敗では再実行しない）。"""
     out: list[str] = []
     for s in summaries:
-        if s.exit_code != 0:
-            out.append(s.shop_key)
+        if not s.has_machine_data:
             continue
-        if not s.minrepo_ok:
-            out.append(s.shop_key)
-            continue
-        if s.has_machine_data and (not s.list_ok or not s.detail_ok):
+        if not s.list_ok or not s.detail_ok:
             out.append(s.shop_key)
             continue
         if s.residual_detail_gaps:
@@ -314,13 +313,17 @@ def collect_unfixed_issues(summaries: list[ShopFetchSummary]) -> list[UnfixedIss
     """自動再取得のあとも残った問題だけを列挙する。"""
     issues: list[UnfixedIssue] = []
     for s in summaries:
-        if s.exit_code != 0:
+        if s.has_machine_data and not s.list_ok:
             issues.append(
                 UnfixedIssue(
                     shop_key=s.shop_key,
                     label=s.label,
-                    kind="fetch_failed",
-                    plain=f"{s.label}: 取得そのものが失敗(exit={s.exit_code})。再実行が必要",
+                    kind="fetch_failed" if s.exit_code != 0 else "list_gap",
+                    plain=(
+                        f"{s.label}: 取得そのものが失敗(exit={s.exit_code})。再実行が必要"
+                        if s.exit_code != 0
+                        else f"{s.label}: 台一覧が足りない（自動では埋まらなかった）"
+                    ),
                 )
             )
             continue
@@ -331,15 +334,6 @@ def collect_unfixed_issues(summaries: list[ShopFetchSummary]) -> list[UnfixedIss
                     label=s.label,
                     kind="minrepo_gap",
                     plain=f"{s.label}: みんレポが足りない（自動では埋まらなかった）",
-                )
-            )
-        if s.has_machine_data and not s.list_ok:
-            issues.append(
-                UnfixedIssue(
-                    shop_key=s.shop_key,
-                    label=s.label,
-                    kind="list_gap",
-                    plain=f"{s.label}: 台一覧が足りない（自動では埋まらなかった）",
                 )
             )
         if s.has_machine_data and not s.detail_ok:
@@ -373,7 +367,7 @@ def collect_unfixed_issues(summaries: list[ShopFetchSummary]) -> list[UnfixedIss
 
 
 def format_shop_line(summary: ShopFetchSummary) -> str:
-    if summary.exit_code != 0:
+    if summary.has_machine_data and not summary.list_ok:
         return (
             f"{summary.label}: NG 取得失敗(exit={summary.exit_code}) "
             "台別データ: 取得できず"

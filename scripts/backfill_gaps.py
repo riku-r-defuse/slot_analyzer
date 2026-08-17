@@ -13,6 +13,7 @@ SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+from slot_analyzer.browser_profiles import playwright_profile_dir
 from slot_analyzer.config import load_config
 from slot_analyzer.scrapers.ptown_detail import PtownDetailScraper
 from slot_analyzer.storage.sqlite_store import SqliteStore
@@ -27,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--clone-profile",
         action="store_true",
-        help="playwright_profile を work コピーに複製してロック回避",
+        help="Playwright プロファイルを work コピーに複製してロック回避",
     )
     return parser
 
@@ -56,9 +57,9 @@ def main() -> int:
         subprocess.run([sys.executable, str(unlock_script)], check=False)
         time.sleep(3)
 
-    profile_dir = config.storage.data_dir / "playwright_profile"
+    profile_dir = playwright_profile_dir()
     if args.clone_profile:
-        work_profile = config.storage.data_dir / "playwright_profile_work"
+        work_profile = profile_dir.parent / f"{profile_dir.name}_work"
         if work_profile.exists():
             shutil.rmtree(work_profile, ignore_errors=True)
         print(f"Cloning profile -> {work_profile}", flush=True)

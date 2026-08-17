@@ -16,10 +16,50 @@ def test_short_date() -> None:
     assert _short_date(None) == "-"
 
 
-def test_assess_status() -> None:
-    assert _assess_status(exit_code=1, has_machine_data=True, minrepo_ok=True, list_ok=True, detail_ok=True) == "ng"
-    assert _assess_status(exit_code=0, has_machine_data=True, minrepo_ok=False, list_ok=True, detail_ok=True) == "ng"
-    assert _assess_status(exit_code=0, has_machine_data=True, minrepo_ok=True, list_ok=False, detail_ok=True) == "warn"
+def test_shops_needing_retry_ignores_aux_exit() -> None:
+    from slot_analyzer.daily_fetch_report import shops_needing_retry
+
+    aux_fail = ShopFetchSummary(
+        shop_key="super_dome_shinhorikawa",
+        label="新堀川",
+        exit_code=1,
+        has_machine_data=True,
+        backend="ptown",
+        slot_count=280,
+        minrepo_latest="2026-08-16",
+        minrepo_days=3,
+        list_latest="2026-08-16",
+        list_machines=278,
+        detail_machines=278,
+        detail_pct=100,
+        minrepo_ok=False,
+        list_ok=True,
+        detail_ok=True,
+        status="ok",
+    )
+    list_fail = ShopFetchSummary(
+        shop_key="kyoto_ekimae_lucky",
+        label="駅前ラッキー",
+        exit_code=0,
+        has_machine_data=True,
+        backend="ptown",
+        slot_count=126,
+        minrepo_latest="2026-08-16",
+        minrepo_days=3,
+        list_latest=None,
+        list_machines=0,
+        detail_machines=0,
+        detail_pct=0,
+        minrepo_ok=True,
+        list_ok=False,
+        detail_ok=False,
+        status="ng",
+    )
+    assert shops_needing_retry([aux_fail]) == []
+    assert shops_needing_retry([aux_fail, list_fail]) == ["kyoto_ekimae_lucky"]
+    assert _assess_status(exit_code=1, has_machine_data=True, minrepo_ok=True, list_ok=True, detail_ok=True) == "ok"
+    assert _assess_status(exit_code=0, has_machine_data=True, minrepo_ok=False, list_ok=True, detail_ok=True) == "warn"
+    assert _assess_status(exit_code=0, has_machine_data=True, minrepo_ok=True, list_ok=False, detail_ok=True) == "ng"
     assert _assess_status(exit_code=0, has_machine_data=False, minrepo_ok=True, list_ok=False, detail_ok=False) == "ok"
 
 

@@ -1,10 +1,13 @@
 # 当たり判定・評価指標（重みとは別）。
-# research の指標仮説が探索+ホールドアウト通過で自動更新する。
+# 正確性優先: 潰れ機種（設定差がスコアに出ない）は当たり判定から外す。
+# 重みの自動採用とは独立。日次 research はまだ重みを書き換えない。
 high_quantile: 0.85
 collapse_top_rate: 0.3
 min_samples: 25
-exclude_collapsed_machines: false
+exclude_collapsed_machines: true
 primary_objective: lift
 suspicious_base_rate: 0.35
 healthy_base_lo: 0.08
 healthy_base_hi: 0.28
+# 判別力が低い機種の除外は次段。店間ギャップが残るあいだはまだオフ。
+# use_identifiability: false

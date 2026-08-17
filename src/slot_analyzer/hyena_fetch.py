@@ -48,9 +48,10 @@ def _warm_papimo_cookies(store_code: str, client) -> None:
     """PAPIMO WAF向けに Playwright profile の Cookie を注入."""
     if store_code in _PAPIMO_WARMED:
         return
+    from slot_analyzer.browser_profiles import playwright_profile_dir
     from playwright.sync_api import sync_playwright
 
-    profile = Path(__file__).resolve().parents[2] / "data" / "playwright_profile"
+    profile = playwright_profile_dir()
     url = f"https://papimo.jp/h/{store_code}/hit/top/"
     print(f"[papimo warm] {url}", flush=True)
     with sync_playwright() as p:

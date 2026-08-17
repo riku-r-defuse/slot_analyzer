@@ -24,6 +24,7 @@ if ([string]::IsNullOrWhiteSpace($Shop) -or $Shop -eq "-Shop") {
 
 Set-Location $ProjectRoot
 $env:PYTHONPATH = "src"
+$env:SLOT_ANALYZER_BROWSER_ROLE = "daily"
 Remove-Item Env:PLAYWRIGHT_BROWSERS_PATH -ErrorAction SilentlyContinue
 
 # Keep scheduled/night runs light: 1 Chrome worker when headed, else max 2.
@@ -45,7 +46,7 @@ if (-not $IncludeToday) {
 }
 
 Write-Host "=== Slot Analyzer Daily Run ===" -ForegroundColor Cyan
-Write-Host "Shop: $Shop | Days: $Days | Workers: $Workers | Headless: $(-not $NoHeadless)"
+Write-Host "Shop: $Shop | Days: $Days | Workers: $Workers | Headless: $(-not $NoHeadless) | Role: daily"
 Write-Host "Log:  $LogFile"
 Write-Host "Start: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 

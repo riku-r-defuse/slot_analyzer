@@ -29,6 +29,7 @@ SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+from slot_analyzer.browser_profiles import playwright_profile_dir
 from slot_analyzer.config import load_config
 from slot_analyzer.pscube_client import CurlCffiClient, build_pscube_urls
 from slot_analyzer.pscube_warm import warm_pscube_cookies
@@ -67,7 +68,7 @@ def main() -> int:
         shop_url=shop.ptown.shop_url,
         pscube_uid=shop.ptown.pscube_uid,
         client=client,
-        profile_dir=config.storage.data_dir / "playwright_profile",
+        profile_dir=playwright_profile_dir(),
         headless=False,
         prefer_headed_on_challenge=True,
         cdp_url=args.cdp or os.environ.get("PSCUBE_CDP_URL"),
