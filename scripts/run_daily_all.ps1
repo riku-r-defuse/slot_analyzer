@@ -399,22 +399,61 @@ finally {
     $env:PYTHONPATH = $prevPythonPathReset
 }
 
-# 取得完了後: 新堀川の台別高設定予測（前日までのデータ）＋前日の採点
+# 研究対象店は shop_rollout（+データが溜まった候補の自動昇格）から解決
+# 台出し成績・朝予測も同じ店で凍結する（研究のやり直し精度を本体にしない）
+$prevPythonPath2 = $env:PYTHONPATH
+$env:PYTHONPATH = Join-Path $ProjectRoot "src"
+try {
+    $improveLines = & python -c @"
+from slot_analyzer.setting_improve_shops import resolve_setting_improve_shops
+r = resolve_setting_improve_shops(persist=True, notify=True)
+print('\n'.join(r['shops']))
+"@
+    $improveShops = @(
+        $improveLines |
+            ForEach-Object { "$_".Trim() } |
+            Where-Object { $_ -ne "" }
+    )
+}
+catch {
+    "improve shop resolve failed: $_ ; fallback shin+omega" | Tee-Object -FilePath $LogFile -Append
+    $improveShops = @("super_dome_shinhorikawa", "entertainment_omega_teramachi")
+}
+finally {
+    $env:PYTHONPATH = $prevPythonPath2
+}
+if ($improveShops.Count -eq 0) {
+    $improveShops = @("super_dome_shinhorikawa", "entertainment_omega_teramachi")
+}
+"Setting research shops: $($improveShops -join ', ')" | Tee-Object -FilePath $LogFile -Append
+
+# 取得完了後: 昨日の朝本命を採点（目標）→ 今日の台別予測を凍結
 $prevPythonPath = $env:PYTHONPATH
 $env:PYTHONPATH = Join-Path $ProjectRoot "src"
 try {
     $today = Get-Date -Format "yyyy-MM-dd"
-    $yesterday = (Get-Date).AddDays(-1).ToString("yyyy-MM-dd")
-    "=== Setting dai predict (shinhorikawa + omega) after fetch ===" | Tee-Object -FilePath $LogFile -Append
-
-    # 前日予測の採点（データが揃っていれば）
-    foreach ($shop in @("super_dome_shinhorikawa", "entertainment_omega_teramachi")) {
-        & python "scripts/run_setting_dai_pred.py" verify --date $yesterday --shop $shop --force 2>&1 |
+    "=== Setting scoreboard (yesterday morning picks) ===" | Tee-Object -FilePath $LogFile -Append
+    $sbArgs = @(
+        "scripts/run_setting_scoreboard.py",
+        "--as-of", $today
+    )
+    foreach ($shop in $improveShops) {
+        $sbArgs += @("--shop", $shop)
+    }
+    if ($SkipDiscord) {
+        $sbArgs += "--no-notify"
+    }
+    & python @sbArgs 2>&1 | Tee-Object -FilePath $LogFile -Append
+    if ($LASTEXITCODE -ne 0) {
+        "setting_scoreboard FAILED exit=$LASTEXITCODE" | Tee-Object -FilePath $LogFile -Append
+    }
+    else {
+        "setting_scoreboard OK -> data/reports/setting_scoreboard_latest.md" |
             Tee-Object -FilePath $LogFile -Append
     }
 
-    # 今日の台別予測（両店）→ Discord morning
-    foreach ($shop in @("super_dome_shinhorikawa", "entertainment_omega_teramachi")) {
+    "=== Setting dai predict after fetch (freeze published) ===" | Tee-Object -FilePath $LogFile -Append
+    foreach ($shop in $improveShops) {
         $daiArgs = @(
             "scripts/run_setting_dai_pred.py",
             "predict",
@@ -444,32 +483,6 @@ finally {
 
 # 取得＋予測のあと: 設置狙い research を1周（仮説上限付き・重みは自動採用しない）
 # 失敗しても取得本体の exit は落とさない（研究はベストエフォート）
-# 研究対象店は shop_rollout（+データが溜まった候補の自動昇格）から解決
-$prevPythonPath2 = $env:PYTHONPATH
-$env:PYTHONPATH = Join-Path $ProjectRoot "src"
-try {
-    $improveLines = & python -c @"
-from slot_analyzer.setting_improve_shops import resolve_setting_improve_shops
-r = resolve_setting_improve_shops(persist=True, notify=True)
-print('\n'.join(r['shops']))
-"@
-    $improveShops = @(
-        $improveLines |
-            ForEach-Object { "$_".Trim() } |
-            Where-Object { $_ -ne "" }
-    )
-}
-catch {
-    "improve shop resolve failed: $_ ; fallback shin+omega" | Tee-Object -FilePath $LogFile -Append
-    $improveShops = @("super_dome_shinhorikawa", "entertainment_omega_teramachi")
-}
-finally {
-    $env:PYTHONPATH = $prevPythonPath2
-}
-if ($improveShops.Count -eq 0) {
-    $improveShops = @("super_dome_shinhorikawa", "entertainment_omega_teramachi")
-}
-"Setting research shops: $($improveShops -join ', ')" | Tee-Object -FilePath $LogFile -Append
 $improveOk = @($results | Where-Object { $improveShops -contains $_.Shop -and $_.Ok }).Count
 $improveFail = @($results | Where-Object { $improveShops -contains $_.Shop -and -not $_.Ok }).Count
 if ($SkipResearch) {

@@ -1,0 +1,63 @@
+---
+description: 設置狙いの自律研究ループ（仮説→検証→反証→次仮説）
+globs:
+  - src/slot_analyzer/setting_dai_pred.py
+  - src/slot_analyzer/setting_scoreboard.py
+  - src/slot_analyzer/setting_sit.py
+  - src/slot_analyzer/setting_improve.py
+  - src/slot_analyzer/setting_rca.py
+  - src/slot_analyzer/setting_research.py
+  - src/slot_analyzer/setting_critique.py
+  - scripts/run_setting_improve.py
+  - scripts/run_setting_scoreboard.py
+  - config/setting_hypothesis_seeds.yaml
+alwaysApply: false
+---
+
+# 設置狙い 自律研究ループ
+
+**目標は朝から高設定に座ること。** 朝本命の当たり外れと理由を翌日の座る／座らないに落とす。research の supported ややり直し精度は本体ではない。
+
+ユーザーが「精度上げたい」「仮説検証」「research」「ネットの情報も」「勝手に進めて」と言ったらこれを使う。
+
+対象店: **1店舗が1本体**。店ごとの重み。4店平均も1店代表も使わない。
+
+## 絶対ルール
+
+1. **朝出した台を凍結**し、翌日データで店ごとに採点する。当たった理由・外れた理由を **翌日の座る／座らない** に落とす。これが得点
+2. **主張は検証する**。「ラベル健全だから精度へ」もゲートで確認する
+3. **ネット情報は仮説の種まで**。検証なし採用は禁止
+4. **当たっても終わりにしない**。その店のホールドアウト（後半期間）で反証する。他店と混ぜない
+5. **落ちたら代替説明を上げる**。同じ仮説の再試行禁止
+6. **研究モードは重みを自動採用しない**（採用は causal で明示）
+7. **批判役は検証役と分離**。research のあとに critique → **自動行動キュー**
+8. **何を直すかは人が選ばない**。批判が次の実験を決め、翌日 research が消化する。人は止める権限だけ
+9. **PASSでなくても進むことがある**。provisional は研究可・数字は暫定。fail / do_not_trust は断定禁止
+10. **本番の重み採用は店ごと**（その店の supported+holdout+非flat+健全度+リフト）。全店一致も代表店も使わない
+11. **無信号と reject を分ける**。動かないなら指標仮説優先。効かないなら原因別の代替地図へ
+12. **期間分割は日付でローテ**。同じ切断面の偶然相関を減らす
+13. **仮説クールダウン**で同じIDの連打を防ぐ
+14. **店間精度差は店癖の候補**。ラベル定義のズレと決めつけない。正確性は読める機種（潰れ除外）
+
+## 自動実行（取得後）
+
+`run_daily_all.ps1`（Task Scheduler: SlotAnalyzer-DailyFetch）の末尾で自動実行される。
+
+- 取得 → **昨日の朝本命を採点し、当たった/外れた理由を翌日の座りに落とす（本体）** → **今日の朝予測を凍結** → research 1周（補助） → 批判
+- Discord は台出し成績が先。明日の座りを出す。研究メモは後
+- research は **重み仮説** と **指標仮説** の両方を回す
+- 重みの本番採用は従来どおり慎重（research 既定は非採用）
+- 止めたいとき: `-SkipResearch`
+- レポート:
+  - `data/reports/setting_scoreboard_latest.md`（目標）
+  - `data/reports/setting_sit_rules.yaml`（明日の座る／座らない）
+  - `data/reports/setting_research_latest.md`
+  - `data/reports/setting_critique_latest.md`
+
+## 判定
+
+| status | 意味 |
+|---|---|
+| supported | 探索+ホールドアウトで支持。まだ代替説明は残る |
+| spurious_suspect | 探索だけ改善→偶然の疑い |
+| rejected | 主検証で改善せず |

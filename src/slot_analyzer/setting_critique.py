@@ -799,7 +799,23 @@ def format_discord_plain(
     lines.append("・設定の本番反映を手で急がない（二重監査一致＋promote 明示）")
     lines.append("")
     lines.append("あなたの役: 昇格候補がある日だけ可否を見る。無ければ止めたいときだけ。")
-    return "\n".join(lines) + "\n"
+    body = "\n".join(lines) + "\n"
+    head = _scoreboard_discord_prefix()
+    return head + body
+
+
+def _scoreboard_discord_prefix() -> str:
+    """研究メモの前に台出し成績。無ければ目標の注意だけ。"""
+    try:
+        from slot_analyzer.setting_scoreboard import SCOREBOARD_LATEST_TXT
+
+        if SCOREBOARD_LATEST_TXT.exists():
+            text = SCOREBOARD_LATEST_TXT.read_text(encoding="utf-8").strip()
+            if text:
+                return text + "\n\n"
+    except OSError:
+        pass
+    return "【台出し成績】ファイルなし。研究のやり直し精度は目標ではない。\n\n"
 
 
 DISCORD_PLAIN_LATEST = REPORT_DIR / "setting_research_discord.txt"

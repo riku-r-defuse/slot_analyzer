@@ -33,6 +33,17 @@ def test_why_missed_mentions_carryover() -> None:
     assert "40" in why
 
 
+def test_why_hit_mentions_island_and_history() -> None:
+    from slot_analyzer.setting_improve import pick_outcome_why
+
+    why = pick_outcome_why(
+        {"reasons": ["島厚(50%)", "台歴厚(20%)"], "features": {}},
+        {"hit": True, "setting_score": 91.0},
+    )
+    assert "91" in why
+    assert "島" in why and "台歴" in why
+
+
 def test_reason_stat_precision() -> None:
     st = ReasonStat(tag="島厚", hits=2, misses=2)
     assert st.n == 4
@@ -410,6 +421,8 @@ def test_split_period_and_research_report() -> None:
     assert "ラベル健全ゲート" in text
     assert "PROVISIONAL" in text
     assert "暫定" in text
+    assert "台出し成績" in text
+    assert "補助" in text
 
 def test_metric_use_identifiability_registered() -> None:
     from slot_analyzer.setting_metric_hypotheses import (

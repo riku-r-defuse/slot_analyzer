@@ -1537,10 +1537,32 @@ def _next_actions(
     return actions
 
 
+def _scoreboard_md_prefix(payload: dict[str, Any]) -> str:
+    """研究レポートの先頭は台出し成績。やり直し精度を本体にしない。"""
+    existing = payload.get("scoreboard_md")
+    if isinstance(existing, str) and existing.strip():
+        return existing.strip() + "\n\n---\n\n"
+    try:
+        from slot_analyzer.setting_scoreboard import SCOREBOARD_LATEST_MD
+
+        if SCOREBOARD_LATEST_MD.exists():
+            text = SCOREBOARD_LATEST_MD.read_text(encoding="utf-8").strip()
+            if text:
+                return text + "\n\n---\n\n"
+    except OSError:
+        pass
+    return (
+        "# 台出し成績（目標）\n"
+        "朝出した本命の答え合わせが未作成。"
+        "下の研究数字はやり直し精度であり、目標ではない。\n\n---\n\n"
+    )
+
+
 def format_research_report(payload: dict[str, Any]) -> str:
     names = {k: s.name for k, s in load_config().shops.items()}
     lines = [
-        "# 設置狙い 自律研究レポート",
+        _scoreboard_md_prefix(payload),
+        "# 設置狙い 自律研究レポート（補助）",
         f"phase: {payload.get('phase')}",
         f"shops: {', '.join(payload.get('shops') or [])}",
         "",

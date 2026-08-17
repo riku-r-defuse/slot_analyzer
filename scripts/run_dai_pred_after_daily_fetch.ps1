@@ -49,13 +49,17 @@ while ($true) {
 }
 
 $today = Get-Date -Format "yyyy-MM-dd"
-$yesterday = (Get-Date).AddDays(-1).ToString("yyyy-MM-dd")
-Log "Fetch finished. verify $yesterday then predict $today"
+Log "Fetch finished. scoreboard yesterday then predict $today"
 
 & python scripts/unlock_playwright_profile.py 2>&1 | Tee-Object -FilePath $LogFile -Append
 
-& python scripts/run_setting_dai_pred.py verify --date $yesterday --shop $Shop --force 2>&1 |
-    Tee-Object -FilePath $LogFile -Append
+$sbArgs = @(
+    "scripts/run_setting_scoreboard.py",
+    "--as-of", $today,
+    "--shop", $Shop
+)
+if ($SkipDiscord) { $sbArgs += "--no-notify" }
+& python @sbArgs 2>&1 | Tee-Object -FilePath $LogFile -Append
 
 $args = @(
     "scripts/run_setting_dai_pred.py",

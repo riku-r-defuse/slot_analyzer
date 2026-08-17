@@ -86,7 +86,7 @@ def main() -> int:
                 print("discord notify failed (prediction file already saved)", flush=True)
         return 0
 
-    path = verify_day(d, force=args.force)
+    path = verify_day(d, force=args.force, shop_keys=(args.shop,))
     print(path or "no prediction file")
     return 0 if path else 1
 

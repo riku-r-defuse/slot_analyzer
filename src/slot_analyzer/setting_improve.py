@@ -1,7 +1,8 @@
-"""設置狙いの改善ループ: 外れ分析 → 仮説 → backtest 定型.
+"""設置狙いの改善ループ: 朝本命の当たり外れ → なぜ → 次の座り.
 
-予測したあと「なぜ外れたか」を集計し、次に試す仮説と検証コマンドを出す。
-採用判定は backtest の precision / lift で行う（自己申告では採用しない）。
+朝出した本命が翌日当たったかを店ごとに見て、当たった理由・外れた理由を残す。
+それを繰り返して設定の高い台に座れるようにする。
+研究のやり直し精度は補助。採用は backtest の precision / lift（自己申告では採用しない）。
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from slot_analyzer.setting_dai_pred import (
     apply_machine_is_high,
     load_enriched,
     machine_high_label_config,
+    published_spec,
 )
 from slot_analyzer.setting_pred import (
     format_summary,
@@ -191,11 +193,25 @@ def analyze_dai_range(
     for path in _iter_dai_pred_files(start, end):
         payload = _load_yaml(path)
         shop = (payload.get("shops") or {}).get(shop_key) or {}
-        ver = shop.get("verification") or {}
-        if not ver or ver.get("judged") is None:
+        spec = published_spec(shop)
+        if spec["kind"] == "skipped":
+            continue
+        ver = shop.get("published_verification") or shop.get("verification") or {}
+        if not ver or (ver.get("judged") is None and not ver.get("results")):
             continue
         business_date = date.fromisoformat(path.stem)
-        picks = (shop.get("picks") or [])[:top_n]
+        pick_by = {
+            str(p.get("dai") or "").zfill(4): p for p in (shop.get("picks") or [])
+        }
+        pub = shop.get("published") if isinstance(shop.get("published"), dict) else {}
+        for p in pub.get("picks") or []:
+            dai = str(p.get("dai") or "").zfill(4)
+            if dai:
+                pick_by[dai] = p
+        if spec["dais"]:
+            picks = [pick_by[d] for d in spec["dais"] if d in pick_by]
+        else:
+            picks = (shop.get("picks") or [])[:top_n]
         results = {str(r.get("dai")).zfill(4): r for r in (ver.get("results") or [])}
         report.days_judged += 1
 
@@ -255,7 +271,7 @@ def analyze_dai_range(
                     "date": business_date.isoformat(),
                     "weekday": WEEKDAY_JP[business_date.weekday()],
                     **high,
-                    "why": "当日高設定寄りだったが予測topに入らず",
+                    "why": "当日高設定寄りだったが朝本命に入らず",
                 }
             )
 
@@ -263,6 +279,39 @@ def analyze_dai_range(
     report.hypotheses = _build_hypotheses(report)
     report.next_commands = _build_next_commands(report)
     return report
+
+
+def _why_hit(pick: dict[str, Any], res: dict[str, Any]) -> str:
+    reasons = pick.get("reasons") or []
+    tags = _reason_tags(reasons)
+    score = res.get("setting_score")
+    bits: list[str] = []
+    if isinstance(score, (int, float)):
+        bits.append(f"当日点{score}")
+    if "島厚" in tags and "台歴厚" in tags:
+        bits.append("島と台歴が両方厚い")
+    elif "島厚" in tags:
+        bits.append("島の厚さが当たった")
+    if "機種厚" in tags:
+        bits.append("機種の厚さが当たった")
+    if any("来店" in str(r) or "イベント" in str(r) or "取材" in str(r) for r in reasons):
+        bits.append("告知日に乗れた")
+    if not bits:
+        bits.append("本命の読みが通った")
+    return " / ".join(bits[:3])
+
+
+def pick_outcome_why(pick: dict[str, Any], res: dict[str, Any]) -> str:
+    """朝本命1台の当たり/外れ/未判定の理由。"""
+    hit = res.get("hit")
+    if hit is True:
+        return _why_hit(pick, res)
+    if hit is False:
+        return _why_missed(pick, res)
+    note = str(res.get("note") or "").strip()
+    if note:
+        return note
+    return "当日データ不足で未判定"
 
 
 def _why_missed(pick: dict[str, Any], res: dict[str, Any]) -> str:

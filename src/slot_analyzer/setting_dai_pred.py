@@ -1,5 +1,8 @@
 """台別の高設定予測・検証。
 
+目標は「その店で、その朝 Discord に出した本命台が翌日当たったか」。
+研究用に重みを掛け直した精度は補助。本番の得点ではない。
+
 店の見送り判定ではなく、各台の「今日高設定になりやすさ」を順位付けする。
 予測は営業日前日までのデータのみ使用（リークなし）。
 """
@@ -44,6 +47,8 @@ _STRUCT_REASON_MARKERS = ("島厚", "台歴厚", "機種厚")
 # スコア分布が潰れているとみなす「最高点の占有率」
 COLLAPSE_TOP_RATE = 0.30
 COLLAPSE_MIN_UNIQUE = 4
+# 朝 Discord に出す本命の上限（凍結対象）
+MAX_MORNING_PICKS = 3
 
 
 @dataclass(frozen=True)
@@ -1237,6 +1242,147 @@ def pred_path(business_date: date) -> Path:
     return PRED_DIR / f"{business_date.isoformat()}.yaml"
 
 
+def _now_stamp() -> str:
+    return datetime.now().replace(microsecond=0).isoformat(timespec="seconds")
+
+
+def _conf_rank(conf: str) -> int:
+    return {"high": 0, "medium": 1, "low": 2}.get(str(conf or "low"), 9)
+
+
+def dai_picks_from_shop_payload(shop_key: str, shop: dict[str, Any]) -> list[DaiPick]:
+    out: list[DaiPick] = []
+    for p in shop.get("picks") or []:
+        out.append(
+            DaiPick(
+                shop_key=shop_key,
+                dai=str(p.get("dai") or "").zfill(4),
+                machine=str(p.get("machine") or ""),
+                rank=int(p.get("rank") or 0),
+                pred_score=float(p.get("pred_score") or 0),
+                reasons=tuple(p.get("reasons") or ()),
+                features=dict(p.get("features") or {}),
+            )
+        )
+    return [p for p in out if p.dai and p.dai != "0000"]
+
+
+def picks_for_dais(
+    shop_key: str,
+    shop: dict[str, Any],
+    dais: list[str],
+) -> list[DaiPick]:
+    by = {p.dai: p for p in dai_picks_from_shop_payload(shop_key, shop)}
+    out: list[DaiPick] = []
+    for i, dai in enumerate(dais, start=1):
+        key = str(dai).zfill(4)
+        if key in by:
+            out.append(by[key])
+            continue
+        out.append(
+            DaiPick(
+                shop_key=shop_key,
+                dai=key,
+                machine="",
+                rank=i,
+                pred_score=0.0,
+                reasons=(),
+                features={},
+            )
+        )
+    return out
+
+
+def inferred_morning_dais(shop: dict[str, Any], *, max_n: int = MAX_MORNING_PICKS) -> list[str]:
+    """本命記録が無い古い日: 信頼highの上位を代用。"""
+    out: list[str] = []
+    for p in shop.get("picks") or []:
+        feats = p.get("features") or {}
+        if _conf_rank(str(feats.get("confidence") or "low")) > 0:
+            continue
+        dai = str(p.get("dai") or "").zfill(4)
+        if dai and dai != "0000" and dai not in out:
+            out.append(dai)
+        if len(out) >= max_n:
+            break
+    return out
+
+
+def published_spec(shop: dict[str, Any]) -> dict[str, Any]:
+    pub = shop.get("published")
+    if isinstance(pub, dict):
+        if pub.get("skipped"):
+            return {"kind": "skipped", "dais": [], "source": pub.get("source")}
+        dais = [str(x).zfill(4) for x in (pub.get("dais") or []) if x]
+        kind = "inferred" if str(pub.get("source") or "").startswith("inferred") else "published"
+        return {"kind": kind, "dais": dais, "source": pub.get("source")}
+    inferred = inferred_morning_dais(shop)
+    if inferred:
+        return {"kind": "inferred", "dais": inferred, "source": "inferred_high"}
+    return {"kind": "missing", "dais": [], "source": None}
+
+
+def freeze_published(
+    business_date: date,
+    shop_key: str,
+    *,
+    dais: list[str] | None = None,
+    skipped: bool | None = None,
+    min_confidence: str = "high",
+    max_morning_picks: int = MAX_MORNING_PICKS,
+    overwrite: bool = False,
+    source: str = "discord_morning",
+    sit_plain: list[str] | None = None,
+    sit_dropped: list[dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
+    """朝出した本命を YAML に固定する。再予測しても上書きしない。"""
+    path = pred_path(business_date)
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8") as handle:
+        payload = yaml.safe_load(handle) or {}
+    shops = payload.setdefault("shops", {})
+    shop = shops.get(shop_key)
+    if not isinstance(shop, dict):
+        return None
+    existing = shop.get("published")
+    if isinstance(existing, dict) and not overwrite:
+        return existing
+    if dais is None:
+        morning = filter_picks_by_confidence(
+            dai_picks_from_shop_payload(shop_key, shop),
+            min_confidence=min_confidence,
+        )[:max_morning_picks]
+        dais = [p.dai for p in morning]
+    dais_n = [str(x).zfill(4) for x in dais if x]
+    is_skip = bool(skipped) if skipped is not None else not dais_n
+    shop["published"] = {
+        "at": _now_stamp(),
+        "source": source,
+        "min_confidence": min_confidence,
+        "max_morning_picks": max_morning_picks,
+        "dais": [] if is_skip else dais_n,
+        "skipped": is_skip,
+        "picks": [
+            {
+                "rank": p.rank,
+                "dai": p.dai,
+                "machine": p.machine,
+                "pred_score": p.pred_score,
+                "reasons": list(p.reasons),
+                "features": p.features,
+            }
+            for p in picks_for_dais(shop_key, shop, [] if is_skip else dais_n)
+        ],
+        "sit_plain": list(sit_plain or []),
+        "sit_dropped": list(sit_dropped or []),
+    }
+    payload["updated_at"] = _now_stamp()
+    with path.open("w", encoding="utf-8") as handle:
+        yaml.safe_dump(payload, handle, allow_unicode=True, sort_keys=False)
+    return shop["published"]
+
+
 def save_day_prediction(
     business_date: date,
     *,
@@ -1247,6 +1393,7 @@ def save_day_prediction(
     """台別予測を保存。
 
     merge=True（既定）なら既存ファイルの他店を残し、指定店だけ更新する。
+    朝凍結した published は消さない（研究のやり直しで本命がすり替わらない）。
     """
     PRED_DIR.mkdir(parents=True, exist_ok=True)
     path = pred_path(business_date)
@@ -1257,9 +1404,7 @@ def save_day_prediction(
     else:
         payload = {}
     payload.setdefault("date", business_date.isoformat())
-    payload["updated_at"] = datetime.now().replace(microsecond=0).isoformat(
-        timespec="seconds"
-    )
+    payload["updated_at"] = _now_stamp()
     if "created_at" not in payload:
         payload["created_at"] = payload["updated_at"]
     payload["target"] = "dai_high_setting"
@@ -1268,8 +1413,11 @@ def save_day_prediction(
     )
     payload.setdefault("shops", {})
     for shop_key in shops:
+        existing = payload["shops"].get(shop_key) or {}
+        if not isinstance(existing, dict):
+            existing = {}
         picks = predict_shop_dais(shop_key, business_date, top_n=top_n)
-        payload["shops"][shop_key] = {
+        block: dict[str, Any] = {
             "picks": [
                 {
                     "rank": p.rank,
@@ -1283,43 +1431,92 @@ def save_day_prediction(
             ],
             "verification": None,
         }
+        if existing.get("published") is not None:
+            block["published"] = existing["published"]
+        if existing.get("published_verification") is not None:
+            block["published_verification"] = existing["published_verification"]
+        payload["shops"][shop_key] = block
     with path.open("w", encoding="utf-8") as handle:
         yaml.safe_dump(payload, handle, allow_unicode=True, sort_keys=False)
     return path
 
 
-def verify_day(business_date: date, *, force: bool = False) -> Path | None:
+def _write_pick_verification(
+    shop_key: str,
+    business_date: date,
+    picks: list[DaiPick],
+) -> dict[str, Any]:
+    results = verify_picks(shop_key, business_date, picks)
+    hits = [r for r in results if r.get("hit") is True]
+    judged = [r for r in results if r.get("hit") is not None]
+    return {
+        "graded_at": _now_stamp(),
+        "hits": len(hits),
+        "judged": len(judged),
+        "precision": (len(hits) / len(judged)) if judged else None,
+        "results": results,
+    }
+
+
+def verify_day(
+    business_date: date,
+    *,
+    force: bool = False,
+    shop_keys: tuple[str, ...] | list[str] | None = None,
+) -> Path | None:
+    """当日データで採点する。
+
+    verification = 保存 picks のやり直し（研究用）。
+    published_verification = 朝出した本命だけの答え合わせ（目標）。
+    """
     path = pred_path(business_date)
     if not path.exists():
         return None
     with path.open(encoding="utf-8") as handle:
         payload = yaml.safe_load(handle) or {}
+    wanted = set(shop_keys) if shop_keys else None
     for shop_key, shop in (payload.get("shops") or {}).items():
-        if shop.get("verification") and not force:
+        if wanted is not None and shop_key not in wanted:
             continue
-        picks_raw = shop.get("picks") or []
-        picks = [
-            DaiPick(
-                shop_key=shop_key,
-                dai=str(p["dai"]).zfill(4),
-                machine=str(p.get("machine") or ""),
-                rank=int(p.get("rank") or 0),
-                pred_score=float(p.get("pred_score") or 0),
-                reasons=tuple(p.get("reasons") or ()),
-                features=dict(p.get("features") or {}),
+        if not isinstance(shop, dict):
+            continue
+        replay_done = bool(shop.get("verification")) and not force
+        pub_done = bool(shop.get("published_verification")) and not force
+        if replay_done and pub_done:
+            continue
+        if not replay_done:
+            shop["verification"] = _write_pick_verification(
+                shop_key,
+                business_date,
+                dai_picks_from_shop_payload(shop_key, shop),
             )
-            for p in picks_raw
-        ]
-        results = verify_picks(shop_key, business_date, picks)
-        hits = [r for r in results if r.get("hit") is True]
-        judged = [r for r in results if r.get("hit") is not None]
-        shop["verification"] = {
-            "graded_at": datetime.now().replace(microsecond=0).isoformat(timespec="seconds"),
-            "hits": len(hits),
-            "judged": len(judged),
-            "precision": (len(hits) / len(judged)) if judged else None,
-            "results": results,
-        }
+        if not pub_done:
+            spec = published_spec(shop)
+            if spec["kind"] == "skipped":
+                shop["published_verification"] = {
+                    "kind": "skipped",
+                    "graded_at": _now_stamp(),
+                    "hits": 0,
+                    "judged": 0,
+                    "precision": None,
+                    "results": [],
+                }
+            elif spec["kind"] == "missing" and not spec["dais"]:
+                shop["published_verification"] = {
+                    "kind": "missing",
+                    "graded_at": _now_stamp(),
+                    "hits": 0,
+                    "judged": 0,
+                    "precision": None,
+                    "results": [],
+                }
+            else:
+                pub_picks = picks_for_dais(shop_key, shop, spec["dais"])
+                graded = _write_pick_verification(
+                    shop_key, business_date, pub_picks
+                )
+                graded["kind"] = spec["kind"]
+                shop["published_verification"] = graded
     with path.open("w", encoding="utf-8") as handle:
         yaml.safe_dump(payload, handle, allow_unicode=True, sort_keys=False)
     return path
@@ -1454,41 +1651,110 @@ def format_discord_picks(
     shop_key: str,
     top_n: int = 5,
     min_confidence: str = "high",
-    max_morning_picks: int = 3,
+    max_morning_picks: int = MAX_MORNING_PICKS,
 ) -> str:
     """朝一向けDiscord文.
 
     既定は信頼highのみ（機種内で厚い候補＋構造が重なった台）。
     highが0なら見送りを明示する。
+    ここで出した台を YAML の published に凍結する（再計算しない）。
     """
-    picks = predict_shop_dais(shop_key, business_date, top_n=max(top_n, 10))
-    morning = filter_picks_by_confidence(picks, min_confidence=min_confidence)
-    morning = morning[:max_morning_picks]
+    path = pred_path(business_date)
+    shop: dict[str, Any] = {}
+    if path.exists():
+        with path.open(encoding="utf-8") as handle:
+            payload = yaml.safe_load(handle) or {}
+        raw = (payload.get("shops") or {}).get(shop_key)
+        if isinstance(raw, dict):
+            shop = raw
+    if shop.get("picks"):
+        picks = dai_picks_from_shop_payload(shop_key, shop)
+    else:
+        picks = predict_shop_dais(shop_key, business_date, top_n=max(top_n, 10))
+    pub = shop.get("published") if isinstance(shop.get("published"), dict) else None
+    sit_plains: list[str] = list((pub or {}).get("sit_plain") or [])
+    dropped_rows: list[dict[str, Any]] = list((pub or {}).get("sit_dropped") or [])
+    if pub:
+        if pub.get("skipped"):
+            morning: list[DaiPick] = []
+        elif pub.get("picks"):
+            morning = dai_picks_from_shop_payload(shop_key, {"picks": pub.get("picks")})
+        else:
+            morning = picks_for_dais(
+                shop_key,
+                shop,
+                [str(x).zfill(4) for x in (pub.get("dais") or []) if x],
+            )
+    else:
+        morning = filter_picks_by_confidence(picks, min_confidence=min_confidence)
+        from slot_analyzer.setting_sit import apply_sit_rules, load_sit_rules
+
+        kept, dropped, sit_plains = apply_sit_rules(
+            morning, shop_key, load_sit_rules()
+        )
+        morning = kept[:max_morning_picks]
+        dropped_rows = [
+            {
+                "dai": getattr(p, "dai", None),
+                "machine": getattr(p, "machine", None),
+                "rule": (rule or {}).get("plain"),
+            }
+            for p, rule in dropped
+        ]
+        if shop:
+            pub = freeze_published(
+                business_date,
+                shop_key,
+                dais=[p.dai for p in morning],
+                skipped=not morning,
+                min_confidence=min_confidence,
+                max_morning_picks=max_morning_picks,
+                sit_plain=sit_plains,
+                sit_dropped=dropped_rows,
+            )
     name = load_config().shops.get(shop_key).name if shop_key in load_config().shops else shop_key
     ptown_info = summarize_ptown_events(
         load_ptown_visit_events(shop_key, business_date)
     )
+    short = {
+        "super_dome_shinhorikawa": "新堀川",
+        "entertainment_omega_teramachi": "オメガ",
+        "big_dipper_kyoto_ekimae": "ディッパー",
+        "kyoto_ekimae_lucky": "ラッキー",
+    }.get(shop_key, name)
     lines = [
-        f"【朝一・台別本命】{business_date} {name}",
+        f"【朝一・台別本命】{business_date} {short}",
         f"条件: 信頼{min_confidence}のみ / 最大{max_morning_picks}台",
-        "（機種内の上振れ日を狙う。薄い候補は出さない）",
+        "（薄い候補は出さない。昨日の理由で座らない台は落とす）",
     ]
+    if sit_plains:
+        lines.append("今日の座り: " + " / ".join(str(x) for x in sit_plains[:2]))
     if ptown_info["active"] and ptown_info["summary"]:
         lines.append(f"告知: {ptown_info['summary']}")
     elif _is_event_day(shop_key, business_date):
         lines.append(f"告知: 定例イベント日（日付{business_date.day}）")
     lines.append("")
     if not morning:
-        lines.append("本命なし → 今日の設定狙いは見送り")
+        lines.append("本命なし → 今日は座らない")
+        if sit_plains:
+            lines.append("理由: " + " / ".join(str(x) for x in sit_plains[:2]))
         lines.append("（無理に座らない）")
         return "\n".join(lines)
-    for p in morning:
+    lines.append("座る")
+    for i, p in enumerate(morning, start=1):
         thr = (p.features or {}).get("high_threshold")
         thr_s = f" 閾値{thr}" if thr is not None else ""
         lines.append(
-            f"{p.rank}. #{p.dai} {p.machine} 点{p.pred_score}{thr_s}"
+            f"{i}. #{p.dai} {p.machine} 点{p.pred_score}{thr_s}"
         )
         lines.append(f"   {', '.join(p.reasons)}")
+    if dropped_rows:
+        lines.append("")
+        lines.append("座らない")
+        for row in dropped_rows[:4]:
+            lines.append(
+                f"・#{row.get('dai')} {row.get('machine') or ''} {row.get('rule') or ''}".rstrip()
+            )
     lines.append("")
     lines.append("ヤメ基準は先に決めてから座る。保証ではない。")
     return "\n".join(lines)
