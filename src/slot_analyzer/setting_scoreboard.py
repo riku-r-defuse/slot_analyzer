@@ -217,6 +217,17 @@ def build_scoreboard(
         }
         y_grade = _attach_yesterday_context(shop_key, yesterday, y_grade)
         lessons = _window_lessons(days)
+        sit_days = 0
+        sit_day_hits = 0
+        for day in days:
+            if str(day.get("kind") or "") == "skipped":
+                continue
+            d_judged = int(day.get("judged") or 0)
+            if d_judged <= 0:
+                continue
+            sit_days += 1
+            if int(day.get("hits") or 0) > 0:
+                sit_day_hits += 1
         per_shop[shop_key] = {
             "name": _shop_name(shop_key),
             "short_name": _shop_name(shop_key, short=True),
@@ -228,6 +239,11 @@ def build_scoreboard(
                 "judged": judged,
                 "precision": (hits / judged) if judged else None,
                 "skipped_days": skipped,
+                "sit_days": sit_days,
+                "sit_day_hits": sit_day_hits,
+                "sit_day_hit_rate": (sit_day_hits / sit_days) if sit_days else None,
+                "goal_precision": 0.50,
+                "goal_met": bool(judged and (hits / judged) >= 0.50),
                 "lessons": lessons,
             },
             "days": days,
@@ -241,7 +257,12 @@ def build_scoreboard(
         "per_shop": per_shop,
     }
     sit_rules = derive_sit_rules(board)
+    from slot_analyzer.setting_sit_goal import run_sit_goal
+
+    goal = run_sit_goal(board, sit_rules=sit_rules, persist_rules=False)
+    sit_rules = goal.get("sit_rules") or sit_rules
     board["sit_rules"] = sit_rules
+    board["sit_goal"] = goal
     for shop_key, sit in (sit_rules.get("shops") or {}).items():
         if shop_key in per_shop:
             per_shop[shop_key]["sit"] = sit
@@ -298,8 +319,11 @@ def format_scoreboard_discord(board: dict[str, Any]) -> str:
             continue
         prec = win.get("precision")
         prec_s = f" {prec:.0%}" if isinstance(prec, float) else ""
+        goal_s = ""
+        if judged > 0:
+            goal_s = " 目標50%達した" if win.get("goal_met") else " 目標50%未達"
         lesson = " / ".join(win.get("lessons") or [])
-        line = f"{name} {win.get('hits')}/{judged}{prec_s}"
+        line = f"{name} {win.get('hits')}/{judged}{prec_s}{goal_s}"
         if lesson:
             line = f"{line} {lesson}"
         lines.append(line)
@@ -311,7 +335,7 @@ def format_scoreboard_discord(board: dict[str, Any]) -> str:
         plains = [str(x) for x in (sit.get("plain") or []) if x]
         if not plains:
             plains = ["いまの出し方のまま"]
-        lines.append(f"{name} " + " / ".join(plains[:2]))
+        lines.append(f"{name} " + " / ".join(plains[:3]))
     lines.extend(
         [
             "",
@@ -362,9 +386,16 @@ def format_scoreboard_md(board: dict[str, Any]) -> str:
         win = row.get("window") or {}
         prec = win.get("precision")
         prec_s = f" ({prec:.0%})" if isinstance(prec, float) else ""
+        goal_s = ""
+        judged_n = int(win.get("judged") or 0)
+        if judged_n > 0:
+            goal_s = " / 座る日○率目標50% " + (
+                "達した" if win.get("goal_met") else "未達"
+            )
+        body = "本体" if shop_key == "super_dome_shinhorikawa" else "別本体"
         lines.append(
-            f"- {row.get('name') or shop_key}: {win.get('hits')}/{win.get('judged')}"
-            f"{prec_s} / 見送り日{win.get('skipped_days')}"
+            f"- [{body}] {row.get('name') or shop_key}: {win.get('hits')}/{win.get('judged')}"
+            f"{prec_s}{goal_s} / 座る日{win.get('sit_days')} / 見送り日{win.get('skipped_days')}"
         )
         for lesson in win.get("lessons") or []:
             lines.append(f"  - {lesson}")
@@ -387,11 +418,15 @@ def write_scoreboard(board: dict[str, Any]) -> dict[str, Path]:
     )
     if board.get("sit_rules"):
         write_sit_rules(board["sit_rules"])
-    return {
+    paths: dict[str, Path] = {
         "md": SCOREBOARD_LATEST_MD,
         "discord": SCOREBOARD_LATEST_TXT,
         "yaml": SCOREBOARD_LATEST_YAML,
     }
+    sit_goal = board.get("sit_goal") or {}
+    for k, v in (sit_goal.get("paths") or {}).items():
+        paths[f"sit_goal_{k}"] = Path(v)
+    return paths
 
 
 def notify_scoreboard(text: str) -> bool:
